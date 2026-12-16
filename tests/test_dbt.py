@@ -200,3 +200,129 @@ class TestFiles:
         _fixture("1.11", "parse")
         err = capsys.readouterr().err
         assert "No catalog.json" in err and "only columns described" in err
+
+
+def _test(
+    table: str, name: str, column: str | None = None, *, where: str | None = None, **kwargs: Any
+) -> dict:
+    """A generic test on ``table`` as dbt writes it."""
+    namespace, _, name = name.rpartition(".")
+    if column is not None:
+        kwargs["column_name"] = column
+    return {
+        "resource_type": "test",
+        "unique_id": f"test.shop.{table}.{name}.{column}.{json.dumps(kwargs, sort_keys=True)}",
+        "name": name,
+        "attached_node": f"model.shop.{table}",
+        "column_name": column,
+        "test_metadata": {"name": name, "namespace": namespace or None, "kwargs": kwargs},
+        "config": {"where": where, "materialized": "test"},
+        "depends_on": {"nodes": [f"model.shop.{table}"]},
+    }
+
+
+def _combination(table: str, *columns: str) -> dict:
+    name = "dbt_utils.unique_combination_of_columns"
+    return _test(table, name, combination_of_columns=list(columns))
+
+
+def _keys(entity: EntityInfo) -> list[str]:
+    return [f.name for f in entity.fields if f.is_primary_key]
+
+
+def _unique(entity: EntityInfo) -> list[str]:
+    return [f.name for f in entity.fields if f.is_unique]
+
+
+class TestKeys:
+    @versions
+    @commands
+    def test_primary_keys(self, version: str, command: str) -> None:
+        entities = _fixture(version, command)
+        assert {n: _keys(e) for n, e in entities.items() if _keys(e) and "raw." not in n} == {
+            "stg_customers": ["id"],
+            "dim_customer": ["id"],
+            "dim_v.v1": ["id"],
+            "dim_v.v2": ["id"],
+            "fct_order": ["order_id"],
+            "fct_line": ["order_id", "line_no"],
+            "bridge": ["customer_id", "order_id"],
+        }
+
+    @versions
+    def test_nullability(self, version: str) -> None:
+        entities = _fixture(version, "parse")
+        nullable = {f.name: f.is_nullable for f in entities["fct_order"].fields}
+        assert nullable["order_id"] is False
+        assert nullable["customer_id"] is False
+        assert nullable["raw_id"] is True
+        assert not any(f.is_nullable for f in entities["bridge"].fields)
+
+    def _parse(self, tmp_path: Path, node: dict, *tests: dict) -> EntityInfo:
+        return DbtParser(_write(tmp_path, [node, *tests])).parse()["t"]
+
+    def test_several_candidates_choose_none(self, tmp_path: Path) -> None:
+        tests = [_test("t", kind, c) for kind in ("unique", "not_null") for c in ("a", "b")]
+        entity = self._parse(
+            tmp_path, _node("t", {"a": {}, "b": {}}), *tests, _combination("t", "a", "b")
+        )
+        assert _keys(entity) == []
+        assert _unique(entity) == ["a", "b"]
+        assert [f.is_nullable for f in entity.fields] == [False, False]
+
+    def test_two_combinations_choose_none(self, tmp_path: Path) -> None:
+        node = _node("t", {"a": {}, "b": {}, "c": {}})
+        tests = [_combination("t", "a", "b"), _combination("t", "b", "c")]
+        assert _keys(self._parse(tmp_path, node, *tests)) == []
+
+    def test_the_same_combination_twice_is_one(self, tmp_path: Path) -> None:
+        tests = [_combination("t", "a", "b"), _combination("t", "B", "A")]
+        node = _node("t", {"a": {}, "b": {}})
+        assert _keys(self._parse(tmp_path, node, *tests)) == ["a", "b"]
+
+    def test_a_constraint_wins_over_tests(self, tmp_path: Path) -> None:
+        constraint = {"type": "primary_key", "columns": ["b"]}
+        node = _node("t", {"a": {}, "b": {}}, constraints=[constraint])
+        entity = self._parse(tmp_path, node, _test("t", "unique", "a"), _test("t", "not_null", "a"))
+        assert _keys(entity) == ["b"]
+        assert _unique(entity) == ["a"]
+
+    def test_column_constraints(self, tmp_path: Path) -> None:
+        def column(*types: str) -> dict:
+            return {"constraints": [{"type": t} for t in types]}
+
+        node = _node(
+            "t", {"a": column("primary_key"), "b": column("unique"), "c": column("not_null")}
+        )
+        entity = self._parse(tmp_path, node)
+        assert (_keys(entity), _unique(entity)) == (["a"], ["b"])
+        assert [f.is_nullable for f in entity.fields] == [False, True, False]
+
+    def test_filtered_tests_do_not_count(self, tmp_path: Path) -> None:
+        tests = [_test("t", "unique", "a", where="a > 0"), _test("t", "not_null", "a", where="b")]
+        entity = self._parse(tmp_path, _node("t", {"a": {}}), *tests)
+        assert (_keys(entity), _unique(entity)) == ([], [])
+        assert entity.fields[0].is_nullable
+
+    def test_unique_alone_is_no_primary_key(self, tmp_path: Path) -> None:
+        entity = self._parse(tmp_path, _node("t", {"a": {}}), _test("t", "unique", "a"))
+        assert (_keys(entity), _unique(entity)) == ([], ["a"])
+        assert entity.fields[0].is_nullable
+
+    def test_a_test_of_another_package_does_not_count(self, tmp_path: Path) -> None:
+        entity = self._parse(tmp_path, _node("t", {"a": {}}), _test("t", "other.unique", "a"))
+        assert _unique(entity) == []
+
+    def test_column_only_a_test_names_is_drawn(self, tmp_path: Path) -> None:
+        entity = self._parse(tmp_path, _node("t"), _combination("t", "a", "b"))
+        assert _columns(entity) == [("a", "unknown"), ("b", "unknown")]
+
+    def test_expression_is_not_a_column(self, tmp_path: Path) -> None:
+        tests = [
+            _test("t", "unique", "lower(email)"),
+            _test("t", "unique", '"Order ID"'),
+            _combination("t", "email", "date_trunc('day', at)"),
+        ]
+        entity = self._parse(tmp_path, _node("t", {"email": {}, "Order ID": {}}), *tests)
+        assert _columns(entity) == [("email", "unknown"), ("Order ID", "unknown")]
+        assert (_keys(entity), _unique(entity)) == ([], ["Order ID"])
