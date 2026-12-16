@@ -153,6 +153,7 @@ EXPECTED_REJECTED = {
     "test_sql_derived_tables.py::test_ctas_with_an_unsupported_tail_is_reported.ddl": (
         "a syntax error on purpose, for the parse error"
     ),
+    "test_sql_hybrid_tables.py::CUSTOMER": "a schema-qualified table, for Snowflake",
     "test_sql_derived_tables.py::test_column_list_names_the_columns_of_the_query.entities": (
         "a Snowflake dynamic table with a column list"
     ),

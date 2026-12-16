@@ -156,8 +156,8 @@ erDiagram
   columns show `unknown` in Mermaid and no type in PlantUML.
 - **Types** are shown with sqlglot's names: `NUMBER(38,0)` is `decimal(38, 0)`,
   `TIMESTAMP_NTZ(9)` is `timestampntz(9)`.
-- **Hybrid tables** need sqlglot 30.34 or later; an older one leaves them out
-  ([#355](https://github.com/devsuit-berlin/erdify/issues/355)).
+- **Hybrid tables** are drawn like any other table. Their inline `INDEX`
+  clauses set the JSON `index` flag, like a `CREATE INDEX`.
 - **Views** are not drawn.
 
 ## Relationship Cardinality

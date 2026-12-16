@@ -105,6 +105,60 @@ def _matching_paren(names: list[str]) -> int | None:
     return None
 
 
+def _plain_hybrid_table(tokens: list[Any], text: str) -> tuple[list[Any], list[str]]:
+    """A Snowflake ``CREATE HYBRID TABLE`` as a plain ``CREATE TABLE`` and the
+    ``CREATE INDEX`` statements of its inline ``INDEX name (col, ...)`` clauses.
+
+    sqlglot reads ``HYBRID`` only from 30.34 on, and the clauses not at all
+    (#355). Any other statement is returned as it is.
+    """
+    names = [t.token_type.name for t in tokens]
+    at = _index(names, "TABLE")
+    if names[:1] != ["CREATE"] or at == len(names) or tokens[at - 1].text.upper() != "HYBRID":
+        return tokens, []
+    tokens = tokens[: at - 1] + tokens[at:]
+    names = [t.token_type.name for t in tokens]
+    start, end = _index(names, "L_PAREN"), _matching_paren(names)
+    if end is None:
+        return tokens, []
+
+    def source(part: list[Any]) -> str:
+        return text[part[0].start : part[-1].end + 1]
+
+    table = tokens[at:start]  # at: TABLE moved to the place of HYBRID, plus one
+    if [t.text.upper() for t in table[:3]] == ["IF", "NOT", "EXISTS"]:
+        table = table[3:]
+    # The column list's items, each with the comma after it.
+    items: list[list[Any]] = [[]]
+    depth = 0
+    for token, name in zip(tokens[start + 1 : end], names[start + 1 : end], strict=True):
+        items[-1].append(token)
+        depth += {"L_PAREN": 1, "R_PAREN": -1}.get(name, 0)
+        if name == "COMMA" and depth == 0:
+            items.append([])
+    kept: list[list[Any]] = []
+    indexes: list[str] = []
+    for item in items:
+        kinds = [t.token_type.name for t in item]
+        if (
+            len(item) > 3
+            and item[0].text.upper() == "INDEX"
+            and kinds[0] != "IDENTIFIER"  # a column named "INDEX"
+            and kinds[2] == "L_PAREN"
+            and kinds[3] != "NUMBER"  # a column INDEX of type NUMBER(38, 0)
+        ):
+            close = _matching_paren(kinds)
+            if close is not None:
+                columns = source(item[2 : close + 1])
+                indexes.append(f"CREATE INDEX {source(item[1:2])} ON {source(table)} {columns}")
+                continue
+        kept.append(item)
+    body = [token for item in kept for token in item]
+    if body and body[-1].token_type.name == "COMMA":
+        body.pop()  # the last item was an index
+    return tokens[: start + 1] + body + tokens[end:], indexes
+
+
 @contextmanager
 def _held_warnings(logger: logging.Logger) -> Iterator[list[logging.LogRecord]]:
     """Hold back what ``logger`` logs; the caller may replay the records."""
@@ -238,7 +292,10 @@ class SqlSchemaParser:
                 continue
             for chunk in _split_statements(tokens, sqlglot.TokenType.SEMICOLON):
                 try:
+                    chunk, indexes = _plain_hybrid_table(chunk, text)
                     statements.extend(self._parse_statement(chunk, text, dialect, exp))
+                    for index in indexes:
+                        statements.extend(dialect.parse(index))
                 except Exception as err:
                     self._report(f, err)
 
