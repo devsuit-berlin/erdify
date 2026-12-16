@@ -20,7 +20,8 @@ It needs Python 3.11+ and installs erdify 1.9 or newer with it.
 [dbt projects](../frameworks/dbt.md) work from erdify-studio 0.2.2 with erdify 1.10 or
 newer: `erdify-studio target/manifest.json`. Unless you set `group_by = "schema"`, the
 layout doesn't depend on the database schema, so one committed layout fits every
-developer's dbt target and CI. See
+developer's dbt target and CI. If you commit exported SVGs, use a `catalog.json` both
+locally and in CI or in neither: the SVGs show its columns and types. See
 [erdify-studio's dbt notes](https://erdify-studio.devsuit.io/configuration/#dbt-projects).
 
 ```bash
