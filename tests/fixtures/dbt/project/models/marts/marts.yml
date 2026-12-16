@@ -1,0 +1,76 @@
+version: 2
+models:
+  - name: dim_customer
+    columns:
+      - {name: id, data_tests: [unique, not_null]}
+      - name: country_id
+        data_tests:
+          - relationships: {arguments: {to: ref('country'), field: id}}
+  - name: dim_v
+    latest_version: 2
+    columns:
+      - {name: id, data_tests: [unique, not_null]}
+    versions: [{v: 1}, {v: 2}]
+  - name: fct_order
+    columns:
+      - {name: order_id, data_type: int, data_tests: [unique, not_null]}
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: id}
+              config: {where: "customer_id > 0"}
+      - name: raw_id
+        data_tests:
+          - relationships: {arguments: {to: "source('raw', 'customers')", field: id}}
+      - name: parent_id
+        data_tests:
+          - relationships: {arguments: {to: ref('fct_order'), field: order_id}}
+      - name: eph_id
+        data_tests:
+          - relationships: {arguments: {to: ref('eph'), field: id}}
+  # Not built by the script (DuckDB wants a key on the parent), so it has no
+  # catalog entry.
+  - name: fct_line
+    config: {contract: {enforced: true}}
+    constraints:
+      - {type: primary_key, columns: [order_id, line_no]}
+      - {type: foreign_key, columns: [order_id], to: ref('fct_order'), to_columns: [order_id]}
+    columns:
+      - {name: order_id, data_type: int}
+      - {name: line_no, data_type: int}
+      - name: customer_id
+        data_type: int
+        constraints:
+          - {type: foreign_key, to: ref('dim_customer'), to_columns: [id]}
+  - name: fct_loose
+    columns:
+      - name: order_id
+        data_type: int
+        constraints:
+          - {type: foreign_key, to: ref('fct_order'), to_columns: [order_id]}
+  - name: bridge
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments: {combination_of_columns: [customer_id, order_id]}
+    columns:
+      - name: customer_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_customer'), field: id}}
+      - name: order_id
+        data_tests:
+          - relationships: {arguments: {to: ref('fct_order'), field: order_id}}
+  - name: fct_pkg
+    data_tests:
+      - relationships: {arguments: {column_name: cid, to: "ref('shop', 'dim_customer')", field: ID}}
+    columns:
+      - name: VID
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_v'), field: id}}
+      - name: vid1
+        data_tests:
+          - relationships: {arguments: {to: "ref('dim_v', v=1)", field: id}}
+      - name: cid
+        data_tests:
+          - dbt_utils.relationships_where:
+              arguments: {to: ref('dim_customer'), field: id, from_condition: "cid > 0"}

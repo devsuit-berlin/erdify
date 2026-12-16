@@ -1,0 +1,20 @@
+version: 2
+sources:
+  - name: raw
+    schema: main
+    tables:
+      - name: customers
+        columns:
+          - {name: id, data_tests: [unique, not_null]}
+      - name: orders
+        columns:
+          - name: customer_id
+            data_tests:
+              - relationships: {arguments: {to: "source('raw', 'customers')", field: id}}
+          - name: parent_id
+            data_tests:
+              - relationships: {arguments: {to: "source('raw', 'orders')", field: id}}
+models:
+  - name: stg_customers
+    columns:
+      - {name: id, data_tests: [unique, not_null]}
