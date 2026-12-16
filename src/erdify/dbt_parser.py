@@ -32,6 +32,8 @@ _TABLE_TYPES = frozenset({"model", "seed", "snapshot", "source"})
 _RELATIONSHIPS = frozenset({("dbt", "relationships"), ("dbt_utils", "relationships_where")})
 _METHODS = frozenset({"tag", "path", "package"})
 _IDENTIFIER = re.compile(r"[^\W\d]\w*")
+#: dbt's graph operator, intersection and wildcard: not supported in a selector.
+_OPERATOR = re.compile(r"\+\d*$|[,*]")
 _UNRESOLVED = "its target can't be resolved"
 _QUOTES = {'"': '"', "`": "`", "[": "]"}
 _TARGET = re.compile(
@@ -135,6 +137,8 @@ class DbtParser:
         # A source whose only relationship can't be drawn goes too, but is warned about.
         wanted = set(self._entities)
         self._drop_unconnected_sources()
+        if catalog:
+            self._warn_not_in_catalog(catalog)
         for tables, note in self._notes:
             # A table left out on purpose needs no warning; an ephemeral one has no entity.
             if not tables or any(uid in wanted or uid not in self._nodes for uid in tables):
@@ -194,8 +198,8 @@ class DbtParser:
             data = _load(path)
             tables = {**data["nodes"], **data.get("sources", {})}
             columns = {uid: _catalog_columns(table) for uid, table in tables.items()}
-        except (ValueError, TypeError, KeyError, AttributeError) as e:
-            reason = str(e) if isinstance(e, ValueError) else "not a dbt catalog"
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
+            reason = str(e) if isinstance(e, (OSError, ValueError)) else "not a dbt catalog"
             print(f"Error parsing {path}: {reason}", file=sys.stderr)
             self._parse_errors.append((path, reason))
             return {}
@@ -295,12 +299,16 @@ class DbtParser:
         combinations: dict[str, list[list[str]]] = {}
         for test in self._tests:
             uid = self._child(test)
-            # A filtered test says nothing about the other rows.
-            if uid not in self._entities or (test.get("config") or {}).get("where"):
+            if uid not in self._entities:
                 continue
             metadata = test["test_metadata"]
             kind = (metadata.get("namespace") or "dbt", metadata["name"])
             kwargs = metadata.get("kwargs", {})
+            # A test shows that its column exists, whatever else it says.
+            self._field(uid, test.get("column_name") or kwargs.get("column_name") or "")
+            # A filtered test says nothing about the other rows.
+            if (test.get("config") or {}).get("where"):
+                continue
             if kind == ("dbt_utils", "unique_combination_of_columns"):
                 combinations.setdefault(uid, []).append(kwargs.get("combination_of_columns") or [])
             elif kind in (("dbt", "unique"), ("dbt", "not_null")):
@@ -309,10 +317,11 @@ class DbtParser:
             for constraint, columns in self._constraints(uid):
                 if constraint["type"] in ("unique", "not_null", "primary_key"):
                     self._mark(uid, constraint["type"], columns)
+            combined = self._combined(uid, combinations.get(uid, []))
             if any(f.is_primary_key for f in entity.fields):
                 continue
             tested = [[f.name] for f in entity.fields if f.is_unique and not f.is_nullable]
-            candidates = tested or self._combined(uid, combinations.get(uid, []))
+            candidates = tested or combined
             if len(candidates) == 1:
                 self._mark(uid, "primary_key", candidates[0])
 
@@ -328,9 +337,10 @@ class DbtParser:
 
     def _mark(self, uid: str, kind: str, columns: Sequence[str | None]) -> None:
         """Apply a ``unique``, ``not_null`` or ``primary_key`` rule to its columns."""
+        fields = [self._field(uid, c) for c in columns if c]
         if kind == "unique" and len(columns) != 1:
             return  # unique together: not a property of one column
-        for field in [self._field(uid, c) for c in columns if c]:
+        for field in fields:
             if field is None:
                 continue
             if kind == "unique":
@@ -403,6 +413,13 @@ class DbtParser:
         def skip(reason: str) -> None:
             self._notes.append(([uid], f"{what} is not drawn: {reason}"))
 
+        # Before any skip: the columns exist even if the relationship can't be drawn.
+        fields = [self._field(uid, c or "") for c in columns] if child else []
+        keys = (
+            [self._field(target, c or "") for c in to_columns] if target in self._entities else []
+        )
+        if uid not in self._all:
+            return skip(f"{label} is not in the manifest")
         if target is None:
             return skip(_UNRESOLVED)
         if child is None or target not in self._entities:
@@ -410,10 +427,7 @@ class DbtParser:
             return skip(f"{model} is ephemeral, so there is no such table")
         if not columns or len(columns) != len(to_columns):
             return skip("its columns don't match those of the target")
-        pairs = [
-            (self._field(uid, c or ""), self._field(target, t or ""))
-            for c, t in zip(columns, to_columns)
-        ]
+        pairs = list(zip(fields, keys))
         if any(field is None or key is None for field, key in pairs):
             return skip("it uses an expression instead of a column")
         parent = self._entities[target]
@@ -438,6 +452,18 @@ class DbtParser:
             return False
         return not self.select or any(_selects(s, self._nodes[uid]) for s in self.select)
 
+    def _warn_not_in_catalog(self, catalog: Iterable[str]) -> None:
+        """Name the drawn tables whose columns may be incomplete despite the catalog."""
+        missing = sorted(e.name for uid, e in self._entities.items() if uid not in catalog)
+        if missing:
+            more = f" and {len(missing) - 10} more" if len(missing) > 10 else ""
+            print(
+                f"Warning: not in catalog.json: {', '.join(missing[:10])}{more}; only columns "
+                "described in the project's YAML are drawn (build the table, then run "
+                "`dbt docs generate`).",
+                file=sys.stderr,
+            )
+
     def _drop_unconnected_sources(self) -> None:
         """Keep a source only if a relationship joins it with a drawn table."""
         drawn = {e.name for e in self._entities.values()}
@@ -457,7 +483,7 @@ def validate_selectors(selectors: Sequence[str]) -> None:
     """Raise :class:`ConfigError` for a selector that isn't ``method:value``."""
     for selector in selectors:
         method, _, value = selector.partition(":")
-        if method not in _METHODS or not value or value.endswith("+"):
+        if method not in _METHODS or not value or _OPERATOR.search(value):
             raise ConfigError(
                 f"unknown dbt selector {selector!r}: use tag:<tag>, path:<folder or file> "
                 "or package:<name>"

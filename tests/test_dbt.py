@@ -14,6 +14,7 @@ from erdify import (
     generate_mermaid,
     generate_plantuml,
 )
+from erdify import dbt_parser
 from erdify.dbt_parser import DbtManifestError, DbtParser, Target, _parse_target, validate_selectors
 
 DBT = Path(__file__).parent / "fixtures" / "dbt"
@@ -737,3 +738,81 @@ class TestSnowflake:
             ("country_id", "number"),
             ("email", "text"),
         ]
+
+
+class TestNothingIsLostSilently:
+    @pytest.mark.parametrize(
+        "extra",
+        [
+            [_combination("t", "x", "y")],
+            [_test("t", "accepted_values", "x"), _test("t", "not_null", "y")],
+            [_relationship("t", c, "ref('gone')", "model.shop.gone") for c in "xy"],
+        ],
+    )
+    def test_column_only_a_test_names(self, tmp_path: Path, extra: list[dict]) -> None:
+        key = [_test("t", "unique", "id"), _test("t", "not_null", "id")]
+        entity = DbtParser(_write(tmp_path, [_node("t", {"id": {}}), *key, *extra])).parse()["t"]
+        assert sorted(f.name for f in entity.fields) == ["id", "x", "y"]
+        assert _keys(entity) == ["id"]
+
+    def test_column_only_a_filtered_test_names(self, tmp_path: Path) -> None:
+        test = _test("t", "unique", "x", where="x > 0")
+        field = DbtParser(_write(tmp_path, [_node("t"), test])).parse()["t"].fields[0]
+        assert (field.name, field.is_unique) == ("x", False)
+
+    def test_columns_only_a_unique_constraint_names(self, tmp_path: Path) -> None:
+        node = _node("t", constraints=[{"type": "unique", "columns": ["x", "y"]}])
+        entity = DbtParser(_write(tmp_path, [node])).parse()["t"]
+        assert [(f.name, f.is_unique) for f in entity.fields] == [("x", False), ("y", False)]
+
+    def test_table_missing_in_the_catalog(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        path = _write(tmp_path, [_node("t"), _node("u"), _node("v")], catalog=_catalog([]))
+        DbtParser(path, exclude_patterns=["v"]).parse()
+        assert "Warning: not in catalog.json: u; only " in capsys.readouterr().err
+        (tmp_path / "catalog.json").unlink()
+        DbtParser(path).parse()
+        assert "not in catalog.json" not in capsys.readouterr().err
+
+    def test_catalog_that_cannot_be_opened(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        path = _write(tmp_path, [_node("t", {"a": {}})], catalog=_catalog([]))
+        load = dbt_parser._load
+
+        def denied(file: Path) -> Any:
+            if file.name == "catalog.json":
+                raise PermissionError(13, "Permission denied")
+            return load(file)
+
+        monkeypatch.setattr(dbt_parser, "_load", denied)
+        parser = DbtParser(path)
+        assert _columns(parser.parse()["t"]) == [("a", "unknown")]
+        assert "Permission denied" in parser._parse_errors[0][1]
+
+    def test_relationship_of_a_table_that_is_not_in_the_manifest(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        test = _relationship("gone", "x", "ref('t')", "model.shop.t")
+        DbtParser(_write(tmp_path, [_node("t"), test])).parse()
+        err = capsys.readouterr().err
+        assert "gone is not in the manifest" in err and "ephemeral" not in err
+
+
+@pytest.mark.parametrize("selector", ["tag:a+1", "tag:a,tag:b", "tag:a*"])
+def test_dbt_operators_are_rejected(selector: str) -> None:
+    with pytest.raises(ConfigError):
+        validate_selectors([selector])
+
+
+def test_titles_do_not_depend_on_the_schema(tmp_path: Path) -> None:
+    """A model and its source share a table name; the model's schema is the developer's own."""
+
+    def diagram(schema: str) -> str:
+        test = _relationship("a", "x", "source('raw', 'a')", "source.shop.raw.a")
+        path = _write(tmp_path, [_node("a", schema=schema), test], sources=[_source("raw", "a")])
+        return generate_plantuml(DbtParser(path).parse(), {})
+
+    assert diagram("dbt_jane") == diagram("dbt_joe") == diagram("main")
+    assert 'entity "a"' in diagram("main") and 'entity "raw.a"' in diagram("main")

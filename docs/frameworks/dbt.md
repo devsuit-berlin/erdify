@@ -67,7 +67,7 @@ says on stderr whether it found one.
 Column names match ignoring case, and the YAML's spelling is shown. Snowflake
 stores unquoted names in upper case; a column that only the catalog has is
 shown in lower case there. A table that is missing in the catalog (not built
-yet) is drawn from the YAML.
+yet) is drawn from the YAML, and a warning names it.
 
 ## What is drawn
 
@@ -120,7 +120,8 @@ erdify target/manifest.json --dbt-select path:models/marts path:models/core
 
 A table is drawn if any selector matches; sources are selected the same way.
 Keys and relationships are read from the whole project first, so the selection
-never changes them. dbt's graph operators (`+model`) are not supported.
+never changes them. dbt's graph operators (`+model`),
+intersections (`a,b`) and wildcards (`*`) are not supported.
 
 ```toml
 [tool.erdify]

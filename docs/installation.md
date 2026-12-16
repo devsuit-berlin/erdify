@@ -32,7 +32,7 @@ lockfile, which Dependabot keeps up to date.
 | Pydantic | 2 | the current release |
 | dataclasses | the standard library of each supported Python | every supported Python |
 | SQL DDL (`erdify[sql]`) | sqlglot 30.8 and later | 30.8 (the oldest), 30.17 (see below) and the current release |
-| dbt manifest | dbt Core 1.8 to 1.11, dbt 2 (manifest schema v12) | committed manifests and catalogs of 1.8, 1.11 and the 2.1 beta |
+| dbt manifest | dbt Core 1.8 to 1.11, dbt 2 (manifest schema v12) | committed manifests and catalogs of 1.8, 1.11 and the 2.1 beta, and of 1.11 on Snowflake |
 
 Where a framework changed what it builds in a release, erdify's diagram is
 checked against both sides of that release, and that release is itself a CI

@@ -283,7 +283,8 @@ parser/    ──►  config.py (IR)  ──►  generator.py
   `catalog.json` next to it into the same IR, with `source="dbt"`. It resolves
   relationships itself and sets `FieldInfo.foreign_entity`. Fixtures are real dbt
   output, trimmed: change `tests/fixtures/dbt/project/` and run
-  `scripts/gen_dbt_fixtures.py` (needs network), don't edit the JSON.
+  `scripts/gen_dbt_fixtures.py` (needs network), don't edit the JSON. `snowflake/` was built by hand in a
+  Snowflake account: rebuild it too, and check that it has no account or user names.
 
 - **`config.py`** — `FieldInfo`, `EnumInfo`, `EntityInfo` dataclasses. This is the
   framework-agnostic intermediate representation that decouples parsing from

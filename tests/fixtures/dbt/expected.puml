@@ -30,12 +30,12 @@ entity "dim_customer" as dim_customer {
   column(email) : varchar?
 }
 
-entity "dim_v_v1" as dim_v_v1 {
+entity "dim_v.v1" as dim_v_v1 {
   primary_key(id) : integer
   column(label) : varchar?
 }
 
-entity "dim_v_v2" as dim_v_v2 {
+entity "dim_v.v2" as dim_v_v2 {
   primary_key(id) : integer
   column(title) : varchar?
 }
@@ -65,12 +65,12 @@ entity "fct_pkg" as fct_pkg {
   foreign_key(cid) : integer?
 }
 
-entity "customers" as raw_customers {
+entity "raw.customers" as raw_customers {
   primary_key(id) : integer
   column(raw_name) : varchar?
 }
 
-entity "orders" as raw_orders {
+entity "raw.orders" as raw_orders {
   column(id) : integer?
   foreign_key(customer_id) : integer?
   foreign_key(parent_id) : integer?
