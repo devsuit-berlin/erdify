@@ -687,9 +687,9 @@ def parse_models_directory(
         base_classes: Extra base-class names to treat as Pydantic models, for
             bases defined outside the scanned files (``["Schema"]`` for
             django-ninja, or an internal shared ``BaseSchema``).
-        strict: Raise :class:`ModelParseError` if any Python or ``.sql`` file
-            fails to parse. Without it, such a file is reported on stderr and
-            skipped, and the rest is still returned.
+        strict: Raise :class:`ModelParseError` if any Python or ``.sql`` file,
+            or a dbt ``catalog.json``, fails to parse. Without it, such a file
+            is reported on stderr and skipped, and the rest is still returned.
         dbt_select: Draw only these tables of a dbt manifest: ``tag:<tag>``,
             ``path:<folder or file>`` or ``package:<name>``; any match counts.
             No effect on other inputs.

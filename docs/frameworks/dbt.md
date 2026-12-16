@@ -61,7 +61,7 @@ says on stderr whether it found one.
 | | Without a catalog | With a catalog |
 |---|---|---|
 | Columns | Described ones, and those a test or constraint names | All of the table's |
-| Types | The YAML's `data_type`, else none (Mermaid shows `unknown`) | The warehouse's |
+| Types | The YAML's `data_type`, else none (Mermaid shows `unknown`; PlantUML then leaves out the `?` for nullable too) | The warehouse's |
 | Link tables | Drawn as ordinary tables | Detected, as for other inputs |
 
 Column names match ignoring case, and the YAML's spelling is shown. Snowflake
