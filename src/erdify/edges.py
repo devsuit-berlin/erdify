@@ -235,7 +235,11 @@ class _EdgeBuilder:
         referencing entity's module, else its Django app, else another entity
         drawing the table (a SQL table); with none of these, no edge. Anything
         else is ambiguous: no edge.
+
+        ``foreign_entity`` comes first: the reader resolved the target itself.
         """
+        if field.foreign_entity is not None:
+            return self.entities.get(field.foreign_entity)
         if not field.foreign_table:
             return None
         target = field.foreign_table.rpartition(".")[0]

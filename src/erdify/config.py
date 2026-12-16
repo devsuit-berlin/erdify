@@ -28,6 +28,10 @@ class FieldInfo:
             primary-key column, which the key already makes unique; a member
             of a composite primary key keeps its own uniqueness (#331), see
             :func:`normalize_key_uniqueness`.
+        foreign_entity: Name of the referenced entity (its key in the entities
+            dict), set by a reader that knows it exactly (dbt, #356). It then
+            decides the edge instead of ``foreign_table``: no edge if that
+            entity is not drawn.
     """
 
     name: str
@@ -39,6 +43,7 @@ class FieldInfo:
     index: bool = False
     default_value: str | None = None
     is_unique: bool = False
+    foreign_entity: str | None = None
 
 
 @dataclass
