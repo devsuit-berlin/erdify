@@ -325,7 +325,7 @@ project = load_project(Path("."), include=["*.py"])   # like `erdify . --include
 print(project.settings.pyproject)  # the pyproject.toml the settings come from, or None
 print(project.settings.title, project.settings.formats)
 for name, entity in project.entities.items():
-    print(name, entity.table_name, entity.schema, entity.module, entity.app)
+    print(name, entity.table_name, entity.schema, entity.module, entity.app, entity.group)
 for edge in diagram_edges(project.entities):          # the edges erdify draws
     print(edge.from_entity, edge.glyph, edge.to_entity)
 ```

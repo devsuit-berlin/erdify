@@ -13,6 +13,7 @@ from erdify import (
     generate_json,
     generate_mermaid,
     generate_plantuml,
+    parse_models_directory,
 )
 from erdify import dbt_parser
 from erdify.dbt_parser import DbtManifestError, DbtParser, Target, _parse_target, validate_selectors
@@ -101,6 +102,67 @@ class TestTables:
         # dbt's node order may vary between runs; --check compares the text.
         nodes = [_node("b"), _node("c"), _node("a")]
         assert list(DbtParser(_write(tmp_path, nodes)).parse()) == ["a", "b", "c"]
+
+
+class TestGroup:
+    """EntityInfo.group: the top folder of a model, the name of a source (#418)."""
+
+    @versions
+    @commands
+    def test_groups(self, version: str, command: str) -> None:
+        groups = {name: e.group for name, e in _fixture(version, command).items()}
+        assert groups == {
+            **dict.fromkeys(("dim_customer", "fct_order", "fct_line", "fct_loose"), "marts"),
+            **dict.fromkeys(("dim_v.v1", "dim_v.v2", "bridge", "fct_pkg"), "marts"),
+            "stg_customers": "staging",
+            "country": None,  # directly in the seeds folder
+            "raw.customers": "raw",
+            "raw.orders": "raw",
+        }
+
+    @pytest.mark.parametrize(
+        ("path", "group"),
+        [
+            ("marts/finance/t.sql", "marts"),
+            ("marts\\finance\\t.sql", "marts"),  # written on Windows
+            ("t.sql", None),
+            (None, None),
+        ],
+    )
+    def test_top_folder(self, tmp_path: Path, path: str | None, group: str | None) -> None:
+        entities = DbtParser(_write(tmp_path, [_node("t", path=path)])).parse()
+        assert entities["t"].group == group
+
+    @pytest.mark.parametrize(
+        ("path", "file", "group"),
+        [
+            # Defined in YAML: dbt 1.9 to 1.11 count the YAML file as a folder, dbt 2 doesn't.
+            ("snaps.yml/t.sql", "snapshots/snaps.yml", None),
+            ("sales/snaps.yml/t.sql", "snapshots/sales/snaps.yml", "sales"),
+            ("t.sql", "snapshots/snaps.yml", None),
+            ("sales/t.sql", "snapshots/sales/snaps.yml", "sales"),
+            # A snapshot block in a .sql file.
+            ("t.sql", "snapshots/t.sql", None),
+            ("sales/t.sql", "snapshots/sales/t.sql", "sales"),
+        ],
+    )
+    def test_snapshots(self, tmp_path: Path, path: str, file: str, group: str | None) -> None:
+        node = _node("t", resource_type="snapshot", path=path, original_file_path=file)
+        assert DbtParser(_write(tmp_path, [node])).parse()["t"].group == group
+
+    def test_does_not_depend_on_the_schema(self, tmp_path: Path) -> None:
+        def group(schema: str) -> str | None:
+            node = _node("t", path="marts/t.sql", schema=schema)
+            return DbtParser(_write(tmp_path, [node])).parse()["t"].group
+
+        assert group("dbt_jane") == group("analytics") == "marts"
+
+    def test_other_sources_have_none(self, tmp_path: Path) -> None:
+        (tmp_path / "models.py").write_text(
+            "from pydantic import BaseModel\n\n\nclass Item(BaseModel):\n    id: int\n", "utf-8"
+        )
+        entities, _ = parse_models_directory(tmp_path)
+        assert entities["Item"].group is None
 
 
 class TestColumns:

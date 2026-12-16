@@ -31,6 +31,7 @@ class TestJsonFormat:
             "source",
             "module",
             "app",
+            "group",
             "is_link_table",
             "fields",
             "relationships",

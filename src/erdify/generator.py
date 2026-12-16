@@ -603,6 +603,7 @@ def generate_json(
                 "source": entity.source,
                 "module": entity.module,
                 "app": entity.app,
+                "group": entity.group,
                 "is_link_table": entity.is_link_table,
                 "fields": [
                     {
