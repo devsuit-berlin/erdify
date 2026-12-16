@@ -325,7 +325,7 @@ project = load_project(Path("."), include=["*.py"])   # like `erdify . --include
 print(project.settings.pyproject)  # the pyproject.toml the settings come from, or None
 print(project.settings.title, project.settings.formats)
 for name, entity in project.entities.items():
-    print(name, entity.table_name, entity.schema, entity.module, entity.app)
+    print(name, entity.table_name, entity.schema, entity.module, entity.app, entity.group)
 for edge in diagram_edges(project.entities):          # the edges erdify draws
     print(edge.from_entity, edge.glyph, edge.to_entity)
 ```
@@ -377,7 +377,8 @@ sql_entities, sql_enums = SqlSchemaParser([Path("schema.sql")], dialect="postgre
 # Access entity details
 for name, entity in entities.items():
     print(f"Table: {entity.table_name}")
-    # Where it comes from: database schema, Python module, Django app (or None)
+    # Where it comes from: database schema, Python module, Django app (or None).
+    # A dbt table (read it with load_project) has entity.group instead of the last two.
     print(f"  schema={entity.schema} module={entity.module} app={entity.app}")
     for field in entity.fields:
         if field.is_primary_key:

@@ -40,6 +40,7 @@
         "source",
         "module",
         "app",
+        "group",
         "is_link_table",
         "fields",
         "relationships"
@@ -67,6 +68,10 @@
         },
         "app": {
           "description": "The Django app label; null for every other source.",
+          "type": ["string", "null"]
+        },
+        "group": {
+          "description": "dbt: the top folder a model, seed or snapshot is in, or the name of a source; null for a file directly in its resource folder and for every other source.",
           "type": ["string", "null"]
         },
         "is_link_table": {

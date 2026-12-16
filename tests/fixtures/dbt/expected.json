@@ -9,6 +9,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": true,
       "fields": [
         {
@@ -43,6 +44,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": null,
       "is_link_table": false,
       "fields": [
         {
@@ -77,6 +79,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": false,
       "fields": [
         {
@@ -122,6 +125,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": false,
       "fields": [
         {
@@ -156,6 +160,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": false,
       "fields": [
         {
@@ -190,6 +195,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": false,
       "fields": [
         {
@@ -235,6 +241,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": false,
       "fields": [
         {
@@ -269,6 +276,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": false,
       "fields": [
         {
@@ -336,6 +344,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "marts",
       "is_link_table": false,
       "fields": [
         {
@@ -381,6 +390,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "raw",
       "is_link_table": false,
       "fields": [
         {
@@ -415,6 +425,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "raw",
       "is_link_table": false,
       "fields": [
         {
@@ -460,6 +471,7 @@
       "source": "dbt",
       "module": null,
       "app": null,
+      "group": "staging",
       "is_link_table": false,
       "fields": [
         {

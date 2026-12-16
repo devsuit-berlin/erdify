@@ -100,6 +100,11 @@ class EntityInfo:
             ``shop`` -> ``shop.models``). None for SQL DDL and dbt.
         app: The Django app label (``Meta.app_label``, else the app's
             ``AppConfig`` or package). None for every other source.
+        group: What a dbt project groups the table by: the top folder a model,
+            seed or snapshot is in (``marts`` for ``models/marts/finance/x.sql``),
+            or the name of a source. It doesn't depend on the dbt target,
+            unlike ``schema``. None for a file directly in its resource folder
+            and for every other source.
     """
 
     name: str
@@ -116,6 +121,7 @@ class EntityInfo:
     schema: str | None = None
     module: str | None = None
     app: str | None = None
+    group: str | None = None
 
 
 def normalize_key_uniqueness(fields: List[FieldInfo]) -> None:

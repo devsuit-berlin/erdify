@@ -82,6 +82,18 @@ Tables have their dbt name, because it is the same for every developer, unlike
 the database and schema. A versioned model is `dim_customer.v2`, a source
 `raw.customers`. Two packages with a model of one name give `package.name`.
 
+For tools that split a large project into several diagrams, `--format json` and
+the [Python API](../usage/cli.md#python-api) also give each table a `group`:
+
+| Table | `group` |
+|---|---|
+| Model, seed or snapshot in a folder (`models/marts/finance/x.sql`) | The top folder: `marts` |
+| Source | The source's name: `raw` |
+| File directly in `models/`, `seeds/` or `snapshots/` | None |
+
+Models of installed packages follow the same rule. The diagrams don't show the
+group.
+
 ### Keys
 
 - **Primary key:** a `primary_key` constraint. Without one, the column tested as

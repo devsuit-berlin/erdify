@@ -147,6 +147,7 @@ point for downstream tools that want erdify's model without re-parsing source.
       "source": "sqlmodel",
       "module": "shop.models",
       "app": null,
+      "group": null,
       "is_link_table": false,
       "fields": [
         {"name": "id", "type": "int", "primary_key": true, "foreign_key": false,
@@ -195,6 +196,7 @@ Entity:
 | `source` | string | One of `sqlmodel`, `sqlalchemy`, `django`, `dataclass`, `pydantic`, `sql`, `dbt` (since 1.10.0). |
 | `module` | string or null | The dotted Python module the class (or Core table) is defined in. It is named from the file's package, the directories above it with an `__init__.py`: `src/shop/models.py` in package `shop` is `shop.models`; a file outside a package is its file name (`models`). `null` for SQL DDL and dbt. Added in 1.7.0. |
 | `app` | string or null | The Django app label: `Meta.app_label`, else the app's `AppConfig` `label` / `name`, else its package name (the same label erdify's default Django table names use). `null` for every other source. Added in 1.7.0. |
+| `group` | string or null | dbt: the top folder a model, seed or snapshot is in (`marts` for `models/marts/finance/x.sql`), or the name of a source. `null` for a file directly in its resource folder (`models/x.sql`) and for every other source. Added in 1.11.0. |
 | `is_link_table` | boolean | `true` for a detected many-to-many join table. |
 | `fields` | array of field | Columns, in declaration order. |
 | `relationships` | array of relationship | Empty when relationships are disabled (`--no-relationships`). |

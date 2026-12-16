@@ -118,6 +118,7 @@ class DbtParser:
                 fields=self._columns(node, catalog.get(uid, [])),
                 source="dbt",
                 schema=node.get("schema"),
+                group=_group(node),
             )
             for uid, node in self._nodes.items()
         }
@@ -480,6 +481,17 @@ class DbtParser:
             for uid, entity in self._entities.items()
             if self._nodes[uid]["resource_type"] != "source" or entity.name in connected
         }
+
+
+def _group(node: dict[str, Any]) -> str | None:
+    """The top folder of the node's file below its resource folder, or the source's name."""
+    if node["resource_type"] == "source":
+        return node.get("source_name")
+    # "marts/finance/x.sql": dbt writes the path from models/ (seeds/, snapshots/) on.
+    folder, slash, _ = (node.get("path") or "").replace("\\", "/").partition("/")
+    # dbt 1.9 to 1.11 write "snaps.yml/x.sql" for a snapshot defined in snaps.yml.
+    file = (node.get("original_file_path") or "").replace("\\", "/").rpartition("/")[2]
+    return folder if slash and folder != file else None
 
 
 def validate_selectors(selectors: Sequence[str]) -> None:

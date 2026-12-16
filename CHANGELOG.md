@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- dbt: `EntityInfo.group` and the JSON key `group` name the top folder of a
+  model, seed or snapshot (`marts`), or the source
+  ([#418](https://github.com/devsuit-berlin/erdify/issues/418)).
 - Python API: `Project.messages` has the notes and warnings `load_project`
   prints to stderr, from every parser, and `load_project(path, quiet=True)`
   returns them without printing
@@ -20,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docs: dbt projects work with erdify-studio 0.2.2 or newer, see
   [Arrange with erdify-studio](https://erdify.devsuit.io/usage/studio/).
+
+### Output changes
+
+- `--format json`: every entity gains the `group` key (`null` except for dbt); a
+  committed `.json` file fails `--check` once
+  ([#418](https://github.com/devsuit-berlin/erdify/issues/418)).
 
 ## [1.10.0] - 2026-12-16
 
