@@ -153,7 +153,7 @@ environment for it:
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/devsuit-berlin/erdify
-    rev: v1.9.1
+    rev: v1.10.0
     hooks:
       - id: erdify
         args: [./src/database, -o, docs/erd.puml]
