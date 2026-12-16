@@ -17,6 +17,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- SQL DDL: Snowflake hybrid tables are drawn with every supported sqlglot;
+  before 30.34 they were missing. One with an inline `INDEX` clause, which no
+  sqlglot release parses, was skipped with a parse error and is now drawn, with
+  its indexed columns marked in the JSON
+  ([#355](https://github.com/devsuit-berlin/erdify/issues/355)).
 - SQL DDL: a table created from a query or from another table no longer stops
   the whole run with `'Identifier' object has no attribute 'db'`.
   `CREATE TABLE ... AS SELECT` and Snowflake dynamic tables are drawn with the

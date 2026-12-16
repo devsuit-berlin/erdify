@@ -258,7 +258,7 @@ jobs:
         run: |
           extra=()
           [[ "$SQLGLOT" != locked ]] && extra+=(--with "sqlglot==$SQLGLOT")
-          uv run "${extra[@]}" pytest tests/test_ground_truth_sql.py tests/test_sql.py tests/test_sql_derived_tables.py -rsx
+          uv run "${extra[@]}" pytest tests/test_ground_truth_sql.py tests/test_sql.py tests/test_sql_derived_tables.py tests/test_sql_hybrid_tables.py -rsx
 
   # pre-commit hooks (#269): scripts/check_precommit_hook.py builds a sample
   # project whose .pre-commit-config.yaml points at this commit, and runs the
