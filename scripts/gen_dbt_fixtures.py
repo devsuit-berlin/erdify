@@ -24,7 +24,12 @@ from pathlib import Path
 from typing import Any
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "dbt"
-VERSIONS = ("1.8", "1.11")
+#: What uv installs for each version; dbt 2 has its DuckDB adapter built in.
+VERSIONS = {
+    "1.8": ("dbt-core~=1.8.0", "dbt-duckdb"),
+    "1.11": ("dbt-core~=1.11.0", "dbt-duckdb"),
+    "2.1": ("dbt==2.1.0b1", "duckdb"),  # a pre-release: move to 2.1.0 once it is out
+}
 
 #: Top-level keys kept of each file; a manifest also holds all of dbt's macros.
 KEEP = {
@@ -73,7 +78,9 @@ def generate(version: str, project: Path) -> None:
         "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
         "DBT_PROFILES_DIR": str(project / "profiles"),
     }
-    packages = ("--with", f"dbt-core~={version}.0", "--with", "dbt-duckdb")
+    packages = [arg for name in VERSIONS[version] for arg in ("--with", name)]
+    if version == "2.1":
+        packages += ["--prerelease", "allow"]
     uv = ("uv", "run", "--no-project", "--python", "3.12", *packages)
 
     def run(*command: str) -> None:
@@ -91,7 +98,7 @@ def generate(version: str, project: Path) -> None:
     run("python", "-c", RAW_TABLES)
     run("dbt", "seed")
     run("dbt", "run", "--exclude", "fct_line")
-    run("dbt", "docs", "generate")
+    run("dbt", "docs", "generate", *(["--write-catalog"] if version == "2.1" else []))
     for name in KEEP:
         save(target / name, FIXTURES / version / "docs")
 

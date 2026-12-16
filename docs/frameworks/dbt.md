@@ -51,7 +51,7 @@ type only if it has a `data_type`. All columns with their real types are in
 `catalog.json`, which dbt writes from the warehouse:
 
 ```bash
-dbt docs generate                            # writes manifest.json and catalog.json
+dbt docs generate                            # dbt 2: add --write-catalog
 erdify target/manifest.json -o docs/erd.puml
 ```
 
@@ -143,10 +143,10 @@ everywhere:
 
 ## Supported dbt versions
 
-dbt Core 1.8 to 1.11 (manifest schema v12), see
+dbt Core 1.8 to 1.11 and dbt 2 (checked with the 2.1 beta), which all write
+manifest schema v12; see
 [Installation](../installation.md#supported-framework-versions). Another schema
-version is read with a warning. The dbt Fusion engine is documented to write
-v12 as well, but is not tested yet.
+version is read with a warning.
 
 ## Not supported
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 DBT = Path(__file__).parent / "fixtures" / "dbt"
-VERSIONS = ("1.8", "1.11")
+VERSIONS = ("1.8", "1.11", "2.1")
 FILES = [
     DBT / version / name
     for version in VERSIONS

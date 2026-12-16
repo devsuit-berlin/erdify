@@ -19,7 +19,7 @@ from erdify.dbt_parser import DbtManifestError, DbtParser, Target, _parse_target
 DBT = Path(__file__).parent / "fixtures" / "dbt"
 V12 = "https://schemas.getdbt.com/dbt/manifest/v12.json"
 
-versions = pytest.mark.parametrize("version", ["1.8", "1.11"])
+versions = pytest.mark.parametrize("version", ["1.8", "1.11", "2.1"])
 commands = pytest.mark.parametrize("command", ["parse", "docs"])
 
 
@@ -413,7 +413,7 @@ class TestRelationships:
         for test in tested:
             uids = test["depends_on"]["nodes"]
             if "model.shop.eph" not in uids:
-                child = test["attached_node"] or "source.shop.raw.orders"
+                child = test.get("attached_node") or "source.shop.raw.orders"
                 target = next((u for u in uids if u != child), child)
                 assert (child, target) in drawn
 
