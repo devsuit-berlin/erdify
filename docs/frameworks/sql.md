@@ -66,6 +66,8 @@ sql_dialect = "postgres"
 | Construct | Support | Notes |
 |-----------|---------|-------|
 | `CREATE TABLE` | ✅ | Table name becomes the entity name; schema-qualified names (`schema.table`) are normalised to the table name part, and the schema is kept as the entity's `schema` (API and [JSON](../usage/output-formats.md#json); a database / catalog part, `db.schema.table`, is dropped). Tables of the same name in different schemas stay separate entities, each named `schema.table` (`core.customer`, `mart.customer`); one declared without a schema keeps its bare name, and a table in one schema only keeps its short name ([#353](https://github.com/devsuit-berlin/erdify/issues/353)). Trailing table options sqlglot doesn't know (SQLite's `WITHOUT ROWID`) are ignored |
+| `CREATE TABLE … AS SELECT`, Snowflake dynamic tables | ✅ | Columns are named by the statement's column list, else by the `SELECT` list: a plain column (`id`) or an alias (`x AS y`). MySQL adds the selected columns to a column list. They have no type (Mermaid shows `unknown`), no keys, and are nullable. `*` and expressions without an alias are left out, with a warning on stderr ([#354](https://github.com/devsuit-berlin/erdify/issues/354)) |
+| `CREATE TABLE … CLONE t` / `LIKE t` | ✅ | Copies the columns of `t`, with what the database copies: a clone and Snowflake's `LIKE` take every key; elsewhere `LIKE` takes no foreign keys, and in PostgreSQL primary and unique keys only with `INCLUDING INDEXES` / `ALL` and defaults only with `INCLUDING DEFAULTS` / `ALL`. When `t` is not in the input (or has no known columns), the table is skipped with a warning |
 | Primary keys — inline (`col INT PRIMARY KEY`) | ✅ | |
 | Primary keys — table constraint (`PRIMARY KEY (col, …)`) | ✅ | Composite PKs supported |
 | Foreign keys — inline (`col INT REFERENCES other(id)`) | ✅ | Without a column list (`REFERENCES other`), the key references `other`'s primary key, paired in key order for a composite key |
@@ -118,6 +120,8 @@ The following constructs are intentionally out of scope for v1:
 |------|--------|
 | Composite `UNIQUE (a, b)` → relationship | Not supported (single-column only) |
 | `CREATE VIEW` | Not supported |
+| `*` and unnamed expressions in `CREATE TABLE … AS SELECT` | Left out, with a warning; a table with only `SELECT *` is drawn without columns |
+| Tables without a column list (PostgreSQL `PARTITION OF`) | Skipped, with a warning |
 | `CREATE VIRTUAL TABLE` (SQLite FTS, R*Tree, …) | Not supported (skipped) |
 | `CHECK` constraints | Not supported |
 | Generated columns with `STORED` / `VIRTUAL` without `--sql-dialect` | sqlglot's generic dialect can't parse them: that `CREATE TABLE` is skipped with a parse error. Pass `--sql-dialect` (e.g. `postgres`, `mysql`, `sqlite`) |

@@ -73,6 +73,7 @@ KNOWN_DIFFERENCES: dict[str, str] = {}
 # Documented in docs/frameworks/sql.md; strict xfails, so that the page is
 # updated once one is supported.
 GENERATED_GENERIC = "sql.md: a generated column with STORED / VIRTUAL needs --sql-dialect"
+UNNAMED_COLUMNS = "sql.md: `*` and unnamed expressions of a CTAS query are left out"
 LIMITATIONS = {
     "generated_column_generic": GENERATED_GENERIC,
     "test_sql.py::test_a_statement_that_fails_to_parse_keeps_the_rest_of_the_file.sql": (
@@ -81,6 +82,10 @@ LIMITATIONS = {
     "test_sql.py::test_other_create_commands_are_skipped_silently.sql": (
         "sql.md: virtual tables (CREATE VIRTUAL TABLE) are not drawn"
     ),
+    "test_sql_derived_tables.py::test_unnamed_select_items_are_left_out_with_a_warning.entities": (
+        UNNAMED_COLUMNS
+    ),
+    "test_sql_derived_tables.py::test_select_star_keeps_the_table.entities": UNNAMED_COLUMNS,
 }
 
 # The oldest supported sqlglot is 30.8 (docs/installation.md); CI runs these
@@ -109,7 +114,43 @@ EXPECTED_CHECK_ERRORS = {
 # (only) SQLite's.
 NO_ALTER_CONSTRAINT = "SQLite has no ALTER TABLE ... ADD CONSTRAINT"
 SCHEMAS = "same-name tables in several schemas (#353); SQLite has no schemas"
+NO_COPY = "SQLite has no CLONE / LIKE / PARTITION OF tables (#354)"
 EXPECTED_REJECTED = {
+    **{
+        f"test_sql_derived_tables.py::test_{name}": NO_COPY
+        for name in (
+            "mysql_like_copies_keys_but_no_foreign_keys.b",
+            "copied_enum_column_links_to_the_enum.ddl",
+            "copy_of_a_table_defined_later.entities",
+            "foreign_key_added_after_the_copy_is_not_copied.ddl",
+            "constraint_on_a_copied_column.b",
+            "partly_resolved_copy_is_drawn.b",
+            "copy_of_a_table_with_a_repeated_column.b",
+            "copy_replacing_its_own_source.entities",
+            "later_definition_replaces_an_unresolved_copy.entities",
+            "table_without_known_columns_is_skipped_with_a_warning",
+            "table_without_known_columns_is_skipped_with_a_warning[2]",
+            "table_without_known_columns_is_skipped_with_a_warning[3]",
+            "table_without_known_columns_is_skipped_with_a_warning[4]",
+            "excluded_tables_do_not_warn.ddl",
+            "copy_of_a_partly_resolved_copy.ddl",
+            "copy_of_a_table_replaced_later_keeps_its_foreign_keys.ddl",
+            "chained_copies_of_a_table_defined_last.ddl",
+            "copy_takes_an_earlier_unique_index",
+            "copy_takes_an_earlier_unique_index[2]",
+            "copy_takes_an_earlier_unique_index[3]",
+            "copy_of_a_table_without_readable_columns_names_it.ddl",
+        )
+    },
+    "test_sql_derived_tables.py::test_mysql_adds_the_selected_columns_to_the_column_list.ddl": (
+        "a column list together with AS SELECT, which SQLite doesn't allow"
+    ),
+    "test_sql_derived_tables.py::test_ctas_with_an_unsupported_tail_is_reported.ddl": (
+        "a syntax error on purpose, for the parse error"
+    ),
+    "test_sql_derived_tables.py::test_column_list_names_the_columns_of_the_query.entities": (
+        "a Snowflake dynamic table with a column list"
+    ),
     "test_schema_identity.py::TestSqlTables"
     ".test_a_bare_name_excludes_the_table_in_every_schema": SCHEMAS,
     "test_schema_identity.py::TestMixedSources"

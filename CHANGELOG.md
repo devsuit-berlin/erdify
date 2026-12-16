@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- SQL DDL: a table created from a query or from another table no longer stops
+  the whole run with `'Identifier' object has no attribute 'db'`.
+  `CREATE TABLE ... AS SELECT` and Snowflake dynamic tables are drawn with the
+  columns their column list or `SELECT` list names, without types; `*` and
+  expressions without an alias are left out, with a warning. `CLONE` / `LIKE`
+  copy the columns and keys of their source table. A table whose columns can't
+  be known (the source is not in the input, PostgreSQL `PARTITION OF`) is
+  skipped with a warning
+  ([#354](https://github.com/devsuit-berlin/erdify/issues/354)).
+
+### Output changes
+
+- SQL DDL: a `CREATE TABLE name (a, b) AS SELECT ...` (a column list without
+  types) is drawn with its columns; it used to be an empty entity. The same
+  goes for the columns of a PostgreSQL `LIKE` inside a column list and for a
+  column declared without a type (SQLite `CREATE TABLE t (id INTEGER, name)`),
+  which were missing ([#354](https://github.com/devsuit-berlin/erdify/issues/354)).
+
 ## [1.9.0] - 2026-11-20
 
 ### Added
