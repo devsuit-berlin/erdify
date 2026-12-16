@@ -4,17 +4,18 @@ name: PR description
 # (.github/PULL_REQUEST_TEMPLATE.md, or .github/release-pr-template.md for
 # release PRs). Re-runs when the description is edited.
 #
-# pull_request_target runs the workflow and script from main, so a PR cannot
-# switch off its own check. It is safe here: no PR code is checked out or run,
-# the title and body only reach the script through the environment, and the
-# token stays read-only.
+# Not pull_request_target: GitHub blocks it on public repositories by default
+# (the run ends in startup_failure and the required check never reports). The
+# script still comes from main and no PR code is run; a PR could only switch
+# its check off by editing this file, which its diff shows. The title and body
+# only reach the script through the environment, and the token is read-only.
 
 concurrency:
   group: pr-description-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
     branches:
       - main
@@ -32,6 +33,7 @@ jobs:
       - name: Checkout main (not the PR)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - name: Check the description against the template
         # Title and body go through the environment, never into the script text.
