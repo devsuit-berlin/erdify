@@ -1,6 +1,6 @@
 [project]
 name = "erdify"
-version = "1.10.0"
+version = "1.11.0"
 description = "A zero-dependency ERD generator for Python models, SQL DDL, Snowflake and dbt — parsed from source, no database required."
 readme = "README.md"
 license = "MIT"
