@@ -9,7 +9,7 @@ Start from the symptom.
 ## "No tables found"
 
 ```
-Warning: No tables found in ./src
+Error: No tables found in ./src
   Scanned 42 .py/.sql file(s); 0 matched --include 'models.py'.
 ```
 
@@ -27,6 +27,9 @@ always the default `--include`:
 | The path you passed is above or beside the code | Point `input` at the directory that actually contains the models |
 | Files are under a directory erdify prunes (`.venv`, `site-packages`, `node_modules`, `.tox`, …) | `--no-default-excludes` |
 | You are excluding them yourself | Check `--exclude-paths` and `[tool.erdify] exclude_paths` |
+
+**For a dbt manifest** there are no such numbers. Check `--dbt-select` and
+`--exclude`: a mistyped tag or folder matches nothing.
 
 **`N matched` with `N > 0`** — the files were read but nothing in them looked
 like a model:
@@ -70,7 +73,7 @@ Entities appear, but the diagram has no lines.
 1. **Is the target entity in the diagram?** A foreign key whose target class was
    never parsed produces a column and no line. Widen `--include` so both sides
    are scanned. This is the most common cause.
-2. **Did `--exclude` remove one end?** Excluding an entity also removes its
+2. **Did `--exclude` (or `--dbt-select`) remove one end?** Excluding an entity also removes its
    edges.
 3. **`--no-relationships` set?** Check the flag and `[tool.erdify]`.
 4. **Is the relationship expressed in a way the parser reads?** An unannotated
@@ -102,7 +105,9 @@ Entities appear, but the diagram has no lines.
    model is reported on stderr too.
 7. **A Snowflake or other warehouse schema?** Its DDL often declares no
    foreign keys, so there are no lines to draw. If dbt builds it, draw the
-   [dbt project](frameworks/dbt.md) instead.
+   [dbt project](frameworks/dbt.md) instead. A dbt project without lines has
+   no `relationships` tests or foreign key constraints, or stderr says why one
+   wasn't drawn.
 8. **Pydantic or dataclass models?** They have no keys until you pass
    `--infer-keys` (next section).
 

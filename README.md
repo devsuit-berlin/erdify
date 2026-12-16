@@ -43,10 +43,10 @@ See the [full feature matrix](https://erdify.devsuit.io/features/) for everythin
 
 erdify reads your source with the stdlib `ast` module, so it runs in a docs
 pipeline, a pre-commit hook or a CI job against a repository it cannot even
-install — and one command covers five frameworks plus SQL and dbt, where every
-other tool here covers one. That is a trade-off, not a free win: anything your
-code builds at runtime is invisible to it, and none of these tools renders
-images for you.
+install — and one command covers five frameworks plus SQL and dbt, where no
+other tool here reads both ORM models and SQL files. That is a trade-off, not a
+free win: anything your code builds at runtime is invisible to it, and it
+doesn't render images for you.
 
 👉 **[Full comparison, including when to use something else](https://erdify.devsuit.io/comparison/)**
 
@@ -109,7 +109,7 @@ The runnable sources live in [`docs/examples/`](https://github.com/devsuit-berli
 - [Installation](https://erdify.devsuit.io/installation/) — pip, uv, pipx, or run with uvx; [supported Python and framework versions](https://erdify.devsuit.io/installation/#supported-framework-versions)
 - [CLI & Python API](https://erdify.devsuit.io/usage/cli/) — all CLI options, running as a module, and the Python API
 - [Output Formats](https://erdify.devsuit.io/usage/output-formats/) — PlantUML & Mermaid, `--format`, `--inject` into Markdown, output naming
-- [Filtering & Key Inference](https://erdify.devsuit.io/usage/filtering/) — `--exclude`, `--exclude-paths`, `--include`, `--sources`, `--infer-keys`
+- [Filtering & Key Inference](https://erdify.devsuit.io/usage/filtering/) — `--exclude`, `--exclude-paths`, `--include`, `--sources`, `--dbt-select`, `--infer-keys`
 - [Viewing the Diagram](https://erdify.devsuit.io/usage/viewing/) — render online, locally with PlantUML, or in VS Code
 - [CI/CD & pre-commit](https://erdify.devsuit.io/usage/ci/) — automate ERD generation in CI and on commit
 - [Arrange with erdify-studio](https://erdify.devsuit.io/usage/studio/) — drag and drop your ERDs, commit the layout, check it in CI

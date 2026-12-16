@@ -107,7 +107,7 @@ class TestColumns:
     @versions
     def test_columns_without_a_catalog(self, version: str) -> None:
         entities = _fixture(version, "parse")
-        assert _columns(entities["dim_customer"]) == [("id", "unknown"), ("country_id", "unknown")]
+        assert _columns(entities["dim_customer"]) == [("id", ""), ("country_id", "")]
         assert _columns(entities["fct_order"])[0] == ("order_id", "int")
 
     @versions
@@ -157,7 +157,7 @@ class TestColumns:
     def test_catalog_columns_as_a_list(self, tmp_path: Path) -> None:
         catalog = _catalog([{"name": "b", "type": "INT", "index": 2}, {"name": "a", "index": 1}])
         path = _write(tmp_path, [_node("t")], catalog=catalog)
-        assert _columns(DbtParser(path).parse()["t"]) == [("a", "unknown"), ("b", "int")]
+        assert _columns(DbtParser(path).parse()["t"]) == [("a", ""), ("b", "int")]
 
 
 class TestFiles:
@@ -198,7 +198,7 @@ class TestFiles:
         path = _write(tmp_path, [_node("t", {"a": {}})])
         (tmp_path / "catalog.json").write_text(catalog, encoding="utf-8")
         parser = DbtParser(path)
-        assert _columns(parser.parse()["t"]) == [("a", "unknown")]
+        assert _columns(parser.parse()["t"]) == [("a", "")]
         assert [file.name for file, _ in parser._parse_errors] == ["catalog.json"]
         assert "Error parsing" in capsys.readouterr().err
 
@@ -324,7 +324,7 @@ class TestKeys:
 
     def test_column_only_a_test_names_is_drawn(self, tmp_path: Path) -> None:
         entity = self._parse(tmp_path, _node("t"), _combination("t", "a", "b"))
-        assert _columns(entity) == [("a", "unknown"), ("b", "unknown")]
+        assert _columns(entity) == [("a", ""), ("b", "")]
 
     def test_expression_is_not_a_column(self, tmp_path: Path) -> None:
         tests = [
@@ -333,7 +333,7 @@ class TestKeys:
             _combination("t", "email", "date_trunc('day', at)"),
         ]
         entity = self._parse(tmp_path, _node("t", {"email": {}, "Order ID": {}}), *tests)
-        assert _columns(entity) == [("email", "unknown"), ("Order ID", "unknown")]
+        assert _columns(entity) == [("email", ""), ("Order ID", "")]
         assert (_keys(entity), _unique(entity)) == ([], ["Order ID"])
 
 
@@ -652,7 +652,7 @@ class TestLostAndMalformed:
     ) -> None:
         tests = [_test("t", "unique", column), _test("t", "not_null", column)]
         path = _write(tmp_path, [_node("t", {"a": {}}), *tests])
-        assert _columns(DbtParser(path).parse()["t"]) == [("a", "unknown")]
+        assert _columns(DbtParser(path).parse()["t"]) == [("a", "")]
 
     def test_constraint_order_does_not_depend_on_the_file(self, tmp_path: Path) -> None:
         def child(name: str, key: str) -> dict:
@@ -660,13 +660,13 @@ class TestLostAndMalformed:
 
         nodes = [_node("u"), child("b", "y"), child("a", "x")]
         one = DbtParser(_write(tmp_path, nodes)).parse()
-        assert _columns(one["u"]) == [("x", "unknown"), ("y", "unknown")]
+        assert _columns(one["u"]) == [("x", ""), ("y", "")]
         assert DbtParser(_write(tmp_path, nodes[::-1])).parse() == one
 
     def test_catalog_column_without_a_name(self, tmp_path: Path) -> None:
         path = _write(tmp_path, [_node("t", {"a": {}})], catalog=_catalog([{"type": "INT"}]))
         parser = DbtParser(path)
-        assert _columns(parser.parse()["t"]) == [("a", "unknown")]
+        assert _columns(parser.parse()["t"]) == [("a", "")]
         assert len(parser._parse_errors) == 1
 
     @pytest.mark.parametrize("node", ["text", None, {"resource_type": "model"}])
@@ -809,7 +809,7 @@ class TestNothingIsLostSilently:
 
         monkeypatch.setattr(dbt_parser, "_load", denied)
         parser = DbtParser(path)
-        assert _columns(parser.parse()["t"]) == [("a", "unknown")]
+        assert _columns(parser.parse()["t"]) == [("a", "")]
         assert "Permission denied" in parser._parse_errors[0][1]
 
     def test_relationship_of_a_table_that_is_not_in_the_manifest(
@@ -837,3 +837,17 @@ def test_titles_do_not_depend_on_the_schema(tmp_path: Path) -> None:
 
     assert diagram("dbt_jane") == diagram("dbt_joe") == diagram("main")
     assert 'entity "a"' in diagram("main") and 'entity "raw.a"' in diagram("main")
+
+
+def test_missing_type_is_written_as_for_sql(tmp_path: Path) -> None:
+    entities = DbtParser(_write(tmp_path, [_node("t", {"a": {}})])).parse()
+    assert "  column(a)\n" in generate_plantuml(entities, {})
+    assert 'unknown a "nullable"' in generate_mermaid(entities, {})
+
+
+def test_catalog_hint_names_the_dbt_2_flag(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    DbtParser(_write(tmp_path, [_node("t")])).parse()
+    DbtParser(_write(tmp_path, [_node("t")], catalog=_catalog([]) | {"nodes": {}})).parse()
+    assert capsys.readouterr().err.count("--write-catalog") == 2

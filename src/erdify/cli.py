@@ -122,7 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="NAME",
         help=(
             "SQL dialect hint for parsing .sql DDL with the [sql] extra "
-            "(e.g. postgres, mysql, sqlite). Default: a permissive generic read"
+            "(e.g. postgres, mysql, sqlite, snowflake). Default: a permissive generic read"
         ),
     )
     parser.add_argument(
@@ -197,8 +197,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict",
         action="store_true",
         help=(
-            "Fail (exit 1, write nothing) if any model or .sql file cannot be "
-            "parsed. Without it, such a file is reported on stderr and skipped"
+            "Fail (exit 1, write nothing) if any model or .sql file, or a dbt "
+            "catalog.json, cannot be parsed. Without it, such a file is "
+            "reported on stderr and skipped"
         ),
     )
     parser.add_argument(

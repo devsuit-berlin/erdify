@@ -69,6 +69,8 @@ named `schema.table` (`core.customer`), so that name picks one of them; a bare
 table name (`customer`) matches its table in every schema. Likewise, same-name
 model classes in different modules are named `module.Class`
 (`billing.models.Address` picks one); the class name (`Address`) matches each.
+For dbt, a pattern is tested against the dbt name (`raw.customers`) and the
+table's real name (`alias`).
 
 ```bash
 # Exclude all link tables (class names ending in "Link")

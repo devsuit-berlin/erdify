@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tests and constraints. dbt writes the file without a warehouse connection.
   With `catalog.json` in the same folder, all columns and their real types are
   drawn. `--dbt-select` (`dbt_select`) draws only the tables with a tag, in a
-  folder or of a package. See
+  folder or of a package. Supported: dbt Core 1.8 to 1.11 and dbt 2. See
   [dbt Projects](https://erdify.devsuit.io/frameworks/dbt/)
   ([#356](https://github.com/devsuit-berlin/erdify/issues/356)).
 - `--format json`: `source` can be `dbt`.

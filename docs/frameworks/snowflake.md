@@ -43,7 +43,7 @@ Standard, dynamic and hybrid tables are drawn, also those created with
 ## From a dbt project
 
 ```bash
-dbt docs generate                            # writes manifest.json and catalog.json
+dbt docs generate                            # dbt 2: add --write-catalog
 erdify target/manifest.json -o docs/erd.puml
 ```
 

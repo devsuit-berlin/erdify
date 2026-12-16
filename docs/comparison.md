@@ -88,8 +88,8 @@ them is often the thing you want to find.
 
 - **One tool for a polyglot repository.** A Django service, a FastAPI service on
   SQLModel, a Snowflake `schema.sql` and the analytics team's dbt project
-  produce the same diagram format from the same command. Every other tool here covers one
-  framework.
+  produce the same diagram format from the same command. No other tool here reads both
+  ORM models and SQL files.
 - **Documentation that cannot silently rot.** `--inject` writes the diagram into
   a Markdown file between markers, and `--check` exits non-zero when it drifts,
   so a stale ERD fails a build instead of quietly misleading the next reader.

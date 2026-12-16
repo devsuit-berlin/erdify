@@ -61,7 +61,7 @@ Using pip:
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -e ".[sql]" --group dev   # pip 25.1 or newer
 ```
 
 ### 3. Verify Setup

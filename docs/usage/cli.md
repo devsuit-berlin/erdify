@@ -63,8 +63,8 @@ options:
                         classes Schema for django-ninja, or a shared
                         BaseSchema from an internal library
   --sql-dialect NAME    SQL dialect hint for parsing .sql DDL with the [sql]
-                        extra (e.g. postgres, mysql, sqlite). Default: a
-                        permissive generic read
+                        extra (e.g. postgres, mysql, sqlite, snowflake).
+                        Default: a permissive generic read
   --dbt-select SELECTOR [SELECTOR ...]
                         Draw only these tables of a dbt manifest: tag:<tag>,
                         path:<folder or file> or package:<name>; a table any
@@ -92,9 +92,9 @@ options:
   --allow-empty         Treat 'no tables found' as a warning instead of an
                         error: write the empty diagram and exit 0 (default
                         since 0.13.0: exit 1)
-  --strict              Fail (exit 1, write nothing) if any model or .sql file
-                        cannot be parsed. Without it, such a file is reported
-                        on stderr and skipped
+  --strict              Fail (exit 1, write nothing) if any model or .sql
+                        file, or a dbt catalog.json, cannot be parsed. Without
+                        it, such a file is reported on stderr and skipped
   --check               Don't write; exit non-zero if the --output file is
                         missing or differs from the freshly generated diagram
                         (for CI / pre-commit drift checks)
@@ -118,7 +118,7 @@ the nearest `pyproject.toml` and reads that table.
 [tool.erdify]
 title = "My Database Schema"
 output = "docs/database_erd"        # relative paths resolve from the project root
-format = ["plantuml", "mermaid"]    # one or both
+format = ["plantuml", "mermaid"]    # one or more
 sources = ["django"]
 exclude = ["audit_log", "*Link"]
 exclude_paths = ["migrations", "legacy"]
@@ -195,7 +195,7 @@ defined in a scanned file is picked up too.
 
 When a run finds no tables, erdify reports it on stderr — naming the active
 `--include` patterns, how many `.py`/`.sql` files it scanned and how many of
-them matched — and **exits `1` without writing anything**, so a file already on
+them matched; for a dbt manifest, that the filters may leave no table — and **exits `1` without writing anything**, so a file already on
 disk is left untouched.
 
 !!! warning "Changed in 0.13.0"
@@ -413,6 +413,8 @@ for edge in diagram_edges(entities):
   several modules (`module.Class`) drawing the table, it is the one in the
   referencing entity's module, else its Django app, else another entity
   drawing that table (a SQL table); with none of these, there is no edge.
+  When `FieldInfo.foreign_entity` is set (dbt), the target is the entity of that
+  name, and there is no edge without it.
 - A detected link table (`is_link_table`) stays an entity: two edges through
   it (`Post ||--o{ post_tag`, `post_tag }o--|| Tag`), or a star from each
   parent for three or more keys. `kind` is `link_table`.

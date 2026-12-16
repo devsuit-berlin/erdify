@@ -191,7 +191,8 @@ class DbtParser:
         if not path.is_file():
             print(
                 f"No catalog.json next to {self.manifest}: only columns described in the "
-                "project's YAML are drawn (`dbt docs generate` writes the catalog).",
+                "project's YAML are drawn (`dbt docs generate` writes the catalog; with dbt 2, "
+                "add `--write-catalog`).",
                 file=sys.stderr,
             )
             return None
@@ -465,7 +466,7 @@ class DbtParser:
             print(
                 f"Warning: not in catalog.json: {', '.join(missing[:10])}{more}; only columns "
                 "described in the project's YAML are drawn (build the table, then run "
-                "`dbt docs generate`).",
+                "`dbt docs generate`; with dbt 2, add `--write-catalog`).",
                 file=sys.stderr,
             )
 
@@ -554,4 +555,4 @@ def _match(name: str, names: Any) -> str | None:
 
 
 def _new_field(name: str, type_str: str | None) -> FieldInfo:
-    return FieldInfo(name, (type_str or "unknown").lower(), is_nullable=True)
+    return FieldInfo(name, (type_str or "").lower(), is_nullable=True)

@@ -204,6 +204,12 @@ instead:
 Use `alias` when you want both a Python-model and a SQL hook in the same config,
 so `pre-commit run <id>` can address them separately.
 
+### dbt projects
+
+Check a dbt diagram [in CI](#dbt-projects) rather than with a hook. The hooks
+read `target/manifest.json` as it is and don't run dbt, so after an edit they
+would compare the diagram with an old manifest.
+
 ### Alternative: erdify already installed in your environment
 
 If erdify is a dependency of your project (or available via `uvx`), a `local`
