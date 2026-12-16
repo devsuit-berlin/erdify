@@ -42,7 +42,7 @@ EXAMPLES = ROOT / "docs" / "examples"
 # Sources with nothing to draw (deliberately empty or unparsable input): a
 # fixture directory by name, a catalog module or package directory as
 # "<catalog>/<stem>".
-NO_DIAGRAM = {"empty", "malformed"}
+NO_DIAGRAM = {"dbt", "empty", "malformed"}
 # Dialects of the SQL sources (the SQL ground-truth tests' DIALECTS, by file
 # stem or fixture path, plus the Snowflake export); the rest is parsed without one.
 SQL_DIALECTS = {
