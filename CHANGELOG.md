@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Output changes
 
+- SQL DDL: Snowflake hybrid tables that were missing are drawn
+  ([#355](https://github.com/devsuit-berlin/erdify/issues/355)).
 - SQL DDL: a `CREATE TABLE name (a, b) AS SELECT ...` (a column list without
   types) is drawn with its columns; it used to be an empty entity. The same
   goes for the columns of a PostgreSQL `LIKE` inside a column list and for a
