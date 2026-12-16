@@ -21,6 +21,7 @@ def test_public_api_is_pinned():
             "ModelParseError",
             "SqlSchemaParser",
             "SqlDependencyError",
+            "DbtManifestError",
             "load_project",
             "resolve_settings",
             "Project",

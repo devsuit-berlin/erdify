@@ -2,11 +2,12 @@
 
 import os
 import re
-import sys
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import List
+
+from ..messages import report
 
 #: Directory names skipped during the models.py scan unless --no-default-excludes
 #: is set. `site-packages` alone catches all third-party models inside a
@@ -171,10 +172,9 @@ def discover_model_files(
             example_str = example.relative_to(base).as_posix()
         except ValueError:
             example_str = example.as_posix()
-        print(
+        report(
             f"Hint: found a models/ package ({example_str}) that was not scanned "
             f"(the default only matches models.py). Use "
-            f"--include '**/models/*.py' to include it.",
-            file=sys.stderr,
+            f"--include '**/models/*.py' to include it."
         )
     return Discovery(sorted(found), candidate_count, unmatched)

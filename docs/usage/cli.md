@@ -342,10 +342,15 @@ for edge in diagram_edges(project.entities):          # the edges erdify draws
   `[tool.erdify]` value or an argument of the wrong type, e.g. a string where
   a list of strings belongs, a flag that isn't a `bool`), `SqlDependencyError` (`.sql` files without
   `erdify[sql]`), `ModelParseError` (`strict` and a file that fails to parse),
-  `ValueError` (a `.json` input that is not a dbt manifest).
-  Warnings (an unknown config key or format, a file that fails to parse
-  without `strict`) go to stderr, as on the command line; the CLI's hint
-  about a skipped `models/` package does not.
+  `DbtManifestError` (a `.json` input that is not a dbt manifest; a
+  `ValueError`).
+- `project.messages` has the notes and warnings of the run, one string each (an
+  unknown config key or format, a file that fails to parse without `strict`, a
+  relationship that is not drawn). They are also printed to stderr, as on the
+  command line; `load_project(path, quiet=True)` only returns them. When the
+  call raises, they are not available. The CLI's hint about a skipped `models/`
+  package is not among them, nor is Python's own `SyntaxWarning` about a scanned
+  file (e.g. an invalid escape like `"\d"`); silence that with `warnings`.
 - The CLI-only steps stay in the CLI: `allow_empty` (an empty result is not an
   error here; check `project.entities`), `--check` and the output files.
 
@@ -465,10 +470,11 @@ Everything listed in `erdify.__all__` is the public Python API. Within it:
 | `diagram_edges` | The function, its `entities` argument, and which edges it returns: a change to the edges is an output change, as it changes the diagrams. |
 | `enum_users` | The function, its `entities` / `enums` arguments and keyword-only `include_enums`, and which enums it returns: a change to them is an output change, as it changes the diagrams. |
 | `Edge`, `EdgeEnd` | The dataclass fields, `Edge.glyph`, `EdgeEnd.left_token` / `right_token`. New fields may be added with defaults; new `Edge.kind` values (`EdgeKind`) may be added in a minor release. |
-| `load_project`, `resolve_settings` | The functions, their `path` argument and keyword-only arguments (the `[tool.erdify]` keys; a new key adds one), and that they resolve settings as the CLI does. |
-| `Project`, `Settings` | The dataclass fields, read-only: build them with `load_project` / `resolve_settings`, not yourself. New fields may be added. |
+| `load_project`, `resolve_settings` | The functions, their `path` argument and keyword-only arguments (the `[tool.erdify]` keys; a new key adds one), and that they resolve settings as the CLI does. `load_project` also has `quiet`. |
+| `Project`, `Settings` | The dataclass fields, read-only: build them with `load_project` / `resolve_settings`, not yourself. New fields may be added. The wording and order of `Project.messages` are not covered. |
 | `ConfigError` | The exception type (a `ValueError`). |
 | `SqlDependencyError` | The exception type. |
+| `DbtManifestError` | The exception type (a `ValueError`). |
 | `ModelParseError` | The exception type and its `errors` attribute (`(file, message)` pairs). |
 | `JSON_SCHEMA_VERSION` | The current [JSON output](output-formats.md#json) `schema_version`. |
 

@@ -2,7 +2,7 @@
 
 import logging
 import os
-import sys
+import threading
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -18,6 +18,7 @@ from .config import (
     is_structural_link_table,
     normalize_key_uniqueness,
 )
+from .messages import report, report_log
 from .parser import ModelParseError
 from .parser.discovery import DEFAULT_EXCLUDE_DIRS, _match_include
 
@@ -161,10 +162,14 @@ def _plain_hybrid_table(tokens: list[Any], text: str) -> tuple[list[Any], list[s
 
 @contextmanager
 def _held_warnings(logger: logging.Logger) -> Iterator[list[logging.LogRecord]]:
-    """Hold back what ``logger`` logs; the caller may replay the records."""
+    """Hold back what ``logger`` logs in this thread; the caller may replay the records."""
     held: list[logging.LogRecord] = []
 
+    thread = threading.get_ident()
+
     def hold(record: logging.LogRecord) -> bool:
+        if threading.get_ident() != thread:  # filters run in the logging thread
+            return True
         held.append(record)
         return False
 
@@ -334,7 +339,7 @@ class SqlSchemaParser:
         return self._entities, self._enums
 
     def _report(self, file: Path, err: Exception) -> None:
-        print(f"Error parsing {file}: {err}", file=sys.stderr)
+        report(f"Error parsing {file}: {err}")
         self._parse_errors.append((file, str(err)))
 
     @staticmethod
@@ -358,7 +363,7 @@ class SqlSchemaParser:
         if head is not None:
             return head
         for record in held:
-            logger.handle(record)
+            report_log(logger, record)
         if not (len(parsed) == 1 and isinstance(parsed[0], exp.Command)):
             return parsed
         if SqlSchemaParser._is_plain_create_table(tokens):
@@ -987,10 +992,9 @@ class SqlSchemaParser:
                 entity.name = f"{entity.schema}.{entity.table_name}"
         names = Counter(e.name for e in self._tables.values())
         for name in sorted(n for n, count in names.items() if count > 1):
-            print(
+            report(
                 f"Warning: {names[name]} SQL tables are named {name!r} (they differ only in "
-                "quoting); only the last one is drawn.",
-                file=sys.stderr,
+                "quoting); only the last one is drawn."
             )
         self._entities = {e.name: e for e in self._tables.values()}
 
@@ -1006,7 +1010,7 @@ class SqlSchemaParser:
 
         for entity, note in self._notes:
             if not excluded(entity):
-                print(f"Warning: table {entity.name!r} {note}", file=sys.stderr)
+                report(f"Warning: table {entity.name!r} {note}")
         if not self.exclude_patterns:
             return
         names = {n for n, e in self._entities.items() if excluded(e)}

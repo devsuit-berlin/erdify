@@ -150,6 +150,7 @@ TEMPLATE = "a str.format template"
 QUALIFIED = "a class of a `schemas` module the source doesn't define"
 UNDEFINED = "a call to a function the source doesn't define, as a robustness test"
 EXPECTED_UNLOADABLE = {
+    "test_messages.py::_namesakes": "imports nothing on purpose: an ambiguous reference",
     **{
         f"test_namespaces.py::TestReferences.{test}": (
             "one file of a multi-file source (#367): same-name classes in other files"

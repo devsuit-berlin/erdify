@@ -1,9 +1,10 @@
 """Load erdify settings from a ``[tool.erdify]`` table in ``pyproject.toml``."""
 
-import sys
 import tomllib
 from pathlib import Path
 from typing import Any, Dict, Tuple
+
+from .messages import report
 
 #: Recognized ``[tool.erdify]`` keys (mirror the CLI options).
 CONFIG_KEYS = frozenset(
@@ -60,7 +61,7 @@ def load_config(input_path: Path) -> Tuple[Dict[str, Any], Path | None]:
             with open(candidate, "rb") as f:
                 data = tomllib.load(f)
         except (OSError, tomllib.TOMLDecodeError) as exc:
-            print(f"Warning: could not read {candidate}: {exc}", file=sys.stderr)
+            report(f"Warning: could not read {candidate}: {exc}")
             return {}, directory
         table = data.get("tool", {}).get("erdify", {}) or {}
         return _validate(table, candidate), directory
@@ -75,7 +76,7 @@ def _validate(table: Dict[str, Any], source: Path) -> Dict[str, Any]:
         if key in CONFIG_KEYS:
             clean[key] = value
         else:
-            print(f"Warning: unknown [tool.erdify] key '{key}' in {source}", file=sys.stderr)
+            report(f"Warning: unknown [tool.erdify] key '{key}' in {source}")
 
     for str_key in ("title", "output", "inject", "sql_dialect"):
         if str_key in clean and not isinstance(clean[str_key], str):
