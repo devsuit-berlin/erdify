@@ -349,7 +349,8 @@ for edge in diagram_edges(project.entities):          # the edges erdify draws
   relationship that is not drawn). They are also printed to stderr, as on the
   command line; `load_project(path, quiet=True)` only returns them. When the
   call raises, they are not available. The CLI's hint about a skipped `models/`
-  package is not among them.
+  package is not among them, nor is Python's own `SyntaxWarning` about a scanned
+  file (e.g. an invalid escape like `"\d"`); silence that with `warnings`.
 - The CLI-only steps stay in the CLI: `allow_empty` (an empty result is not an
   error here; check `project.entities`), `--check` and the output files.
 

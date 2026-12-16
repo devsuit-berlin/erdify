@@ -705,7 +705,8 @@ def parse_models_directory(
         ModelParseError: ``strict`` is set and at least one file failed to
             parse. It lists the failures from both the Python and SQL scans.
         ConfigError: A ``dbt_select`` selector has another form.
-        ValueError: ``path`` is a ``.json`` file but not a dbt manifest.
+        DbtManifestError: ``path`` is a ``.json`` file but not a dbt manifest
+            (a ``ValueError``).
     """
     if path.suffix.lower() == ".json" and path.is_file():
         from ..dbt_parser import DbtParser

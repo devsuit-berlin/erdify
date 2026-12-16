@@ -96,9 +96,8 @@ class Project:
         entities: Parsed entities, keyed by name, after ``exclude``.
         enums: Parsed enums, keyed by name.
         messages: What was reported while loading, one string per message:
-            notes, warnings and files that failed to parse, in the order the
-            command line prints them. For people to read; the wording may
-            change in any release.
+            notes, warnings and files that failed to parse. For people to
+            read; the wording and order may change in any release.
     """
 
     settings: Settings
@@ -302,7 +301,9 @@ def load_project(
     Args:
         path: Input directory or file, as passed to ``erdify``.
         quiet: Don't print the messages, only return them. They are lost when
-            the call raises.
+            the call raises. Python's own ``SyntaxWarning`` about a scanned
+            file (e.g. an invalid escape) is not one of them; silence it with
+            :mod:`warnings`.
 
     Raises:
         FileNotFoundError: ``path`` does not exist.

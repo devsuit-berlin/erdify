@@ -1,8 +1,10 @@
 """What load_project reports: Project.messages, quiet and DbtManifestError (#419)."""
 
+import ast
 import logging
 import shutil
 import sys
+import threading
 from pathlib import Path
 from unittest.mock import patch
 
@@ -11,6 +13,7 @@ import pytest
 import erdify
 from erdify import ConfigError, load_project, parse_models_directory
 from erdify.cli import main
+from erdify.sql_parser import _held_warnings
 
 SRC = Path(erdify.__file__).parent
 DBT = Path(__file__).parent / "fixtures" / "dbt" / "1.11"
@@ -148,6 +151,21 @@ class TestSqlglotLog:
 
         assert project.messages and caplog.records == []
 
+    def test_a_log_record_of_another_thread_is_not_taken(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """Projects may be loaded in parallel; sqlglot's logger is shared."""
+        logger = logging.getLogger("sqlglot")
+
+        with _held_warnings(logger) as held:
+            other = threading.Thread(target=logger.warning, args=("theirs",))
+            other.start()
+            other.join()
+            logger.warning("ours")
+
+        assert [record.getMessage() for record in held] == ["ours"]
+        assert [record.getMessage() for record in caplog.records] == ["theirs"]
+
 
 def test_the_cli_prints_the_same(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = _dbt(tmp_path)
@@ -159,13 +177,20 @@ def test_the_cli_prints_the_same(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert capsys.readouterr().err.startswith("".join(f"{m}\n" for m in messages))
 
 
+def _prints(path: Path) -> bool:
+    """Whether the module calls print() or warn(), or names stderr."""
+    return any(
+        (isinstance(node, ast.Name) and node.id in ("print", "stderr", "warn"))
+        or (isinstance(node, ast.Attribute) and node.attr in ("stderr", "warn"))
+        or (isinstance(node, ast.alias) and node.name == "stderr")
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+    )
+
+
 def test_only_the_cli_and_report_print() -> None:
     """A message printed elsewhere would be missing in Project.messages."""
-    printing = {
-        path.relative_to(SRC).as_posix()
-        for path in SRC.rglob("*.py")
-        if "sys.stderr" in path.read_text(encoding="utf-8")
-    }
+    printing = {p.relative_to(SRC).as_posix() for p in SRC.rglob("*.py") if _prints(p)}
+
     assert printing == {"cli.py", "messages.py"}
 
 

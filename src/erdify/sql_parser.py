@@ -2,6 +2,7 @@
 
 import logging
 import os
+import threading
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -161,10 +162,14 @@ def _plain_hybrid_table(tokens: list[Any], text: str) -> tuple[list[Any], list[s
 
 @contextmanager
 def _held_warnings(logger: logging.Logger) -> Iterator[list[logging.LogRecord]]:
-    """Hold back what ``logger`` logs; the caller may replay the records."""
+    """Hold back what ``logger`` logs in this thread; the caller may replay the records."""
     held: list[logging.LogRecord] = []
 
+    thread = threading.get_ident()
+
     def hold(record: logging.LogRecord) -> bool:
+        if record.thread != thread:
+            return True
         held.append(record)
         return False
 
