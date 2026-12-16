@@ -25,6 +25,7 @@ CONFIG_KEYS = frozenset(
         "allow_empty",
         "strict",
         "sql_dialect",
+        "dbt_select",
     }
 )
 
@@ -81,7 +82,15 @@ def _validate(table: Dict[str, Any], source: Path) -> Dict[str, Any]:
             raise ConfigError(f"[tool.erdify] '{str_key}' must be a string in {source}")
     # A list setting given as one string means a list of that one string;
     # anything else must be a list of strings.
-    for list_key in ("sources", "exclude", "exclude_paths", "include", "base_classes", "format"):
+    for list_key in (
+        "sources",
+        "exclude",
+        "exclude_paths",
+        "include",
+        "base_classes",
+        "format",
+        "dbt_select",
+    ):
         value = clean.get(list_key)
         if isinstance(value, str):
             clean[list_key] = [value]

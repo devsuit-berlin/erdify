@@ -15,16 +15,18 @@ usage: erdify [-h] [-o OUTPUT] [--title TITLE] [--exclude [PATTERN ...]]
               [--exclude-paths [PATTERN ...]] [--no-default-excludes]
               [--sources [KIND ...]] [--include PATTERN [PATTERN ...]]
               [--base-classes NAME [NAME ...]] [--sql-dialect NAME]
-              [--infer-keys] [--django-raw-types] [--no-enums]
-              [--no-relationships] [--format FMT [FMT ...]] [--inject FILE]
-              [--allow-empty] [--strict] [--check] [-v]
+              [--dbt-select SELECTOR [SELECTOR ...]] [--infer-keys]
+              [--django-raw-types] [--no-enums] [--no-relationships]
+              [--format FMT [FMT ...]] [--inject FILE] [--allow-empty]
+              [--strict] [--check] [-v]
               input
 
 Generate PlantUML ERD diagrams from SQLModel, SQLAlchemy, Django, Pydantic and
 dataclass models
 
 positional arguments:
-  input                 Directory or file with models (.py) or SQL DDL (.sql)
+  input                 Directory or file with models (.py) or SQL DDL (.sql),
+                        or a dbt project's target/manifest.json
 
 options:
   -h, --help            show this help message and exit
@@ -63,6 +65,11 @@ options:
   --sql-dialect NAME    SQL dialect hint for parsing .sql DDL with the [sql]
                         extra (e.g. postgres, mysql, sqlite). Default: a
                         permissive generic read
+  --dbt-select SELECTOR [SELECTOR ...]
+                        Draw only these tables of a dbt manifest: tag:<tag>,
+                        path:<folder or file> or package:<name>; a table any
+                        selector matches is drawn, e.g. --dbt-select tag:mart
+                        path:models/core
   --infer-keys          For keyless models (Pydantic/dataclass), infer a
                         primary key from a field named 'id' and a foreign key
                         from '<x>_id' (target table '<x>')

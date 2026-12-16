@@ -645,10 +645,12 @@ def parse_models_directory(
     sql_dialect: str | None = None,
     base_classes: List[str] | None = None,
     strict: bool = False,
+    dbt_select: List[str] | None = None,
 ) -> Tuple[Dict[str, EntityInfo], Dict[str, EnumInfo]]:
     """
     Parse Python model frameworks (SQLModel, SQLAlchemy, Django, Pydantic, dataclass)
-    and SQL DDL (`.sql` files via the SQL frontend) from ``path``.
+    and SQL DDL (`.sql` files via the SQL frontend) from ``path``, or the tables of
+    a dbt project when ``path`` is its ``target/manifest.json``.
 
     ``path`` may be a single file or a directory; ``sql_dialect`` selects the SQL
     dialect passed to sqlglot (e.g. ``"postgres"``), or ``None`` for generic mode.
@@ -688,6 +690,9 @@ def parse_models_directory(
         strict: Raise :class:`ModelParseError` if any Python or ``.sql`` file
             fails to parse. Without it, such a file is reported on stderr and
             skipped, and the rest is still returned.
+        dbt_select: Draw only these tables of a dbt manifest: ``tag:<tag>``,
+            ``path:<folder or file>`` or ``package:<name>``; any match counts.
+            No effect on other inputs.
 
     Returns:
         Tuple of (entities, enums), both keyed by name: a class name
@@ -702,7 +707,18 @@ def parse_models_directory(
             ``sqlglot`` dependency (``erdify[sql]``) is not installed.
         ModelParseError: ``strict`` is set and at least one file failed to
             parse. It lists the failures from both the Python and SQL scans.
+        ConfigError: A ``dbt_select`` selector has another form.
+        ValueError: ``path`` is a ``.json`` file but not a dbt manifest.
     """
+    if path.suffix.lower() == ".json" and path.is_file():
+        from ..dbt_parser import DbtParser
+
+        dbt_parser = DbtParser(path, exclude_patterns=exclude_patterns, select=dbt_select)
+        dbt_entities = dbt_parser.parse()
+        if strict and dbt_parser._parse_errors:
+            raise ModelParseError(dbt_parser._parse_errors)
+        return dbt_entities, {}
+
     # Normalize a file input: treat it as base=parent with that file as the sole include.
     if path.is_file():
         base = path.parent
