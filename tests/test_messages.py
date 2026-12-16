@@ -151,6 +151,14 @@ class TestSqlglotLog:
 
         assert project.messages and caplog.records == []
 
+    def test_held_when_records_name_no_thread(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(logging, "logThreads", False)
+
+        with _held_warnings(logging.getLogger("sqlglot")) as held:
+            logging.getLogger("sqlglot").warning("ours")
+
+        assert len(held) == 1
+
     def test_a_log_record_of_another_thread_is_not_taken(
         self, caplog: pytest.LogCaptureFixture
     ) -> None:

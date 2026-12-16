@@ -168,7 +168,7 @@ def _held_warnings(logger: logging.Logger) -> Iterator[list[logging.LogRecord]]:
     thread = threading.get_ident()
 
     def hold(record: logging.LogRecord) -> bool:
-        if record.thread != thread:
+        if threading.get_ident() != thread:  # filters run in the logging thread
             return True
         held.append(record)
         return False
