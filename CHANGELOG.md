@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: dbt projects work with erdify-studio 0.2.2 or newer, see
+  [Arrange with erdify-studio](https://erdify.devsuit.io/usage/studio/).
+
 ## [1.10.0] - 2026-12-16
 
 ### Added
