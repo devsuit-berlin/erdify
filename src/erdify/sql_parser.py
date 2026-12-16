@@ -340,6 +340,8 @@ class SqlSchemaParser:
             len(head) == 1
             and isinstance(head[0], exp.Create)
             and (head[0].args.get("kind") or "").upper() == "TABLE"
+            # Cut off inside a query, the SELECT list would lose columns.
+            and head[0].args.get("expression") is None
         ):
             return list(head)
         return None
@@ -452,7 +454,7 @@ class SqlSchemaParser:
             if source is None:
                 missing.append(clause.this.sql())
                 return
-            with_keys, with_foreign_keys = self._copies(clause, exp)
+            with_keys, with_foreign_keys, with_defaults = self._copies(clause, exp)
             self._copied_from.setdefault(id(create), []).append(
                 (source, with_keys, with_foreign_keys)
             )
@@ -464,6 +466,7 @@ class SqlSchemaParser:
                     f,
                     is_primary_key=f.is_primary_key and with_keys,
                     is_unique=f.is_unique and with_keys,
+                    default_value=f.default_value if with_defaults else None,
                 )
                 found.append((keys.get(f.name, f.name), f.name, None, new))
                 self._typed_fields += [
@@ -532,23 +535,25 @@ class SqlSchemaParser:
             pk_order or copied_key or [f.name for f in entity.fields if f.is_primary_key]
         )
 
-    def _copies(self, clause: Any, exp: Any) -> tuple[bool, bool]:
-        """Whether a copy clause takes over (primary / unique keys, foreign keys).
+    def _copies(self, clause: Any, exp: Any) -> tuple[bool, bool, bool]:
+        """Whether a copy clause takes over (primary / unique keys, foreign keys, defaults).
 
         A clone has every constraint of its source, and so has Snowflake's
         ``LIKE``. ``LIKE`` elsewhere never copies foreign keys, and in
-        PostgreSQL it copies keys only with ``INCLUDING INDEXES`` / ``ALL``.
+        PostgreSQL it copies keys only with ``INCLUDING INDEXES`` / ``ALL`` and
+        defaults only with ``INCLUDING DEFAULTS`` / ``ALL``.
         """
         dialect = type(self._dialect).__name__.lower()
         if isinstance(clause, exp.Clone) or dialect == "snowflake":
-            return True, True
+            return True, True, True
         if dialect not in ("postgres", "redshift"):
-            return True, False
+            return True, False, True
         options = {
             str(o.args["value"].name).upper(): str(o.this).upper() == "INCLUDING"
             for o in clause.expressions
         }
-        return options.get("INDEXES", options.get("ALL", False)), False
+        everything = options.get("ALL", False)
+        return options.get("INDEXES", everything), False, options.get("DEFAULTS", everything)
 
     def _selected(self, entity: EntityInfo, query: Any, exp: Any) -> list[tuple[str, str]]:
         """The (key, name) of each named column a query returns.

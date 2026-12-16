@@ -106,6 +106,34 @@ def test_postgres_like_copies_keys_only_including_indexes(
     assert not b.fields[3].is_foreign_key
 
 
+@pytest.mark.parametrize(
+    ("dialect", "options", "default"),
+    [
+        ("postgres", "", None),
+        ("postgres", " including defaults", "5"),
+        ("postgres", " including all", "5"),
+        ("postgres", " including all excluding defaults", None),
+        ("redshift", "", None),
+        ("redshift", " including defaults", "5"),
+        ("snowflake", "", "5"),
+    ],
+)
+def test_like_copies_defaults_as_the_dialect_does(
+    tmp_path: Path, dialect: str, options: str, default: str | None
+) -> None:
+    body = "like a" if dialect == "snowflake" else f"(like a{options})"
+    ddl = "create table a (n int default 5);\n" + f"create table b {body};"
+    assert _parse(tmp_path, ddl, dialect)["b"].fields[0].default_value == default
+
+
+def test_ctas_with_an_unsupported_tail_is_reported(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ddl = BASE + "create table b as select id, coalesce(id, 0) as x, email from keep frob nicate y;"
+    assert list(_parse(tmp_path, ddl)) == ["keep"]
+    assert "Error parsing" in capsys.readouterr().err
+
+
 def test_copied_enum_column_links_to_the_enum(tmp_path: Path) -> None:
     ddl = "create type Mood as enum ('ok');\ncreate table a (m \"mood\");\ncreate table b (like a);"
     entities = _parse(tmp_path, ddl, "postgres")
