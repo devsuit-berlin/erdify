@@ -11,22 +11,47 @@ import json
 import re
 import sys
 from collections import Counter
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .config import EntityInfo, FieldInfo, normalize_key_uniqueness
+from .config import (
+    EntityInfo,
+    FieldInfo,
+    is_structural_link_table,
+    normalize_key_uniqueness,
+)
 
 #: The manifest schema version erdify is tested with.
 SUPPORTED_VERSION = "v12"
 _SCHEMA = re.compile(r"/dbt/manifest/(v\d+)\.json$")
-_TABLE_TYPES = frozenset({"model", "seed", "snapshot"})
+_TABLE_TYPES = frozenset({"model", "seed", "snapshot", "source"})
+_RELATIONSHIPS = frozenset({("dbt", "relationships"), ("dbt_utils", "relationships_where")})
 _IDENTIFIER = re.compile(r"[^\W\d]\w*")
 _QUOTES = {'"': '"', "`": "`", "[": "]"}
+_TARGET = re.compile(
+    r"""\s*(?:\{\{\s*)?(?P<kind>ref|source)\s*\(\s*
+    (?P<q1>['"])(?P<first>[^'"]+)(?P=q1)\s*
+    (?:,\s*(?P<q2>['"])(?P<second>[^'"]+)(?P=q2)\s*)?
+    (?:,\s*(?:v|version)\s*=\s*(?P<q3>['"]?)(?P<version>[\w.-]+)(?P=q3)\s*)?
+    \)\s*(?:\}\}\s*)?""",
+    re.VERBOSE,
+)
 
 
 class DbtManifestError(ValueError):
     """The file is not a dbt manifest erdify can read."""
+
+
+@dataclass(frozen=True)
+class Target:
+    """What ``ref()`` / ``source()`` names; ``package`` is the source's name for a source."""
+
+    kind: str
+    package: str | None
+    name: str
+    version: str | None
 
 
 class DbtParser:
@@ -44,6 +69,10 @@ class DbtParser:
         self._nodes: dict[str, dict[str, Any]] = {}
         self._entities: dict[str, EntityInfo] = {}
         self._tests: list[dict[str, Any]] = []
+        #: Every node and source, by ``unique_id``.
+        self._all: dict[str, dict[str, Any]] = {}
+        #: Warnings, with the ``unique_id`` of the table they are about.
+        self._notes: list[tuple[str | None, str]] = []
 
     def parse(self) -> dict[str, EntityInfo]:
         """The project's tables, keyed by name.
@@ -52,14 +81,17 @@ class DbtParser:
             DbtManifestError: The file is not a dbt manifest.
         """
         self._parse_errors = []
+        self._notes = []
         data = self._read_manifest()
         catalog = self._read_catalog()
-        self._nodes = {uid: node for uid, node in data["nodes"].items() if self._is_table(node)}
+        sources = data.get("sources") or {}
+        self._all = {**data["nodes"], **sources}
+        self._nodes = {uid: node for uid, node in self._all.items() if self._is_table(node)}
         names = self._names()
         self._entities = {
             uid: EntityInfo(
                 name=names[uid],
-                table_name=node.get("alias") or node["name"],
+                table_name=node.get("alias") or node.get("identifier") or node["name"],
                 fields=self._columns(node, catalog.get(uid, [])),
                 source="dbt",
                 schema=node.get("schema"),
@@ -72,8 +104,15 @@ class DbtParser:
             if node.get("resource_type") == "test" and node.get("test_metadata")
         ]
         self._read_keys()
-        for entity in self._entities.values():
+        self._read_relationships()
+        for uid, entity in self._entities.items():
             normalize_key_uniqueness(entity.fields)
+            # Without the catalog, columns nobody described may be missing: a
+            # fact table with two described keys would look like a link table.
+            entity.is_link_table = uid in catalog and is_structural_link_table(entity.fields)
+        self._drop_unconnected_sources()
+        for _, note in self._notes:
+            print(f"Warning: {note}", file=sys.stderr)
         # By name: the order of the nodes in the file may vary between runs.
         return {e.name: e for e in sorted(self._entities.values(), key=lambda e: e.name)}
 
@@ -142,12 +181,14 @@ class DbtParser:
         names = {}
         for uid, node in self._nodes.items():
             version = node.get("version")
-            names[uid] = node["name"] + (f".v{version}" if version is not None else "")
+            source = f"{node['source_name']}." if node["resource_type"] == "source" else ""
+            names[uid] = source + node["name"] + (f".v{version}" if version is not None else "")
         count = Counter(names.values())
-        return {
-            uid: f"{self._nodes[uid]['package_name']}.{name}" if count[name] > 1 else name
-            for uid, name in names.items()
-        }
+        for uid, name in names.items():
+            if count[name] > 1:
+                names[uid] = f"{self._nodes[uid]['package_name']}.{name}"
+        count = Counter(names.values())
+        return {uid: uid if count[name] > 1 else name for uid, name in names.items()}
 
     def _columns(self, node: dict[str, Any], catalog: list[dict[str, Any]]) -> list[FieldInfo]:
         """The catalog's columns, then those only the YAML describes."""
@@ -260,6 +301,121 @@ class DbtParser:
             else:
                 field.is_nullable = False
                 field.is_primary_key = field.is_primary_key or kind == "primary_key"
+
+    def _read_relationships(self) -> None:
+        """Set the foreign keys from constraints, then from relationship tests."""
+        for uid in self._entities:
+            for constraint, columns in self._constraints(uid):
+                if constraint["type"] == "foreign_key":
+                    target = self._constraint_target(uid, constraint)
+                    self._relate(uid, columns, target, constraint.get("to_columns") or [])
+        for test in self._tests:
+            metadata = test["test_metadata"]
+            if (metadata.get("namespace") or "dbt", metadata["name"]) not in _RELATIONSHIPS:
+                continue
+            kwargs = metadata.get("kwargs", {})
+            tables = test.get("depends_on", {}).get("nodes", [])
+            target = self._resolve(kwargs.get("to"), tables, test.get("package_name"))
+            column = test.get("column_name") or kwargs.get("column_name")
+            self._relate(self._child(test, target), [column], target, [kwargs.get("field")])
+
+    def _constraint_target(self, uid: str, constraint: dict[str, Any]) -> str | None:
+        """dbt 1.9+ replaces ``ref()`` by the table's full name when it compiles."""
+        to = constraint.get("to")
+        for other, node in self._all.items():
+            if to and node.get("relation_name") == to:
+                return other
+        return self._resolve(to, self._all, self._nodes[uid].get("package_name"))
+
+    def _resolve(self, text: str | None, among: Iterable[str], package: str | None) -> str | None:
+        """The table ``ref(...)`` / ``source(...)`` names, one of ``package`` first."""
+        target = _parse_target(text or "")
+        if target is None:
+            return None
+        found = [uid for uid in among if uid in self._all and _names(target, self._all[uid])]
+        own = [uid for uid in found if self._all[uid].get("package_name") == package]
+        found = own or found
+        return found[0] if len(found) == 1 else None
+
+    def _relate(
+        self,
+        uid: str | None,
+        columns: Sequence[str | None],
+        target: str | None,
+        to_columns: Sequence[str | None],
+    ) -> None:
+        """Make ``columns`` of one table reference ``to_columns`` of another, or note why not."""
+        child = self._entities.get(uid or "")
+        label = child.name if child else self._all.get(uid or "", {}).get("name", "a source")
+        what = f"relationship of {label}.{', '.join(c or '?' for c in columns)}"
+
+        def skip(reason: str) -> None:
+            self._notes.append((uid, f"{what} is not drawn: {reason}"))
+
+        if uid is None or target is None:
+            return skip("its target can't be resolved")
+        if child is None or target not in self._entities:
+            model = label if child is None else self._all[target]["name"]
+            return skip(f"{model} is ephemeral, so there is no such table")
+        if not columns or len(columns) != len(to_columns):
+            return skip("its columns don't match those of the target")
+        pairs = [
+            (self._field(uid, c or ""), self._field(target, t or ""))
+            for c, t in zip(columns, to_columns)
+        ]
+        if any(field is None or key is None for field, key in pairs):
+            return skip("it uses an expression instead of a column")
+        parent = self._entities[target]
+        table = f"{parent.schema}.{parent.table_name}" if parent.schema else parent.table_name
+        for field, key in pairs:
+            assert field is not None and key is not None
+            reference = (parent.name, f"{table}.{key.name}")
+            if not field.is_foreign_key:
+                field.is_foreign_key = True
+                field.foreign_entity, field.foreign_table = reference
+            elif reference != (field.foreign_entity, field.foreign_table):
+                first = f"{field.foreign_entity}.{(field.foreign_table or '').rpartition('.')[2]}"
+                skip(f"the column already references {first}, not also {parent.name}.{key.name}")
+
+    def _drop_unconnected_sources(self) -> None:
+        """Keep a source only if a relationship starts or ends at it."""
+        connected = set()
+        for entity in self._entities.values():
+            targets = {f.foreign_entity for f in entity.fields if f.is_foreign_key}
+            if targets:
+                connected |= {entity.name, *targets}
+        self._entities = {
+            uid: entity
+            for uid, entity in self._entities.items()
+            if self._nodes[uid]["resource_type"] != "source" or entity.name in connected
+        }
+
+
+def _parse_target(text: str) -> Target | None:
+    """Read ``ref('x')``, ``ref('package', 'x', v=1)`` or ``source('a', 'b')``."""
+    match = _TARGET.fullmatch(text)
+    if match is None:
+        return None
+    first, second = match["first"], match["second"]
+    if match["kind"] == "source":
+        return Target("source", first, second, None) if second and not match["version"] else None
+    return Target("ref", first if second else None, second or first, match["version"])
+
+
+def _names(target: Target, node: dict[str, Any]) -> bool:
+    """Whether ``target`` names this node."""
+    kind = node.get("resource_type")
+    if target.kind == "source":
+        named = (node.get("source_name"), node.get("name"))
+        return kind == "source" and named == (target.package, target.name)
+    if kind not in _TABLE_TYPES or kind == "source" or node.get("name") != target.name:
+        return False
+    if target.package and node.get("package_name") != target.package:
+        return False
+    version = node.get("version")
+    if target.version is None:  # the latest version, if the model has any
+        return version is None or str(version) == str(node.get("latest_version"))
+    return version is not None and str(version) == target.version
 
 
 def _load(path: Path) -> Any:

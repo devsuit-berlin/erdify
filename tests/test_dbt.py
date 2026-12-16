@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from erdify import EntityInfo
-from erdify.dbt_parser import DbtManifestError, DbtParser
+from erdify import EntityInfo, diagram_edges
+from erdify.dbt_parser import DbtManifestError, DbtParser, Target, _parse_target
 
 DBT = Path(__file__).parent / "fixtures" / "dbt"
 V12 = "https://schemas.getdbt.com/dbt/manifest/v12.json"
@@ -326,3 +326,192 @@ class TestKeys:
         entity = self._parse(tmp_path, _node("t", {"email": {}, "Order ID": {}}), *tests)
         assert _columns(entity) == [("email", "unknown"), ("Order ID", "unknown")]
         assert (_keys(entity), _unique(entity)) == ([], ["Order ID"])
+
+
+def _source(source: str, name: str, columns: dict | None = None, **extra: Any) -> dict:
+    return _node(
+        name,
+        columns,
+        **{
+            "resource_type": "source",
+            "unique_id": f"source.shop.{source}.{name}",
+            "source_name": source,
+            "identifier": name,
+            "relation_name": f'"raw"."main"."{name}"',
+            "database": "raw",
+            **extra,
+        },
+    )
+
+
+def _relationship(table: str, column: str, to: str, target: str, field: str = "id") -> dict:
+    test = _test(table, "relationships", column, to=to, field=field)
+    test["depends_on"]["nodes"] = [target, f"model.shop.{table}"]
+    return test
+
+
+def _foreign_key(to: str | None, *to_columns: str, **extra: Any) -> dict:
+    return {"type": "foreign_key", "to": to, "to_columns": list(to_columns), **extra}
+
+
+def _references(entities: dict[str, EntityInfo]) -> dict[str, str]:
+    return {
+        f"{e.name}.{f.name}": f"{f.foreign_entity}.{(f.foreign_table or '').rpartition('.')[2]}"
+        for e in entities.values()
+        for f in e.fields
+        if f.is_foreign_key
+    }
+
+
+REFERENCES = {
+    "dim_customer.country_id": "country.id",
+    "fct_order.customer_id": "dim_customer.id",
+    "fct_order.raw_id": "raw.customers.id",
+    "fct_order.parent_id": "fct_order.order_id",
+    "fct_line.order_id": "fct_order.order_id",
+    "fct_line.customer_id": "dim_customer.id",
+    "fct_loose.order_id": "fct_order.order_id",
+    "bridge.customer_id": "dim_customer.id",
+    "bridge.order_id": "fct_order.order_id",
+    "fct_pkg.VID": "dim_v.v2.id",
+    "fct_pkg.vid1": "dim_v.v1.id",
+    "fct_pkg.cid": "dim_customer.id",
+    "raw.orders.customer_id": "raw.customers.id",
+    "raw.orders.parent_id": "raw.orders.id",
+}
+
+
+class TestRelationships:
+    @versions
+    @commands
+    def test_relationships(self, version: str, command: str) -> None:
+        assert _references(_fixture(version, command)) == REFERENCES
+
+    @versions
+    def test_targets_match_dbt(self, version: str) -> None:
+        """Each relationship ends at a table dbt itself resolved for the test."""
+        path = DBT / version / "docs" / "manifest.json"
+        parser = DbtParser(path)
+        parser.parse()
+        names = {e.name: uid for uid, e in parser._entities.items()}
+        drawn = {
+            (names[s.rpartition(".")[0]], names[t.rpartition(".")[0]])
+            for s, t in _references(parser.parse()).items()
+        }
+        nodes = json.loads(path.read_text(encoding="utf-8"))["nodes"].values()
+        tested = [
+            n for n in nodes if "relationships" in (n.get("test_metadata") or {}).get("name", "")
+        ]
+        assert len(tested) == 13
+        for test in tested:
+            uids = test["depends_on"]["nodes"]
+            if "model.shop.eph" not in uids:
+                child = test["attached_node"] or "source.shop.raw.orders"
+                target = next((u for u in uids if u != child), child)
+                assert (child, target) in drawn
+
+    def test_foreign_table_names_the_real_table(self) -> None:
+        fields = {f.name: f for f in _fixture("1.11", "docs")["fct_pkg"].fields}
+        assert fields["vid1"].foreign_table == "main.dim_v_v1.id"
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("ref('x')", ("ref", None, "x", None)),
+            ('ref("p", "x")', ("ref", "p", "x", None)),
+            ("ref('x', v=1)", ("ref", None, "x", "1")),
+            ('ref( "x" , version = 1 )', ("ref", None, "x", "1")),
+            ("ref('p', 'x', v='1a')", ("ref", "p", "x", "1a")),
+            ("source('a', 'b')", ("source", "a", "b", None)),
+            ("{{ ref('x') }}", ("ref", None, "x", None)),
+            ("var('x')", None),
+            ("ref(var('x'))", None),
+            ("source('a')", None),
+            ("other_table", None),
+        ],
+    )
+    def test_target_spellings(self, text: str, expected: tuple | None) -> None:
+        assert _parse_target(text) == (Target(*expected) if expected else None)
+
+    def test_ephemeral_target_warns(self, capsys: pytest.CaptureFixture[str]) -> None:
+        entities = _fixture("1.11", "parse")
+        assert not next(
+            f for f in entities["fct_order"].fields if f.name == "eph_id"
+        ).is_foreign_key
+        warnings = [x for x in capsys.readouterr().err.splitlines() if x.startswith("Warning")]
+        assert len(warnings) == 1
+        assert "fct_order.eph_id" in warnings[0] and "ephemeral" in warnings[0]
+
+    @pytest.mark.parametrize(
+        "constraint",
+        [
+            _foreign_key("ref('gone')", "id"),
+            _foreign_key(None, expression="other (id)"),
+            _foreign_key("ref('u')"),
+            _foreign_key("ref('u')", "id", "id2"),
+            _foreign_key("ref('u')", "lower(id)"),
+        ],
+    )
+    def test_unresolved_constraints_warn(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str], constraint: dict
+    ) -> None:
+        nodes = [_node("t", {"a": {"constraints": [constraint]}}), _node("u", {"id": {}})]
+        assert _references(DbtParser(_write(tmp_path, nodes)).parse()) == {}
+        assert capsys.readouterr().err.count("Warning: relationship of t.a ") == 1
+
+    def test_unresolved_test_warns(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        test = _relationship("t", "a", "var('x')", "model.shop.u")
+        path = _write(tmp_path, [_node("t", {"a": {}}), _node("u"), test])
+        assert _references(DbtParser(path).parse()) == {}
+        assert capsys.readouterr().err.count("Warning: relationship of t.a ") == 1
+
+    def test_constraint_of_several_columns(self, tmp_path: Path) -> None:
+        constraint = _foreign_key("ref('u')", "x", "y", columns=["a", "b"])
+        nodes = [_node("t", constraints=[constraint]), _node("u")]
+        assert _references(DbtParser(_write(tmp_path, nodes)).parse()) == {
+            "t.a": "u.x",
+            "t.b": "u.y",
+        }
+
+    def test_two_targets_keep_the_constraint(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        node = _node("t", {"a": {"constraints": [_foreign_key("ref('u')", "id")]}})
+        same = _relationship("t", "a", "ref('u')", "model.shop.u", "ID")
+        other = _relationship("t", "a", "ref('b')", "model.shop.b")
+        path = _write(tmp_path, [node, _node("u"), _node("b"), same, other])
+        assert _references(DbtParser(path).parse()) == {"t.a": "u.id"}
+        err = capsys.readouterr().err
+        assert err.count("Warning") == 1 and "b.id" in err
+
+    def test_own_package_wins(self, tmp_path: Path) -> None:
+        node = _node("t", {"a": {"constraints": [_foreign_key("ref('u')", "id")]}})
+        other = _node("u", unique_id="model.other.u", package_name="other")
+        path = _write(tmp_path, [node, other, _node("u")])
+        assert _references(DbtParser(path).parse()) == {"t.a": "shop.u.id"}
+
+    def test_unconnected_source_is_not_drawn(self, tmp_path: Path) -> None:
+        sources = [_source("raw", "a"), _source("raw", "b")]
+        test = _relationship("t", "x", "source('raw', 'a')", "source.shop.raw.a")
+        path = _write(tmp_path, [_node("t"), test], sources=sources)
+        assert list(DbtParser(path).parse()) == ["raw.a", "t"]
+
+    def test_same_table_in_two_databases(self, tmp_path: Path) -> None:
+        tests = [
+            _relationship("t", "x", "ref('a')", "model.shop.a"),
+            _relationship("t", "y", "source('raw', 'a')", "source.shop.raw.a"),
+        ]
+        path = _write(tmp_path, [_node("a"), _node("t"), *tests], sources=[_source("raw", "a")])
+        edges = diagram_edges(DbtParser(path).parse())
+        assert {(e.label, e.to_entity) for e in edges} == {("x", "a"), ("y", "raw.a")}
+
+    @versions
+    def test_source_keys(self, version: str) -> None:
+        assert _keys(_fixture(version, "parse")["raw.customers"]) == ["id"]
+
+    @versions
+    def test_link_table_needs_a_catalog(self, version: str) -> None:
+        assert _fixture(version, "docs")["bridge"].is_link_table
+        assert not _fixture(version, "parse")["bridge"].is_link_table
