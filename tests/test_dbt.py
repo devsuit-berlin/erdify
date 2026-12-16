@@ -150,6 +150,15 @@ class TestGroup:
         node = _node("t", resource_type="snapshot", path=path, original_file_path=file)
         assert DbtParser(_write(tmp_path, [node])).parse()["t"].group == group
 
+    def test_models_of_another_package(self, tmp_path: Path) -> None:
+        def model(name: str, path: str) -> dict:
+            file = {"path": path, "original_file_path": f"models/{path}"}
+            return _node(name, unique_id=f"model.other.{name}", package_name="other", **file)
+
+        nodes = [model("deep", "core/deep/deep.sql"), model("root", "root.sql")]
+        entities = DbtParser(_write(tmp_path, nodes)).parse()
+        assert {name: e.group for name, e in entities.items()} == {"deep": "core", "root": None}
+
     def test_does_not_depend_on_the_schema(self, tmp_path: Path) -> None:
         def group(schema: str) -> str | None:
             node = _node("t", path="marts/t.sql", schema=schema)

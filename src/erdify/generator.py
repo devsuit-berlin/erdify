@@ -564,7 +564,7 @@ def generate_json(
     Serialize the parsed model as JSON (a stable, documented schema).
 
     Shape: ``{schema_version, title, entities: [{name, table_name, schema, source, module, app,
-    is_link_table,
+    group, is_link_table,
     fields: [{name, type, primary_key, foreign_key, nullable, foreign_table,
     index, unique, default}], relationships: [{target, type, attribute, nullable,
     inverse}]}],
