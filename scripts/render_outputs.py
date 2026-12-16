@@ -10,7 +10,8 @@ Sources: every fixture directory under ``tests/fixtures/`` (one diagram per
 directory), every module of the edge-case catalogs (one diagram per module),
 every package directory of a catalog (a source of several modules or apps,
 #380), and every directory under ``docs/examples/``. SQL sources are parsed with the
-dialect the SQL ground-truth tests use for them.
+dialect the SQL ground-truth tests use for them (the Snowflake export has no
+ground truth, only its own dialect here).
 
 Usage::
 
@@ -43,9 +44,10 @@ EXAMPLES = ROOT / "docs" / "examples"
 # "<catalog>/<stem>".
 NO_DIAGRAM = {"empty", "malformed"}
 # Dialects of the SQL sources (the SQL ground-truth tests' DIALECTS, by file
-# stem or fixture path); the rest is parsed without one.
+# stem or fixture path, plus the Snowflake export); the rest is parsed without one.
 SQL_DIALECTS = {
     "fixtures/sql": "postgres",
+    "fixtures/sql_snowflake": "snowflake",
     "postgres_dialect": "postgres",
     "quoted_enum_type": "postgres",
     "sqlite_table_options": "sqlite",

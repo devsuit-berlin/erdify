@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Docs: how to draw a Snowflake schema from a `GET_DDL` export, with the
+  limits that come with it (undeclared foreign keys, dynamic and hybrid tables)
+  ([#351](https://github.com/devsuit-berlin/erdify/issues/351)). A real export
+  is now part of the test suite
+  ([#352](https://github.com/devsuit-berlin/erdify/issues/352)).
+
 ### Fixed
 
 - SQL DDL: a table created from a query or from another table no longer stops

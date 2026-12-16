@@ -86,6 +86,80 @@ sql_dialect = "postgres"
 > to a column — only plain-column indexes set the JSON `index` flag. Expression indexes are silently
 > ignored.
 
+## Snowflake
+
+erdify never connects to Snowflake. Export the schema yourself, in a worksheet:
+
+```sql
+SELECT GET_DDL('SCHEMA', 'ANALYTICS.CORE', TRUE);  -- or GET_DDL('DATABASE', 'ANALYTICS', TRUE)
+```
+
+Save the result as `schema.sql` and draw it:
+
+```bash
+erdify schema.sql --sql-dialect snowflake
+```
+
+or set the dialect once in `pyproject.toml`:
+
+```toml
+[tool.erdify]
+sql_dialect = "snowflake"
+```
+
+For [this export](https://github.com/devsuit-berlin/erdify/blob/main/tests/fixtures/sql_snowflake/export.sql)
+(`GET_DDL` of a small test database), `--format mermaid` produces:
+
+```mermaid
+erDiagram
+    CUSTOMER {
+        decimal_38_0 ID PK
+        varchar_255 EMAIL UK
+        varchar_16777216 displayName "nullable"
+        variant ATTRS "nullable"
+        timestampntz_9 CREATED_AT "nullable, default CURRENT_TIMESTAMP()"
+    }
+    CUSTOMER_TOTALS {
+        unknown CUSTOMER_ID "nullable"
+        unknown TOTAL "nullable"
+    }
+    ORDERS {
+        decimal_38_0 ID PK
+        decimal_38_0 CUSTOMER_ID FK
+        decimal_10_2 TOTAL "nullable"
+    }
+    ORDER_ITEM {
+        decimal_38_0 ORDER_ID PK,FK
+        varchar_40 SKU PK,FK
+        decimal_5_0 QTY "nullable, default 1"
+    }
+    PRODUCT {
+        varchar_40 SKU PK
+        array TAGS "nullable"
+        object META "nullable"
+        geography ORIGIN "nullable"
+        timestampltz_9 SEEN_LTZ "nullable"
+        timestamptz_9 SEEN_TZ "nullable"
+    }
+    ORDERS }o--|| CUSTOMER : "CUSTOMER_ID"
+    ORDER_ITEM }o--|| ORDERS : "ORDER_ID"
+    ORDER_ITEM }o--|| PRODUCT : "SKU"
+```
+
+- **Constraints are informational.** Snowflake doesn't enforce primary, unique
+  and foreign keys on standard tables, and many warehouses (dbt-built ones in
+  particular) never declare them. erdify draws only the relationships the DDL
+  declares: without foreign keys, you get the tables but no lines between them.
+  Reading relationships from a dbt project is planned
+  ([#356](https://github.com/devsuit-berlin/erdify/issues/356)).
+- **Dynamic tables** are exported with column names but no types, so their
+  columns show `unknown` in Mermaid and no type in PlantUML.
+- **Types** are shown with sqlglot's names: `NUMBER(38,0)` is `decimal(38, 0)`,
+  `TIMESTAMP_NTZ(9)` is `timestampntz(9)`.
+- **Hybrid tables** need sqlglot 30.34 or later; an older one leaves them out
+  ([#355](https://github.com/devsuit-berlin/erdify/issues/355)).
+- **Views** are not drawn.
+
 ## Relationship Cardinality
 
 A foreign key is rendered as **N:1**: `}o--||` when the column is `NOT NULL`,

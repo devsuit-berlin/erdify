@@ -1,0 +1,57 @@
+@startuml Snowflake ERD
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define primary_key(x) <b><color:#b8861b><&key></color> x</b>
+!define foreign_key(x) <color:#aaaaaa><&key></color> x
+!define column(x) <color:#efefef><&media-record></color> x
+
+skinparam linetype ortho
+skinparam roundcorner 5
+skinparam class {
+    BackgroundColor White
+    ArrowColor Gray
+    BorderColor Gray
+}
+
+' Entities
+
+entity "CUSTOMER" as CUSTOMER {
+  primary_key(ID) : decimal(38, 0)
+  column(EMAIL) : varchar(255) UK
+  column(displayName) : varchar(16777216)?
+  column(ATTRS) : variant?
+  column(CREATED_AT) : timestampntz(9)? = CURRENT_TIMESTAMP()
+}
+
+entity "CUSTOMER_TOTALS" as CUSTOMER_TOTALS {
+  column(CUSTOMER_ID)
+  column(TOTAL)
+}
+
+entity "ORDERS" as ORDERS {
+  primary_key(ID) : decimal(38, 0)
+  foreign_key(CUSTOMER_ID) : decimal(38, 0)
+  column(TOTAL) : decimal(10, 2)?
+}
+
+entity "ORDER_ITEM" as ORDER_ITEM {
+  primary_key(ORDER_ID) : decimal(38, 0)
+  primary_key(SKU) : varchar(40)
+  column(QTY) : decimal(5, 0)? = 1
+}
+
+entity "PRODUCT" as PRODUCT {
+  primary_key(SKU) : varchar(40)
+  column(TAGS) : array?
+  column(META) : object?
+  column(ORIGIN) : geography?
+  column(SEEN_LTZ) : timestampltz(9)?
+  column(SEEN_TZ) : timestamptz(9)?
+}
+
+' Relationships
+
+ORDERS }o--|| CUSTOMER : "CUSTOMER_ID"
+ORDER_ITEM }o--|| ORDERS : "ORDER_ID"
+ORDER_ITEM }o--|| PRODUCT : "SKU"
+
+@enduml

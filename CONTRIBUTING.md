@@ -291,7 +291,8 @@ sources against `docs/schema/output-v1.json`, and checks that the keys erdify
 emits, the schema and the tables in `docs/usage/output-formats.md` agree: a
 new JSON key goes into all three. A new fixture directory or catalog module is
 picked up automatically; one that needs a SQL dialect (as in the SQL
-ground-truth `DIALECTS`, a test checks they agree) or `--base-classes` is
+ground-truth `DIALECTS`, a test checks they agree; only the Snowflake export has
+no ground truth) or `--base-classes` is
 listed in `render_outputs.py`, and one with nothing to draw in its
 `NO_DIAGRAM` (a fixture directory by name, a catalog module as
 `<catalog>/<stem>`). Chromium comes from the build the pinned Puppeteer
@@ -359,7 +360,9 @@ uv run --group docs mkdocs build --strict
 4. Add the fixture to `test_integration.py`
 
 SQL DDL test fixtures live in `tests/fixtures/sql/` (`.sql` files and their
-`expected.puml`, drawn as one diagram) and in the edge-case catalog
+`expected.puml`, drawn as one diagram), in `tests/fixtures/sql_snowflake/` (a
+real Snowflake `GET_DDL` export of a throwaway schema, not hand-written: replace
+it with a new export rather than editing it) and in the edge-case catalog
 `tests/fixtures/sql_edge_cases/` (one `.sql` file per feature). Make sure you have
 the `[sql]` extra installed (`uv sync --extra sql`) before running the SQL tests.
 

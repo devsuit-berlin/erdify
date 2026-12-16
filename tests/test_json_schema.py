@@ -115,4 +115,5 @@ def test_sql_dialects_match_the_ground_truth_tests() -> None:
         # Inline snippets and the docs page's SQL block aren't rendered.
         if "::" not in name and not name.endswith(".md")
     }
-    assert sources == render_outputs.SQL_DIALECTS
+    # A Snowflake export has no ground truth (#352): SQLite can't run it.
+    assert sources | {"fixtures/sql_snowflake": "snowflake"} == render_outputs.SQL_DIALECTS
