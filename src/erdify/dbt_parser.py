@@ -13,7 +13,8 @@ import sys
 from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from fnmatch import fnmatchcase
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .config import (
@@ -22,12 +23,14 @@ from .config import (
     is_structural_link_table,
     normalize_key_uniqueness,
 )
+from .pyproject import ConfigError
 
 #: The manifest schema version erdify is tested with.
 SUPPORTED_VERSION = "v12"
 _SCHEMA = re.compile(r"/dbt/manifest/(v\d+)\.json$")
 _TABLE_TYPES = frozenset({"model", "seed", "snapshot", "source"})
 _RELATIONSHIPS = frozenset({("dbt", "relationships"), ("dbt_utils", "relationships_where")})
+_METHODS = frozenset({"tag", "path", "package"})
 _IDENTIFIER = re.compile(r"[^\W\d]\w*")
 _QUOTES = {'"': '"', "`": "`", "[": "]"}
 _TARGET = re.compile(
@@ -59,10 +62,26 @@ class DbtParser:
 
     Args:
         manifest: Path to ``manifest.json``.
+        exclude_patterns: Case-sensitive globs of entity or table names to
+            leave out.
+        select: Draw only the tables one of these selectors matches:
+            ``tag:<tag>``, ``path:<folder or file>`` or ``package:<name>``.
+
+    Raises:
+        ConfigError: A selector has another form.
     """
 
-    def __init__(self, manifest: Path) -> None:
+    def __init__(
+        self,
+        manifest: Path,
+        *,
+        exclude_patterns: Sequence[str] | None = None,
+        select: Sequence[str] | None = None,
+    ) -> None:
+        validate_selectors(select or ())
         self.manifest = manifest
+        self.exclude_patterns = list(exclude_patterns or ())
+        self.select = list(select or ())
         self._parse_errors: list[tuple[Path, str]] = []
         self._adapter: str | None = None
         #: The tables that can be drawn, by dbt ``unique_id``.
@@ -110,9 +129,13 @@ class DbtParser:
             # Without the catalog, columns nobody described may be missing: a
             # fact table with two described keys would look like a link table.
             entity.is_link_table = uid in catalog and is_structural_link_table(entity.fields)
+        # Only now: keys and relationships come from the whole project.
+        self._entities = {uid: e for uid, e in self._entities.items() if self._is_wanted(uid)}
         self._drop_unconnected_sources()
-        for _, note in self._notes:
-            print(f"Warning: {note}", file=sys.stderr)
+        for table, note in self._notes:
+            # A table left out on purpose needs no warning; an ephemeral one has no entity.
+            if table in self._entities or table not in self._nodes:
+                print(f"Warning: {note}", file=sys.stderr)
         # By name: the order of the nodes in the file may vary between runs.
         return {e.name: e for e in sorted(self._entities.values(), key=lambda e: e.name)}
 
@@ -377,11 +400,22 @@ class DbtParser:
                 first = f"{field.foreign_entity}.{(field.foreign_table or '').rpartition('.')[2]}"
                 skip(f"the column already references {first}, not also {parent.name}.{key.name}")
 
+    def _is_wanted(self, uid: str) -> bool:
+        """Whether ``select`` and ``exclude_patterns`` keep the table."""
+        entity = self._entities[uid]
+        if any(
+            fnmatchcase(entity.name, p) or fnmatchcase(entity.table_name, p)
+            for p in self.exclude_patterns
+        ):
+            return False
+        return not self.select or any(_selects(s, self._nodes[uid]) for s in self.select)
+
     def _drop_unconnected_sources(self) -> None:
-        """Keep a source only if a relationship starts or ends at it."""
-        connected = set()
+        """Keep a source only if a relationship joins it with a drawn table."""
+        drawn = {e.name for e in self._entities.values()}
+        connected: set[str | None] = set()
         for entity in self._entities.values():
-            targets = {f.foreign_entity for f in entity.fields if f.is_foreign_key}
+            targets = {f.foreign_entity for f in entity.fields if f.is_foreign_key} & drawn
             if targets:
                 connected |= {entity.name, *targets}
         self._entities = {
@@ -389,6 +423,28 @@ class DbtParser:
             for uid, entity in self._entities.items()
             if self._nodes[uid]["resource_type"] != "source" or entity.name in connected
         }
+
+
+def validate_selectors(selectors: Sequence[str]) -> None:
+    """Raise :class:`ConfigError` for a selector that isn't ``method:value``."""
+    for selector in selectors:
+        method, _, value = selector.partition(":")
+        if method not in _METHODS or not value or value.endswith("+"):
+            raise ConfigError(
+                f"unknown dbt selector {selector!r}: use tag:<tag>, path:<folder or file> "
+                "or package:<name>"
+            )
+
+
+def _selects(selector: str, node: dict[str, Any]) -> bool:
+    method, _, value = selector.partition(":")
+    if method == "tag":
+        return value in (node.get("tags") or [])
+    if method == "package":
+        return bool(node.get("package_name") == value)
+    path = PurePosixPath((node.get("original_file_path") or "").replace("\\", "/"))
+    folder = PurePosixPath(value.replace("\\", "/"))
+    return path == folder or folder in path.parents
 
 
 def _parse_target(text: str) -> Target | None:

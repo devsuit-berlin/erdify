@@ -7,7 +7,8 @@ from typing import Any
 import pytest
 
 from erdify import EntityInfo, diagram_edges
-from erdify.dbt_parser import DbtManifestError, DbtParser, Target, _parse_target
+from erdify import ConfigError
+from erdify.dbt_parser import DbtManifestError, DbtParser, Target, _parse_target, validate_selectors
 
 DBT = Path(__file__).parent / "fixtures" / "dbt"
 V12 = "https://schemas.getdbt.com/dbt/manifest/v12.json"
@@ -515,3 +516,64 @@ class TestRelationships:
     def test_link_table_needs_a_catalog(self, version: str) -> None:
         assert _fixture(version, "docs")["bridge"].is_link_table
         assert not _fixture(version, "parse")["bridge"].is_link_table
+
+
+MARTS = {"dim_customer", "dim_v.v1", "dim_v.v2", "fct_order", "fct_line", "fct_loose"} | {
+    "bridge",
+    "fct_pkg",
+}
+
+
+class TestFilter:
+    @pytest.mark.parametrize(
+        ("select", "expected"),
+        [
+            (["tag:mart"], MARTS),
+            (["path:models/marts"], MARTS),
+            (["path:models/marts/"], MARTS),
+            (["path:./models/marts"], MARTS),
+            (["path:models/marts/bridge.sql"], {"bridge"}),
+            (["path:models/mar"], set()),
+            (["package:shop", "tag:mart"], {*MARTS, "country", "stg_customers"}),
+            (["path:models/marts/bridge.sql", "path:seeds"], {"bridge", "country"}),
+            (["package:other"], set()),
+        ],
+    )
+    def test_select(self, select: list[str], expected: set[str]) -> None:
+        entities = _fixture("1.11", "parse", select=select)
+        assert {n for n in entities if not n.startswith("raw.")} == expected
+
+    def test_windows_paths(self, tmp_path: Path) -> None:
+        node = _node("t", original_file_path="models\\marts\\t.sql")
+        path = _write(tmp_path, [node, _node("u")])
+        assert list(DbtParser(path, select=["path:models/marts"]).parse()) == ["t"]
+
+    def test_select_applies_to_sources(self) -> None:
+        entities = _fixture("1.11", "parse", select=["path:models/marts"])
+        assert not any(n.startswith("raw.") for n in entities)
+        raw_id = next(f for f in entities["fct_order"].fields if f.name == "raw_id")
+        assert raw_id.is_foreign_key
+        assert "raw_id" not in {e.label for e in diagram_edges(entities)}
+
+    def test_source_whose_only_partner_is_left_out_is_not_drawn(self, tmp_path: Path) -> None:
+        test = _relationship("t", "x", "source('raw', 'a')", "source.shop.raw.a")
+        path = _write(tmp_path, [_node("t"), _node("u"), test], sources=[_source("raw", "a")])
+        assert list(DbtParser(path, exclude_patterns=["t"]).parse()) == ["u"]
+
+    @pytest.mark.parametrize("selector", ["mart", "+tag:mart", "name:x", "tag:", "", "tag:a+"])
+    def test_bad_selector(self, selector: str) -> None:
+        with pytest.raises(ConfigError, match="tag:.*path:.*package:") as error:
+            validate_selectors(["tag:mart", selector])
+        assert repr(selector) in str(error.value)
+
+    def test_exclude(self, capsys: pytest.CaptureFixture[str]) -> None:
+        entities = _fixture("1.11", "parse", exclude_patterns=["fct_order", "dim_v_v1"])
+        assert "fct_order" not in entities and "dim_v.v1" not in entities
+        assert "dim_v.v2" in entities
+        assert "fct_order" not in {e.to_entity for e in diagram_edges(entities)}
+        assert "Warning" not in capsys.readouterr().err
+
+    def test_names_do_not_depend_on_the_filter(self, tmp_path: Path) -> None:
+        other = _node("t", unique_id="model.other.t", package_name="other")
+        path = _write(tmp_path, [_node("t"), other])
+        assert list(DbtParser(path, select=["package:shop"]).parse()) == ["shop.t"]
