@@ -148,6 +148,62 @@ def test_partly_resolved_copy_is_drawn(tmp_path: Path, capsys: pytest.CaptureFix
 def test_copy_replacing_its_own_source(tmp_path: Path) -> None:
     entities = _parse(tmp_path, BASE + "create or replace table keep clone keep;")
     assert _names(entities["keep"]) == ["id", "email", "boss_id"]
+    assert entities["keep"].fields[2].foreign_table == "keep.id"
+
+
+def test_copy_of_a_table_replaced_later_keeps_its_foreign_keys(tmp_path: Path) -> None:
+    ddl = BASE + "create table b clone keep;\ncreate or replace table keep (id int primary key);"
+    entities = _parse(tmp_path, ddl)
+    assert _names(entities["keep"]) == ["id"]
+    assert entities["b"].fields[2].foreign_table == "keep.id"
+
+
+def test_chained_copies_of_a_table_defined_last(tmp_path: Path) -> None:
+    ddl = "create table b clone keep;\ncreate table c clone b;\n" + BASE
+    entities = _parse(tmp_path, ddl)
+    assert entities["b"].fields[2].foreign_table == "keep.id"
+    assert entities["c"].fields[2].foreign_table == "keep.id"
+
+
+@pytest.mark.parametrize(
+    ("statement", "dialect", "copied"),
+    [
+        ("create table b like t", "mysql", True),
+        ("create table b (like public.t including indexes)", "postgres", True),
+        ("create table b (like public.t)", "postgres", False),
+    ],
+)
+def test_copy_takes_an_earlier_unique_index(
+    tmp_path: Path, statement: str, dialect: str, copied: bool
+) -> None:
+    ddl = f"create table t (a int);\ncreate unique index ux on t (a);\n{statement};"
+    field = _parse(tmp_path, ddl, dialect)["b"].fields[0]
+    assert (field.is_unique, field.index) == (copied, copied)
+
+
+def test_copy_of_a_partly_resolved_copy(tmp_path: Path) -> None:
+    ddl = "create table c (like b);\ncreate table b (z int, like core.ghost);"
+    entities = _parse(tmp_path, ddl, "postgres")
+    assert _names(entities["c"]) == _names(entities["b"]) == ["z"]
+
+
+def test_copy_of_a_table_without_readable_columns_names_it(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ddl = BASE + "create table b as select * from keep;\ncreate table c clone b;"
+    assert list(_parse(tmp_path, ddl)) == ["keep", "b"]
+    assert "table 'c' is skipped: no known columns in b" in capsys.readouterr().err
+
+
+def test_mysql_adds_the_selected_columns_to_the_column_list(tmp_path: Path) -> None:
+    ddl = BASE + "create table b (pk int primary key, id int) as select id, email from keep;"
+    assert _names(_parse(tmp_path, ddl, "mysql")["b"]) == ["pk", "id", "email"]
+    assert _names(_parse(tmp_path, ddl, "postgres")["b"]) == ["pk", "id"]
+
+
+def test_untyped_column_of_a_plain_table(tmp_path: Path) -> None:
+    ddl = "create table t (id integer primary key, name);"
+    assert _names(_parse(tmp_path, ddl, "sqlite")["t"]) == ["id", "name"]
 
 
 def test_later_definition_replaces_an_unresolved_copy(

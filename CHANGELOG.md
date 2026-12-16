@@ -23,8 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - SQL DDL: a `CREATE TABLE name (a, b) AS SELECT ...` (a column list without
   types) is drawn with its columns; it used to be an empty entity. The same
-  goes for the columns of a PostgreSQL `LIKE` inside a column list, which were
-  missing ([#354](https://github.com/devsuit-berlin/erdify/issues/354)).
+  goes for the columns of a PostgreSQL `LIKE` inside a column list and for a
+  column declared without a type (SQLite `CREATE TABLE t (id INTEGER, name)`),
+  which were missing ([#354](https://github.com/devsuit-berlin/erdify/issues/354)).
 
 ## [1.9.0] - 2026-11-20
 

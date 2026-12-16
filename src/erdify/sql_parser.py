@@ -169,11 +169,12 @@ class SqlSchemaParser:
         self._id_of: dict[int, TableId] = {}
         #: id() of each CREATE TABLE statement -> the entity it made.
         self._made_by: dict[int, EntityInfo] = {}
-        #: Table -> its primary-key columns, in key order.
-        self._primary_keys: dict[TableId, list[str]] = {}
-        #: Table -> its column name keys (identifiers as the dialect folds
+        #: id() of each definition's entity, replaced ones included -> its
+        #: primary-key columns, in key order.
+        self._primary_keys: dict[int, list[str]] = {}
+        #: The same -> its column name keys (identifiers as the dialect folds
         #: them) -> declared names.
-        self._column_keys: dict[TableId, dict[str, str]] = {}
+        self._column_keys: dict[int, dict[str, str]] = {}
         #: Enum type name keys -> declared names.
         self._enum_keys: dict[str, str] = {}
         #: Columns of a user-defined type: (field, schema prefix, type name key),
@@ -181,8 +182,9 @@ class SqlSchemaParser:
         self._typed_fields: list[tuple[FieldInfo, str, str]] = []
         #: CREATE TABLE ... CLONE / LIKE whose source table isn't known yet.
         self._pending: list[tuple[Any, EntityInfo]] = []
-        #: id() of each statement -> the tables whose foreign keys it copies.
-        self._copied_from: dict[int, list[EntityInfo]] = {}
+        #: id() of each statement -> the tables it copies, each with whether
+        #: their (primary / unique keys, foreign keys) are copied too.
+        self._copied_from: dict[int, list[tuple[EntityInfo, bool, bool]]] = {}
         #: Tables without any column to draw; dropped once all are read.
         self._skipped: list[EntityInfo] = []
         #: Warnings about a table's columns, printed unless it is excluded.
@@ -257,12 +259,11 @@ class SqlSchemaParser:
         for stmt in statements:
             if isinstance(stmt, exp.Create) and (stmt.args.get("kind") or "").upper() == "TABLE":
                 self._table_foreign_keys(stmt, exp)
-                if all(id(source) in seen for source in self._copied_from.get(id(stmt), [])):
-                    self._copy_foreign_keys(stmt, exp)
+                if all(id(source) in seen for source, _, _ in self._copied_from.get(id(stmt), [])):
+                    self._copy_constraints(stmt)
+                    seen.add(id(self._made_by[id(stmt)]))
                 else:
                     late.append(stmt)
-                if id(stmt) in self._made_by:
-                    seen.add(id(self._made_by[id(stmt)]))
             elif isinstance(stmt, exp.Alter):
                 self._alter_foreign_keys(stmt, exp)
             elif isinstance(stmt, exp.Create) and (stmt.args.get("kind") or "").upper() == "INDEX":
@@ -270,7 +271,7 @@ class SqlSchemaParser:
         # In the order the copies were resolved: a source before its copy.
         order = {key: i for i, key in enumerate(self._copied_from)}
         for stmt in sorted(late, key=lambda s: order[id(s)]):
-            self._copy_foreign_keys(stmt, exp)
+            self._copy_constraints(stmt)
 
         self._finalize()
         return self._entities, self._enums
@@ -356,12 +357,10 @@ class SqlSchemaParser:
         # Looked up before the table is registered: `CREATE OR REPLACE TABLE t
         # CLONE t` copies the definition it replaces.
         sources = self._copy_sources(create, exp)
-        columns: dict[str, str] = {}
-        primary_key: list[str] = []
         if None in sources:
             self._pending.append((create, entity))
         else:
-            columns, primary_key = self._read_columns(create, entity, sources, exp)
+            self._read_columns(create, entity, sources, exp)
         # A second definition of the same table (CREATE OR REPLACE) replaces it.
         tid = self._table_id(table)
         replaced = self._tables.get(tid)
@@ -373,8 +372,6 @@ class SqlSchemaParser:
         self._tables[tid] = entity
         self._id_of[id(entity)] = tid
         self._made_by[id(create)] = entity
-        self._column_keys[tid] = columns
-        self._primary_keys[tid] = primary_key
 
     @staticmethod
     def _table_node(create: Any, exp: Any) -> Any:
@@ -405,20 +402,18 @@ class SqlSchemaParser:
 
         Then drop the tables left without any column, with a warning.
         """
-        progress = True
-        while progress:
-            progress = False
-            for item in list(self._pending):
-                create, entity = item
-                sources = self._copy_sources(create, exp)
-                if id(entity) not in self._id_of:
-                    self._pending.remove(item)  # replaced by a later definition
-                elif None not in sources:
-                    self._pending.remove(item)
-                    self._store_columns(create, entity, sources, exp)
-                    progress = True
-        for create, entity in self._pending:
-            self._store_columns(create, entity, self._copy_sources(create, exp), exp)
+        while self._pending:
+            ready = next(
+                (p for p in self._pending if None not in self._copy_sources(p[0], exp)), None
+            )
+            # None is complete: take one whose missing source isn't pending
+            # itself, so that the copies of it see the columns it does have.
+            create, entity = ready or next(
+                (p for p in self._pending if not self._awaits_pending(p[0], exp)), self._pending[0]
+            )
+            sources = self._copy_sources(create, exp)
+            self._pending.remove((create, entity))
+            self._read_columns(create, entity, sources, exp)
         # A replaced definition is neither drawn nor warned about.
         self._notes = [n for n in self._notes if id(n[0]) in self._id_of]
         for entity in self._skipped:
@@ -428,24 +423,21 @@ class SqlSchemaParser:
                 self._by_table[tid[1]].remove(tid)
                 self._by_lower[tid[1].lower()].remove(tid)
 
-    def _store_columns(
-        self, create: Any, entity: EntityInfo, sources: list[EntityInfo | None], exp: Any
-    ) -> None:
-        tid = self._id_of[id(entity)]
-        columns, primary_key = self._read_columns(create, entity, sources, exp)
-        self._column_keys[tid], self._primary_keys[tid] = columns, primary_key
+    def _awaits_pending(self, create: Any, exp: Any) -> bool:
+        """Whether a statement copies a table whose columns aren't known yet."""
+        pending = {id(entity) for _, entity in self._pending}
+        sources = [self._entity(clause.this) for clause in self._copy_clauses(create, exp)]
+        return any(id(source) in pending for source in sources)
 
     def _read_columns(
         self, create: Any, entity: EntityInfo, sources: list[EntityInfo | None], exp: Any
-    ) -> tuple[dict[str, str], list[str]]:
+    ) -> None:
         """Add the statement's columns to ``entity``.
 
         They come from the column list, else from the ``SELECT`` list of a
         ``CREATE TABLE ... AS`` (#354), and from the tables a ``CLONE`` /
         ``LIKE`` clause copies. A name without a definition has no type.
-
-        Returns:
-            The column name keys -> declared names, and the primary key's columns.
+        Foreign keys follow in the second pass.
         """
         node = create.this
         query = create.args.get("expression")
@@ -453,7 +445,7 @@ class SqlSchemaParser:
         # (name key, name, column definition or None, copied field or None)
         found: list[tuple[str, str, Any, FieldInfo | None]] = []
         copied_key: list[str] = []
-        missing: list[str] = []  # copied tables that are not in the input
+        missing: list[str] = []  # copied tables without known columns
 
         def copy(clause: Any) -> None:
             source = next(s for c, s in zip(clauses, sources, strict=True) if c is clause)
@@ -461,9 +453,12 @@ class SqlSchemaParser:
                 missing.append(clause.this.sql())
                 return
             with_keys, with_foreign_keys = self._copies(clause, exp)
-            if with_foreign_keys:
-                self._copied_from.setdefault(id(create), []).append(source)
-            keys = {name: key for key, name in self._column_keys[self._id_of[id(source)]].items()}
+            self._copied_from.setdefault(id(create), []).append(
+                (source, with_keys, with_foreign_keys)
+            )
+            if not source.fields:
+                missing.append(clause.this.sql())
+            keys = {name: key for key, name in self._column_keys[id(source)].items()}
             for f in source.fields:
                 new = replace(
                     f,
@@ -475,7 +470,7 @@ class SqlSchemaParser:
                     (new, prefix, key) for field, prefix, key in self._typed_fields if field is f
                 ]
             if with_keys:
-                copied_key.extend(self._primary_keys[self._id_of[id(source)]])
+                copied_key.extend(self._primary_keys[id(source)])
 
         for clause in clauses:
             if clause.parent is not node:
@@ -492,12 +487,22 @@ class SqlSchemaParser:
                     ]
         if not found and query is not None:
             found = [(key, name, None, None) for key, name in self._selected(entity, query, exp)]
+        elif query is not None and type(self._dialect).__name__ == "MySQL":
+            # MySQL adds the selected columns the list doesn't define.
+            listed = {key.lower() for key, _, _, _ in found}
+            found += [
+                (key, name, None, None)
+                for key, name in self._selected(entity, query, exp)
+                if key.lower() not in listed
+            ]
         elif not found and (clauses or not isinstance(node, exp.Schema)):
-            reason = f"{', '.join(missing)} not found" if missing else "it lists no columns"
+            reason = (
+                f"no known columns in {', '.join(missing)}" if missing else "it lists no columns"
+            )
             self._notes.append((entity, f"is skipped: {reason}"))
             self._skipped.append(entity)
         elif missing:
-            self._notes.append((entity, f"lacks the columns of {', '.join(missing)} (not found)"))
+            self._notes.append((entity, f"lacks the columns of {', '.join(missing)} (not known)"))
 
         columns = {key: name for key, name, _, _ in found}
         # Constraint columns name declared columns as the dialect folds names.
@@ -522,8 +527,10 @@ class SqlSchemaParser:
             if name in unique_cols:
                 field.is_unique = True
             entity.fields.append(field)
-        primary_key = pk_order or copied_key
-        return columns, primary_key or [f.name for f in entity.fields if f.is_primary_key]
+        self._column_keys[id(entity)] = columns
+        self._primary_keys[id(entity)] = (
+            pk_order or copied_key or [f.name for f in entity.fields if f.is_primary_key]
+        )
 
     def _copies(self, clause: Any, exp: Any) -> tuple[bool, bool]:
         """Whether a copy clause takes over (primary / unique keys, foreign keys).
@@ -767,15 +774,14 @@ class SqlSchemaParser:
         schema_node = ref.this  # type: ignore[attr-defined]
         ref_idents = list(getattr(schema_node, "expressions", None) or [])
         if target is not None:
-            target_id = self._id_of[id(target)]
-            target_columns = self._column_keys[target_id]
+            target_columns = self._column_keys[id(target)]
             ref_cols = [_lookup(self._key(i), target_columns) or i.name for i in ref_idents]
-            ref_cols = ref_cols or self._primary_keys.get(target_id, [])
+            ref_cols = ref_cols or self._primary_keys[id(target)]
             ref_table = f"{target.schema}.{target.table_name}" if target.schema else target.name
         else:
             ref_cols = [i.name for i in ref_idents]
             ref_table = ".".join(p for p in (table_node.db, table_node.name) if p)
-        local = self._column_keys[self._id_of[id(entity)]]
+        local = self._column_keys[id(entity)]
         for i, ident in enumerate(columns):
             rc = ref_cols[i] if i < len(ref_cols) else (ref_cols[0] if ref_cols else "id")
             name = _lookup(self._key(ident), local)
@@ -788,14 +794,12 @@ class SqlSchemaParser:
     def _table_foreign_keys(self, create: "object", exp: "object") -> None:
         """Apply inline ``REFERENCES`` and table-level ``FOREIGN KEY`` clauses.
 
-        Only the statement whose table is kept applies them: a table defined
-        again (``CREATE OR REPLACE``, or the same name in another case) takes
-        the foreign keys of its later definition, not of the replaced one.
+        A table defined again (``CREATE OR REPLACE``, or the same name in
+        another case) takes the foreign keys of its later definition; those of
+        the replaced one only reach the tables that copied it.
         """
         schema = create.this  # type: ignore[attr-defined]
-        entity = self._made_by.get(id(create))
-        if entity is None or id(entity) not in self._id_of:
-            return
+        entity = self._made_by[id(create)]
         # Inline REFERENCES on a column definition: exactly one local column.
         for coldef in schema.find_all(exp.ColumnDef):  # type: ignore[attr-defined]
             for c in coldef.constraints:
@@ -804,14 +808,20 @@ class SqlSchemaParser:
                     self._set_fks(entity, [coldef.this], ref, exp)
         self._foreign_key_clauses(entity, schema, exp)
 
-    def _copy_foreign_keys(self, create: Any, exp: Any) -> None:
-        """Give a copy the foreign keys of the tables it copies."""
+    def _copy_constraints(self, create: Any) -> None:
+        """Give a copy the foreign keys and indexes its sources have by now."""
         entity = self._made_by[id(create)]
-        for source in self._copied_from.get(id(create), []):
-            targets = {f.name: f.foreign_table for f in source.fields if f.is_foreign_key}
+        for source, with_keys, with_foreign_keys in self._copied_from.get(id(create), []):
+            by_name = {f.name: f for f in source.fields}
             for f in entity.fields:
-                if f.name in targets and not f.is_foreign_key:
-                    f.is_foreign_key, f.foreign_table = True, targets[f.name]
+                original = by_name.get(f.name)
+                if original is None:
+                    continue
+                if with_keys:
+                    f.index = f.index or original.index
+                    f.is_unique = f.is_unique or original.is_unique
+                if with_foreign_keys and original.is_foreign_key and not f.is_foreign_key:
+                    f.is_foreign_key, f.foreign_table = True, original.foreign_table
 
     def _alter_foreign_keys(self, alter: "object", exp: "object") -> None:
         """Apply ``ALTER TABLE ... ADD FOREIGN KEY`` clauses."""
@@ -853,7 +863,7 @@ class SqlSchemaParser:
             self._index_part(p, exp)
             for p in (params.args.get("columns") or [] if params is not None else [])
         ]
-        columns = self._column_keys[self._id_of[id(entity)]]
+        columns = self._column_keys[id(entity)]
         indexed = {
             _lookup(self._key(p), columns)
             for p in parts

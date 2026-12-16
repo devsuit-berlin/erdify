@@ -133,8 +133,18 @@ EXPECTED_REJECTED = {
             "table_without_known_columns_is_skipped_with_a_warning[3]",
             "table_without_known_columns_is_skipped_with_a_warning[4]",
             "excluded_tables_do_not_warn.ddl",
+            "copy_of_a_partly_resolved_copy.ddl",
+            "copy_of_a_table_replaced_later_keeps_its_foreign_keys.ddl",
+            "chained_copies_of_a_table_defined_last.ddl",
+            "copy_takes_an_earlier_unique_index",
+            "copy_takes_an_earlier_unique_index[2]",
+            "copy_takes_an_earlier_unique_index[3]",
+            "copy_of_a_table_without_readable_columns_names_it.ddl",
         )
     },
+    "test_sql_derived_tables.py::test_mysql_adds_the_selected_columns_to_the_column_list.ddl": (
+        "a column list together with AS SELECT, which SQLite doesn't allow"
+    ),
     "test_sql_derived_tables.py::test_column_list_names_the_columns_of_the_query.entities": (
         "a Snowflake dynamic table with a column list"
     ),
