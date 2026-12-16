@@ -4,7 +4,7 @@ description: "The full matrix of what erdify recognizes per framework: primary a
 
 # Supported Features
 
-The full matrix of what erdify recognizes when parsing your models. For how each
+The full matrix of what erdify recognizes in models, SQL DDL and dbt projects. For how each
 framework is detected and a worked example, see the
 [Frameworks Overview](frameworks/index.md).
 
@@ -35,3 +35,4 @@ framework is detected and a worked example, see the
 | Dataclass | ✅ | `@dataclass`, nested refs as relationships |
 | SQL DDL | ✅ | via `erdify[sql]` (sqlglot 30.8+); `CREATE TABLE` (also `AS SELECT`, `CLONE` / `LIKE` and Snowflake dynamic and hybrid tables) + FK/PK + `NOT NULL` / `NULL` + enums; names resolved as the dialect folds them; same-name tables in different schemas kept apart (`schema.table`); `CREATE UNIQUE INDEX` makes a column unique, other `CREATE INDEX` is JSON-only (see Indexes note above); [details](frameworks/sql.md) |
 | dbt | ✅ | `target/manifest.json` of dbt 1.8 and later: models, seeds, snapshots and joined sources; keys and relationships from tests and constraints; all columns and types with `catalog.json`; `--dbt-select` by tag, path or package; [details](frameworks/dbt.md) |
+| Snowflake | ✅ | From a `GET_DDL` export (`--sql-dialect snowflake`) or a dbt project, without a connection; [details](frameworks/snowflake.md) |

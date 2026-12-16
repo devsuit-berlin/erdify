@@ -1,5 +1,5 @@
 ---
-description: "Narrow an erdify diagram with --exclude, --exclude-paths and --sources, and derive keys for Pydantic and dataclass models with --infer-keys."
+description: "Narrow an erdify diagram with --exclude, --exclude-paths, --sources and --dbt-select, and derive keys for Pydantic and dataclass models with --infer-keys."
 ---
 
 # Filtering & Key Inference

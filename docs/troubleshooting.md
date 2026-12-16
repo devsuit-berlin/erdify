@@ -100,7 +100,10 @@ Entities appear, but the diagram has no lines.
    draws no edge, without a warning, unless another table of that name (a
    SQL table) is drawn. A model replaced by a same-name class that is not a
    model is reported on stderr too.
-7. **Pydantic or dataclass models?** They have no keys until you pass
+7. **A Snowflake or other warehouse schema?** Its DDL often declares no
+   foreign keys, so there are no lines to draw. If dbt builds it, draw the
+   [dbt project](frameworks/dbt.md) instead.
+8. **Pydantic or dataclass models?** They have no keys until you pass
    `--infer-keys` (next section).
 
 ## No keys on my Pydantic / dataclass models

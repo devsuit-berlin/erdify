@@ -367,6 +367,11 @@ it with a new export rather than editing it) and in the edge-case catalog
 `tests/fixtures/sql_edge_cases/` (one `.sql` file per feature). Make sure you have
 the `[sql]` extra installed (`uv sync --extra sql`) before running the SQL tests.
 
+dbt fixtures live in `tests/fixtures/dbt/`: a made-up project and the manifests
+and catalogs that real dbt versions write for it. Change the project and run
+`uv run python scripts/gen_dbt_fixtures.py`; don't edit the JSON. The
+`snowflake/` folder was built by hand in a Snowflake account.
+
 ## Submitting Changes
 
 ### 1. Ensure Quality

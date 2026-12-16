@@ -88,7 +88,8 @@ sql_dialect = "postgres"
 
 ## Snowflake
 
-erdify never connects to Snowflake. Export the schema yourself, in a worksheet:
+erdify never connects to Snowflake ([overview of both ways to draw a Snowflake
+schema](snowflake.md)). Export the schema yourself, in a worksheet:
 
 ```sql
 SELECT GET_DDL('SCHEMA', 'ANALYTICS.CORE', TRUE);  -- or GET_DDL('DATABASE', 'ANALYTICS', TRUE)

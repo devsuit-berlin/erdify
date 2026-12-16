@@ -1,4 +1,4 @@
-"""erdify - Generate PlantUML ERD diagrams from your models."""
+"""erdify - Generate ERDs from Python models, SQL DDL and dbt projects."""
 
 from importlib.metadata import PackageNotFoundError, version
 

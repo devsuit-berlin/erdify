@@ -215,8 +215,8 @@ framework belongs in such a catalog directory.
 ### Supported versions are documented
 
 `docs/installation.md` ("Supported framework versions") is the single list of
-the Python, SQLModel, SQLAlchemy, Django, Pydantic and sqlglot versions erdify
-supports and what CI checks for each. It must always match the CI matrices in
+the Python, SQLModel, SQLAlchemy, Django, Pydantic, sqlglot and dbt versions erdify
+supports and what CI checks for each (dbt: the committed fixtures). It must always match the CI matrices in
 `test.yml`: adding or dropping a version updates the table, the matrix and the
 changelog in the same change (policy: `docs/stability.md`).
 

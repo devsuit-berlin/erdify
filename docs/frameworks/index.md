@@ -11,7 +11,8 @@ parsing details see [Django ORM](django.md).
 
 erdify also supports SQL DDL files (`.sql`) via the optional `erdify[sql]` extra —
 see [SQL DDL](sql.md) for details. For a dbt project it reads
-`target/manifest.json`, see [dbt Projects](dbt.md).
+`target/manifest.json`, see [dbt Projects](dbt.md). Both work for
+[Snowflake](snowflake.md).
 
 The framework versions erdify follows, and which of them CI checks, are listed
 under [Supported framework versions](../installation.md#supported-framework-versions).
@@ -213,6 +214,7 @@ class Order(models.Model):
 
 SQL DDL (`.sql` files parsed via sqlglot) uses a separate file-based detection
 mechanism and is not listed in the AST-detection table above. See [SQL DDL](sql.md).
+A dbt project is read only when its `manifest.json` is named as the input.
 
 ## Worked example
 

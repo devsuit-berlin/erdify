@@ -49,6 +49,9 @@ erdify schema.sql --sql-dialect postgres -o erd.puml
 # Scan a directory of .sql files
 erdify ./schema --include '*.sql' --sql-dialect postgres -o erd.puml
 
+# Generate ERD from a Snowflake GET_DDL export
+erdify schema.sql --sql-dialect snowflake -o erd.puml
+
 # Generate ERD from a dbt project (after dbt parse or dbt docs generate)
 erdify target/manifest.json -o erd.puml
 ```
@@ -63,6 +66,7 @@ erdify target/manifest.json -o erd.puml
 | Generate diagrams from Python | [Python API](usage/cli.md#python-api) |
 | Generate from SQL DDL files | [SQL DDL](frameworks/sql.md) |
 | Generate from a dbt project | [dbt Projects](frameworks/dbt.md) |
+| Generate from Snowflake | [Snowflake](frameworks/snowflake.md) |
 | Fix an empty or wrong-looking diagram | [Troubleshooting](troubleshooting.md) |
 | Decide between erdify and another tool | [Comparison](comparison.md) |
 

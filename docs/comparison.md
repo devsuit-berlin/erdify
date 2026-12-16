@@ -87,8 +87,8 @@ them is often the thing you want to find.
 ## When erdify fits
 
 - **One tool for a polyglot repository.** A Django service, a FastAPI service on
-  SQLModel, and a `schema.sql` used by the analytics team produce the same
-  diagram format from the same command. Every other tool here covers one
+  SQLModel, a Snowflake `schema.sql` and the analytics team's dbt project
+  produce the same diagram format from the same command. Every other tool here covers one
   framework.
 - **Documentation that cannot silently rot.** `--inject` writes the diagram into
   a Markdown file between markers, and `--check` exits non-zero when it drifts,

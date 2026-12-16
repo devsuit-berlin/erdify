@@ -21,8 +21,8 @@ usage: erdify [-h] [-o OUTPUT] [--title TITLE] [--exclude [PATTERN ...]]
               [--strict] [--check] [-v]
               input
 
-Generate PlantUML ERD diagrams from SQLModel, SQLAlchemy, Django, Pydantic and
-dataclass models
+Generate ERD diagrams from SQLModel, SQLAlchemy, Django, Pydantic and
+dataclass models, SQL DDL and dbt projects
 
 positional arguments:
   input                 Directory or file with models (.py) or SQL DDL (.sql),

@@ -27,8 +27,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="erdify",
         description=(
-            "Generate PlantUML ERD diagrams from SQLModel, SQLAlchemy, Django, "
-            "Pydantic and dataclass models"
+            "Generate ERD diagrams from SQLModel, SQLAlchemy, Django, Pydantic and "
+            "dataclass models, SQL DDL and dbt projects"
         ),
         epilog="Example: erdify ./src/database -o database_erd.puml",
     )

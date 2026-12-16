@@ -12,13 +12,14 @@
 [![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/devsuit-berlin/erdify/badges/coverage.json)](https://github.com/devsuit-berlin/erdify/actions/workflows/test.yml)
 [![Docs](https://img.shields.io/badge/docs-erdify.devsuit.io-blue)](https://erdify.devsuit.io/)
 
-> 🚀 Generate beautiful PlantUML Entity Relationship Diagrams from your SQLModel, SQLAlchemy, Django, Pydantic and dataclass models automatically!
+> 🚀 Generate Entity Relationship Diagrams from your Python models, SQL DDL, Snowflake schemas and dbt projects automatically!
 
-**erdify** parses your model files using AST (Abstract Syntax Tree) and generates comprehensive ERD diagrams in PlantUML format. It supports SQLModel, SQLAlchemy 2.0, Django ORM, Pydantic and standard-library dataclasses — and raw SQL DDL files (`.sql`) via the optional `erdify[sql]` extra. No database connection required!
+**erdify** parses your model files using AST (Abstract Syntax Tree) and generates ERDs as PlantUML, Mermaid, JSON or HTML. It supports SQLModel, SQLAlchemy 2.0, Django ORM, Pydantic and standard-library dataclasses, dbt projects (`target/manifest.json`), and SQL DDL files (`.sql`) via the optional `erdify[sql]` extra. No database connection required!
 
 ## ✨ Features
 
-- 🧬 **5 Python Frameworks + SQL DDL + dbt** - SQLModel, SQLAlchemy 2.0, Django ORM, Pydantic, dataclasses, and raw `.sql` files (via [`erdify[sql]`](https://erdify.devsuit.io/frameworks/sql/)), and [dbt projects](https://erdify.devsuit.io/frameworks/dbt/)
+- 🧬 **5 Python Frameworks + SQL DDL + dbt** - SQLModel, SQLAlchemy 2.0, Django ORM, Pydantic, dataclasses, raw `.sql` files (via [`erdify[sql]`](https://erdify.devsuit.io/frameworks/sql/)), and [dbt projects](https://erdify.devsuit.io/frameworks/dbt/)
+- ❄️ **Snowflake** - draw a [Snowflake schema](https://erdify.devsuit.io/frameworks/snowflake/) from a `GET_DDL` export or a dbt project; erdify never connects to your account and needs no credentials
 - 🔍 **AST-Based Parsing** - No imports needed, works with any valid Python code
 - 🎯 **Zero dependencies by default** — core uses only the stdlib; SQL support is an opt-in extra (`erdify[sql]`)
 - 🔗 **Relationship Detection** - Foreign keys, relationships and many-to-many link tables
@@ -42,7 +43,7 @@ See the [full feature matrix](https://erdify.devsuit.io/features/) for everythin
 
 erdify reads your source with the stdlib `ast` module, so it runs in a docs
 pipeline, a pre-commit hook or a CI job against a repository it cannot even
-install — and one command covers five frameworks plus raw SQL, where every
+install — and one command covers five frameworks plus SQL and dbt, where every
 other tool here covers one. That is a trade-off, not a free win: anything your
 code builds at runtime is invisible to it, and none of these tools renders
 images for you.
@@ -59,6 +60,12 @@ uvx erdify ./src/database -o erd.puml
 ```bash
 # Output to stdout, with a custom title
 erdify ./src/models --title "My Database Schema"
+```
+
+```bash
+# Snowflake (or any other SQL DDL), and dbt projects
+uvx --from 'erdify[sql]' erdify schema.sql --sql-dialect snowflake -o erd.puml
+uvx erdify target/manifest.json -o erd.puml
 ```
 
 See the [documentation](https://erdify.devsuit.io/) for installation options, the full CLI, the Python API and more.
@@ -110,6 +117,7 @@ The runnable sources live in [`docs/examples/`](https://github.com/devsuit-berli
 - [Django ORM](https://erdify.devsuit.io/frameworks/django/) — Django-specific parsing details
 - [SQL DDL](https://erdify.devsuit.io/frameworks/sql/) — generate ERDs from `.sql` files with `erdify[sql]`
 - [dbt Projects](https://erdify.devsuit.io/frameworks/dbt/) — generate ERDs from a dbt `target/manifest.json`
+- [Snowflake](https://erdify.devsuit.io/frameworks/snowflake/) — from a `GET_DDL` export or a dbt project, without a connection
 - [Comparison](https://erdify.devsuit.io/comparison/) — erdify next to the other ERD generators
 - [Troubleshooting](https://erdify.devsuit.io/troubleshooting/) — symptom-first fixes for the common surprises
 - [Stability & Versioning](https://erdify.devsuit.io/stability/) — what a major, minor or patch release may change
