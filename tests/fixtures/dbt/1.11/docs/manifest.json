@@ -1,314 +1,220 @@
 {
- "disabled": {
-  "model.shop.off": [
-   {
-    "access": "protected",
-    "alias": "off",
-    "columns": {},
-    "config": {
-     "access": "protected",
-     "alias": null,
-     "batch_size": null,
-     "begin": null,
-     "column_types": {},
-     "concurrent_batches": null,
-     "contract": {
-      "alias_types": true,
-      "enforced": false
-     },
-     "database": null,
-     "enabled": false,
-     "event_time": null,
-     "freshness": null,
-     "full_refresh": null,
-     "grants": {},
-     "group": null,
-     "incremental_strategy": null,
-     "lookback": 1,
-     "materialized": "view",
-     "meta": {},
-     "on_configuration_change": "apply",
-     "on_schema_change": "ignore",
-     "packages": [],
-     "persist_docs": {},
-     "post-hook": [],
-     "pre-hook": [],
-     "quoting": {},
-     "schema": null,
-     "static_analysis": null,
-     "tags": [],
-     "unique_key": null
-    },
-    "constraints": [],
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": "shop",
-    "depends_on": {
-     "macros": [],
-     "nodes": []
-    },
-    "deprecation_date": null,
-    "description": "",
-    "doc_blocks": [],
-    "fqn": [
-     "shop",
-     "staging",
-     "off"
-    ],
-    "functions": [],
-    "group": null,
-    "language": "sql",
-    "latest_version": null,
-    "meta": {},
-    "metrics": [],
-    "name": "off",
-    "original_file_path": "models/staging/off.sql",
-    "package_name": "shop",
-    "patch_path": null,
-    "path": "staging/off.sql",
-    "primary_key": [],
-    "refs": [],
-    "relation_name": "\"shop\".\"main\".\"off\"",
-    "resource_type": "model",
-    "schema": "main",
-    "sources": [],
-    "tags": [],
-    "time_spine": null,
-    "unique_id": "model.shop.off",
-    "version": null
-   }
-  ]
- },
  "metadata": {
-  "adapter_type": "duckdb",
   "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
   "dbt_version": "1.11.17",
+  "adapter_type": "duckdb",
   "project_name": "shop"
  },
  "nodes": {
   "model.shop.bridge": {
-   "access": "protected",
-   "alias": "bridge",
-   "columns": {
-    "customer_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "customer_id",
-     "quote": null,
-     "tags": []
-    },
-    "order_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "order_id",
-     "quote": null,
-     "tags": []
-    }
-   },
-   "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
-    "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
-    "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
-    "persist_docs": {},
-    "post-hook": [],
-    "pre-hook": [],
-    "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
-   },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
    "database": "shop",
-   "depends_on": {
-    "macros": [],
-    "nodes": []
-   },
-   "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "schema": "main",
+   "name": "bridge",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/bridge.sql",
+   "original_file_path": "models/marts/bridge.sql",
+   "unique_id": "model.shop.bridge",
    "fqn": [
     "shop",
     "marts",
     "bridge"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
-   "meta": {},
-   "metrics": [],
-   "name": "bridge",
-   "original_file_path": "models/marts/bridge.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/bridge.sql",
-   "primary_key": [
-    "customer_id",
-    "order_id"
-   ],
-   "refs": [],
-   "relation_name": "\"shop\".\"main\".\"bridge\"",
-   "resource_type": "model",
-   "schema": "main",
-   "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.bridge",
-   "version": null
-  },
-  "model.shop.dim_customer": {
-   "access": "protected",
-   "alias": "dim_customer",
-   "columns": {
-    "country_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "country_id",
-     "quote": null,
-     "tags": []
-    },
-    "id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "id",
-     "quote": null,
-     "tags": []
-    }
-   },
+   "alias": "bridge",
    "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
     "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
     "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
     "persist_docs": {},
     "post-hook": [],
     "pre-hook": [],
     "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
    },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
+   "tags": [
+    "mart"
+   ],
+   "description": "",
+   "columns": {
+    "customer_id": {
+     "name": "customer_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "order_id": {
+     "name": "order_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
    },
-   "database": "shop",
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/marts/marts.yml",
+   "relation_name": "\"shop\".\"main\".\"bridge\"",
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
-    "nodes": [
-     "model.shop.stg_customers"
-    ]
+    "nodes": []
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": null,
+   "latest_version": null,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [
+    "customer_id",
+    "order_id"
+   ],
+   "time_spine": null
+  },
+  "model.shop.dim_customer": {
+   "database": "shop",
+   "schema": "main",
+   "name": "dim_customer",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/dim_customer.sql",
+   "original_file_path": "models/marts/dim_customer.sql",
+   "unique_id": "model.shop.dim_customer",
    "fqn": [
     "shop",
     "marts",
     "dim_customer"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
-   "meta": {},
-   "metrics": [],
-   "name": "dim_customer",
-   "original_file_path": "models/marts/dim_customer.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/dim_customer.sql",
-   "primary_key": [
-    "id"
+   "alias": "dim_customer",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
+    "persist_docs": {},
+    "post-hook": [],
+    "pre-hook": [],
+    "quoting": {},
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
+   },
+   "tags": [
+    "mart"
    ],
+   "description": "",
+   "columns": {
+    "id": {
+     "name": "id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "country_id": {
+     "name": "country_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
+   },
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/marts/marts.yml",
+   "relation_name": "\"shop\".\"main\".\"dim_customer\"",
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "stg_customers",
@@ -316,459 +222,429 @@
      "version": null
     }
    ],
-   "relation_name": "\"shop\".\"main\".\"dim_customer\"",
-   "resource_type": "model",
-   "schema": "main",
    "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.dim_customer",
-   "version": null
-  },
-  "model.shop.dim_v.v1": {
-   "access": "protected",
-   "alias": "dim_v_v1",
-   "columns": {
-    "id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "id",
-     "quote": null,
-     "tags": []
-    }
-   },
-   "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
-    "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
-    "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
-    "persist_docs": {},
-    "post-hook": [],
-    "pre-hook": [],
-    "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
-   },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
-    "nodes": []
+    "nodes": [
+     "model.shop.stg_customers"
+    ]
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": null,
+   "latest_version": null,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [
+    "id"
+   ],
+   "time_spine": null
+  },
+  "model.shop.dim_v.v1": {
+   "database": "shop",
+   "schema": "main",
+   "name": "dim_v",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/dim_v_v1.sql",
+   "original_file_path": "models/marts/dim_v_v1.sql",
+   "unique_id": "model.shop.dim_v.v1",
    "fqn": [
     "shop",
     "marts",
     "dim_v",
     "v1"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": 2,
-   "meta": {},
-   "metrics": [],
-   "name": "dim_v",
-   "original_file_path": "models/marts/dim_v_v1.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/dim_v_v1.sql",
-   "primary_key": [
-    "id"
-   ],
-   "refs": [],
-   "relation_name": "\"shop\".\"main\".\"dim_v_v1\"",
-   "resource_type": "model",
-   "schema": "main",
-   "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.dim_v.v1",
-   "version": 1
-  },
-  "model.shop.dim_v.v2": {
-   "access": "protected",
-   "alias": "dim_v_v2",
-   "columns": {
-    "id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "id",
-     "quote": null,
-     "tags": []
-    }
-   },
+   "alias": "dim_v_v1",
    "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
     "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
     "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
     "persist_docs": {},
     "post-hook": [],
     "pre-hook": [],
     "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
    },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
+   "tags": [
+    "mart"
+   ],
+   "description": "",
+   "columns": {
+    "id": {
+     "name": "id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
    },
-   "database": "shop",
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/marts/marts.yml",
+   "relation_name": "\"shop\".\"main\".\"dim_v_v1\"",
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
     "nodes": []
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": 1,
+   "latest_version": 2,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [
+    "id"
+   ],
+   "time_spine": null
+  },
+  "model.shop.dim_v.v2": {
+   "database": "shop",
+   "schema": "main",
+   "name": "dim_v",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/dim_v_v2.sql",
+   "original_file_path": "models/marts/dim_v_v2.sql",
+   "unique_id": "model.shop.dim_v.v2",
    "fqn": [
     "shop",
     "marts",
     "dim_v",
     "v2"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": 2,
-   "meta": {},
-   "metrics": [],
-   "name": "dim_v",
-   "original_file_path": "models/marts/dim_v_v2.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/dim_v_v2.sql",
-   "primary_key": [
-    "id"
-   ],
-   "refs": [],
-   "relation_name": "\"shop\".\"main\".\"dim_v_v2\"",
-   "resource_type": "model",
-   "schema": "main",
-   "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.dim_v.v2",
-   "version": 2
-  },
-  "model.shop.eph": {
-   "access": "protected",
-   "alias": "eph",
-   "columns": {},
+   "alias": "dim_v_v2",
    "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
     "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "ephemeral",
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
     "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
     "persist_docs": {},
     "post-hook": [],
     "pre-hook": [],
     "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [],
-    "unique_key": null
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
    },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
+   "tags": [
+    "mart"
+   ],
+   "description": "",
+   "columns": {
+    "id": {
+     "name": "id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
    },
-   "database": "shop",
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/marts/marts.yml",
+   "relation_name": "\"shop\".\"main\".\"dim_v_v2\"",
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
     "nodes": []
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": 2,
+   "latest_version": 2,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [
+    "id"
+   ],
+   "time_spine": null
+  },
+  "model.shop.eph": {
+   "database": "shop",
+   "schema": "main",
+   "name": "eph",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "staging/eph.sql",
+   "original_file_path": "models/staging/eph.sql",
+   "unique_id": "model.shop.eph",
    "fqn": [
     "shop",
     "staging",
     "eph"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
-   "meta": {},
-   "metrics": [],
-   "name": "eph",
-   "original_file_path": "models/staging/eph.sql",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "staging/eph.sql",
-   "primary_key": [],
-   "refs": [],
-   "relation_name": null,
-   "resource_type": "model",
-   "schema": "main",
-   "sources": [],
-   "tags": [],
-   "time_spine": null,
-   "unique_id": "model.shop.eph",
-   "version": null
-  },
-  "model.shop.fct_line": {
-   "access": "protected",
-   "alias": "fct_line",
-   "columns": {
-    "customer_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [
-      {
-       "expression": null,
-       "name": null,
-       "to": "\"shop\".\"main\".\"dim_customer\"",
-       "to_columns": [
-        "id"
-       ],
-       "type": "foreign_key",
-       "warn_unenforced": true,
-       "warn_unsupported": true
-      }
-     ],
-     "data_type": "int",
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "customer_id",
-     "quote": null,
-     "tags": []
-    },
-    "line_no": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": "int",
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "line_no",
-     "quote": null,
-     "tags": []
-    },
-    "order_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": "int",
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "order_id",
-     "quote": null,
-     "tags": []
-    }
-   },
+   "alias": "eph",
    "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": true
-    },
-    "database": null,
     "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [],
     "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
+    "group": null,
+    "static_analysis": null,
+    "materialized": "ephemeral",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
     "persist_docs": {},
     "post-hook": [],
     "pre-hook": [],
     "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
-   },
-   "constraints": [
-    {
-     "columns": [
-      "order_id",
-      "line_no"
-     ],
-     "expression": null,
-     "name": null,
-     "to": null,
-     "to_columns": [],
-     "type": "primary_key",
-     "warn_unenforced": true,
-     "warn_unsupported": true
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
     },
-    {
-     "columns": [
-      "order_id"
-     ],
-     "expression": null,
-     "name": null,
-     "to": "\"shop\".\"main\".\"fct_order\"",
-     "to_columns": [
-      "order_id"
-     ],
-     "type": "foreign_key",
-     "warn_unenforced": true,
-     "warn_unsupported": true
-    }
-   ],
-   "contract": {
-    "alias_types": true,
-    "enforced": true
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
    },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
-    "nodes": [
-     "model.shop.fct_order",
-     "model.shop.dim_customer"
-    ]
+    "nodes": []
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": null,
+   "latest_version": null,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [],
+   "time_spine": null
+  },
+  "model.shop.fct_line": {
+   "database": "shop",
+   "schema": "main",
+   "name": "fct_line",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/fct_line.sql",
+   "original_file_path": "models/marts/fct_line.sql",
+   "unique_id": "model.shop.fct_line",
    "fqn": [
     "shop",
     "marts",
     "fct_line"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
-   "meta": {},
-   "metrics": [],
-   "name": "fct_line",
-   "original_file_path": "models/marts/fct_line.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/fct_line.sql",
-   "primary_key": [
-    "line_no",
-    "order_id"
+   "alias": "fct_line",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
+    "persist_docs": {},
+    "post-hook": [],
+    "pre-hook": [],
+    "quoting": {},
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": true,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
+   },
+   "tags": [
+    "mart"
    ],
+   "description": "",
+   "columns": {
+    "order_id": {
+     "name": "order_id",
+     "description": "",
+     "meta": {},
+     "data_type": "int",
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "line_no": {
+     "name": "line_no",
+     "description": "",
+     "meta": {},
+     "data_type": "int",
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "customer_id": {
+     "name": "customer_id",
+     "description": "",
+     "meta": {},
+     "data_type": "int",
+     "constraints": [
+      {
+       "type": "foreign_key",
+       "name": null,
+       "expression": null,
+       "warn_unenforced": true,
+       "warn_unsupported": true,
+       "to": "\"shop\".\"main\".\"dim_customer\"",
+       "to_columns": [
+        "id"
+       ]
+      }
+     ],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
+   },
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/marts/marts.yml",
+   "relation_name": "\"shop\".\"main\".\"fct_line\"",
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "fct_order",
@@ -781,117 +657,149 @@
      "version": null
     }
    ],
-   "relation_name": "\"shop\".\"main\".\"fct_line\"",
-   "resource_type": "model",
-   "schema": "main",
    "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.fct_line",
-   "version": null
-  },
-  "model.shop.fct_loose": {
-   "access": "protected",
-   "alias": "fct_loose",
-   "columns": {
-    "order_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [
-      {
-       "expression": null,
-       "name": null,
-       "to": "\"shop\".\"main\".\"fct_order\"",
-       "to_columns": [
-        "order_id"
-       ],
-       "type": "foreign_key",
-       "warn_unenforced": true,
-       "warn_unsupported": true
-      }
-     ],
-     "data_type": "int",
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "order_id",
-     "quote": null,
-     "tags": []
-    }
-   },
-   "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
-    "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
-    "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
-    "persist_docs": {},
-    "post-hook": [],
-    "pre-hook": [],
-    "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
-   },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
     "nodes": [
-     "model.shop.fct_order"
+     "model.shop.fct_order",
+     "model.shop.dim_customer"
     ]
    },
+   "contract": {
+    "enforced": true,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [
+    {
+     "type": "primary_key",
+     "name": null,
+     "expression": null,
+     "warn_unenforced": true,
+     "warn_unsupported": true,
+     "to": null,
+     "to_columns": [],
+     "columns": [
+      "order_id",
+      "line_no"
+     ]
+    },
+    {
+     "type": "foreign_key",
+     "name": null,
+     "expression": null,
+     "warn_unenforced": true,
+     "warn_unsupported": true,
+     "to": "\"shop\".\"main\".\"fct_order\"",
+     "to_columns": [
+      "order_id"
+     ],
+     "columns": [
+      "order_id"
+     ]
+    }
+   ],
+   "version": null,
+   "latest_version": null,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [
+    "line_no",
+    "order_id"
+   ],
+   "time_spine": null
+  },
+  "model.shop.fct_loose": {
+   "database": "shop",
+   "schema": "main",
+   "name": "fct_loose",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/fct_loose.sql",
+   "original_file_path": "models/marts/fct_loose.sql",
+   "unique_id": "model.shop.fct_loose",
    "fqn": [
     "shop",
     "marts",
     "fct_loose"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
+   "alias": "fct_loose",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
+    "persist_docs": {},
+    "post-hook": [],
+    "pre-hook": [],
+    "quoting": {},
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
+   },
+   "tags": [
+    "mart"
+   ],
+   "description": "",
+   "columns": {
+    "order_id": {
+     "name": "order_id",
+     "description": "",
+     "meta": {},
+     "data_type": "int",
+     "constraints": [
+      {
+       "type": "foreign_key",
+       "name": null,
+       "expression": null,
+       "warn_unenforced": true,
+       "warn_unsupported": true,
+       "to": "\"shop\".\"main\".\"fct_order\"",
+       "to_columns": [
+        "order_id"
+       ]
+      }
+     ],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
+   },
    "meta": {},
-   "metrics": [],
-   "name": "fct_loose",
-   "original_file_path": "models/marts/fct_loose.sql",
-   "package_name": "shop",
+   "group": null,
    "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/fct_loose.sql",
-   "primary_key": [],
+   "relation_name": "\"shop\".\"main\".\"fct_loose\"",
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "fct_order",
@@ -899,518 +807,514 @@
      "version": null
     }
    ],
-   "relation_name": "\"shop\".\"main\".\"fct_loose\"",
-   "resource_type": "model",
-   "schema": "main",
    "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.fct_loose",
-   "version": null
-  },
-  "model.shop.fct_order": {
-   "access": "protected",
-   "alias": "fct_order",
-   "columns": {
-    "customer_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "customer_id",
-     "quote": null,
-     "tags": []
-    },
-    "eph_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "eph_id",
-     "quote": null,
-     "tags": []
-    },
-    "order_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": "int",
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "order_id",
-     "quote": null,
-     "tags": []
-    },
-    "parent_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "parent_id",
-     "quote": null,
-     "tags": []
-    },
-    "raw_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "raw_id",
-     "quote": null,
-     "tags": []
-    }
-   },
-   "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
-    "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
-    "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
-    "persist_docs": {},
-    "post-hook": [],
-    "pre-hook": [],
-    "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
-   },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
-    "nodes": []
+    "nodes": [
+     "model.shop.fct_order"
+    ]
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": null,
+   "latest_version": null,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [],
+   "time_spine": null
+  },
+  "model.shop.fct_order": {
+   "database": "shop",
+   "schema": "main",
+   "name": "fct_order",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/fct_order.sql",
+   "original_file_path": "models/marts/fct_order.sql",
+   "unique_id": "model.shop.fct_order",
    "fqn": [
     "shop",
     "marts",
     "fct_order"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
-   "meta": {},
-   "metrics": [],
-   "name": "fct_order",
-   "original_file_path": "models/marts/fct_order.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/fct_order.sql",
-   "primary_key": [
-    "order_id"
-   ],
-   "refs": [],
-   "relation_name": "\"shop\".\"main\".\"fct_order\"",
-   "resource_type": "model",
-   "schema": "main",
-   "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.fct_order",
-   "version": null
-  },
-  "model.shop.fct_pkg": {
-   "access": "protected",
-   "alias": "fct_pkg",
-   "columns": {
-    "VID": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "VID",
-     "quote": null,
-     "tags": []
-    },
-    "cid": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "cid",
-     "quote": null,
-     "tags": []
-    },
-    "vid1": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "vid1",
-     "quote": null,
-     "tags": []
-    }
-   },
+   "alias": "fct_order",
    "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
     "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "table",
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
     "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
     "persist_docs": {},
     "post-hook": [],
     "pre-hook": [],
     "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [
-     "mart"
-    ],
-    "unique_key": null
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
    },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
+   "tags": [
+    "mart"
+   ],
+   "description": "",
+   "columns": {
+    "order_id": {
+     "name": "order_id",
+     "description": "",
+     "meta": {},
+     "data_type": "int",
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "customer_id": {
+     "name": "customer_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "raw_id": {
+     "name": "raw_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "parent_id": {
+     "name": "parent_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "eph_id": {
+     "name": "eph_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
    },
-   "database": "shop",
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/marts/marts.yml",
+   "relation_name": "\"shop\".\"main\".\"fct_order\"",
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
     "nodes": []
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": null,
+   "latest_version": null,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [
+    "order_id"
+   ],
+   "time_spine": null
+  },
+  "model.shop.fct_pkg": {
+   "database": "shop",
+   "schema": "main",
+   "name": "fct_pkg",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "marts/fct_pkg.sql",
+   "original_file_path": "models/marts/fct_pkg.sql",
+   "unique_id": "model.shop.fct_pkg",
    "fqn": [
     "shop",
     "marts",
     "fct_pkg"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
-   "meta": {},
-   "metrics": [],
-   "name": "fct_pkg",
-   "original_file_path": "models/marts/fct_pkg.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/marts/marts.yml",
-   "path": "marts/fct_pkg.sql",
-   "primary_key": [],
-   "refs": [],
-   "relation_name": "\"shop\".\"main\".\"fct_pkg\"",
-   "resource_type": "model",
-   "schema": "main",
-   "sources": [],
-   "tags": [
-    "mart"
-   ],
-   "time_spine": null,
-   "unique_id": "model.shop.fct_pkg",
-   "version": null
-  },
-  "model.shop.stg_customers": {
-   "access": "protected",
-   "alias": "stg_customers",
-   "columns": {
-    "id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "id",
-     "quote": null,
-     "tags": []
-    }
-   },
+   "alias": "fct_pkg",
    "config": {
-    "access": "protected",
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
     "enabled": true,
-    "event_time": null,
-    "freshness": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "view",
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [
+     "mart"
+    ],
     "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
+    "group": null,
+    "static_analysis": null,
+    "materialized": "table",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
     "persist_docs": {},
     "post-hook": [],
     "pre-hook": [],
     "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [],
-    "unique_key": null
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
    },
-   "constraints": [],
-   "contract": {
-    "alias_types": true,
-    "enforced": false
+   "tags": [
+    "mart"
+   ],
+   "description": "",
+   "columns": {
+    "VID": {
+     "name": "VID",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "vid1": {
+     "name": "vid1",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "cid": {
+     "name": "cid",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
    },
-   "database": "shop",
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/marts/marts.yml",
+   "relation_name": "\"shop\".\"main\".\"fct_pkg\"",
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [],
     "nodes": []
    },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": null,
+   "latest_version": null,
    "deprecation_date": null,
-   "description": "",
-   "doc_blocks": [],
+   "primary_key": [],
+   "time_spine": null
+  },
+  "model.shop.stg_customers": {
+   "database": "shop",
+   "schema": "main",
+   "name": "stg_customers",
+   "resource_type": "model",
+   "package_name": "shop",
+   "path": "staging/stg_customers.sql",
+   "original_file_path": "models/staging/stg_customers.sql",
+   "unique_id": "model.shop.stg_customers",
    "fqn": [
     "shop",
     "staging",
     "stg_customers"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "latest_version": null,
-   "meta": {},
-   "metrics": [],
-   "name": "stg_customers",
-   "original_file_path": "models/staging/stg_customers.sql",
-   "package_name": "shop",
-   "patch_path": "shop://models/staging/staging.yml",
-   "path": "staging/stg_customers.sql",
-   "primary_key": [
-    "id"
-   ],
-   "refs": [],
-   "relation_name": "\"shop\".\"main\".\"stg_customers\"",
-   "resource_type": "model",
-   "schema": "main",
-   "sources": [],
-   "tags": [],
-   "time_spine": null,
-   "unique_id": "model.shop.stg_customers",
-   "version": null
-  },
-  "seed.shop.country": {
-   "alias": "country",
-   "columns": {},
+   "alias": "stg_customers",
    "config": {
-    "alias": null,
-    "batch_size": null,
-    "begin": null,
-    "column_types": {},
-    "concurrent_batches": null,
-    "contract": {
-     "alias_types": true,
-     "enforced": false
-    },
-    "database": null,
-    "delimiter": ",",
     "enabled": true,
-    "event_time": null,
-    "full_refresh": null,
-    "grants": {},
-    "group": null,
-    "incremental_strategy": null,
-    "lookback": 1,
-    "materialized": "seed",
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [],
     "meta": {},
-    "on_configuration_change": "apply",
-    "on_schema_change": "ignore",
-    "packages": [],
+    "group": null,
+    "static_analysis": null,
+    "materialized": "view",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
     "persist_docs": {},
     "post-hook": [],
     "pre-hook": [],
-    "quote_columns": null,
     "quoting": {},
-    "schema": null,
-    "static_analysis": null,
-    "tags": [],
-    "unique_key": null
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "access": "protected",
+    "freshness": null
    },
-   "database": "shop",
-   "depends_on": {
-    "macros": []
-   },
+   "tags": [],
    "description": "",
+   "columns": {
+    "id": {
+     "name": "id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    }
+   },
+   "meta": {},
+   "group": null,
+   "patch_path": "shop://models/staging/staging.yml",
+   "relation_name": "\"shop\".\"main\".\"stg_customers\"",
    "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
+   "depends_on": {
+    "macros": [],
+    "nodes": []
+   },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "access": "protected",
+   "constraints": [],
+   "version": null,
+   "latest_version": null,
+   "deprecation_date": null,
+   "primary_key": [
+    "id"
+   ],
+   "time_spine": null
+  },
+  "seed.shop.country": {
+   "database": "shop",
+   "schema": "main",
+   "name": "country",
+   "resource_type": "seed",
+   "package_name": "shop",
+   "path": "country.csv",
+   "original_file_path": "seeds/country.csv",
+   "unique_id": "seed.shop.country",
    "fqn": [
     "shop",
     "country"
    ],
-   "group": null,
-   "meta": {},
-   "name": "country",
-   "original_file_path": "seeds/country.csv",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "country.csv",
-   "relation_name": "\"shop\".\"main\".\"country\"",
-   "resource_type": "seed",
-   "schema": "main",
+   "alias": "country",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": null,
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "seed",
+    "incremental_strategy": null,
+    "batch_size": null,
+    "lookback": 1,
+    "begin": null,
+    "persist_docs": {},
+    "post-hook": [],
+    "pre-hook": [],
+    "quoting": {},
+    "column_types": {},
+    "full_refresh": null,
+    "unique_key": null,
+    "on_schema_change": "ignore",
+    "on_configuration_change": "apply",
+    "grants": {},
+    "packages": [],
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "event_time": null,
+    "concurrent_batches": null,
+    "delimiter": ",",
+    "quote_columns": null
+   },
    "tags": [],
-   "unique_id": "seed.shop.country"
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": "\"shop\".\"main\".\"country\"",
+   "doc_blocks": [],
+   "depends_on": {
+    "macros": []
+   }
   },
   "test.shop.dbt_utils_relationships_where_fct_pkg_cid__id__cid_0__ref_dim_customer_.c4fdc13462": {
-   "alias": "dbt_utils_relationships_where__6d25a82eac5c4cf021fbcccdd9aa0ddf",
-   "attached_node": "model.shop.fct_pkg",
-   "column_name": "cid",
-   "columns": {},
-   "config": {
-    "alias": "dbt_utils_relationships_where__6d25a82eac5c4cf021fbcccdd9aa0ddf",
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
    "database": "shop",
-   "depends_on": {
-    "macros": [
-     "macro.dbt_utils.test_relationships_where",
-     "macro.dbt.get_where_subquery"
-    ],
-    "nodes": [
-     "model.shop.dim_customer",
-     "model.shop.fct_pkg"
-    ]
-   },
-   "description": "",
-   "doc_blocks": [],
-   "file_key_name": "models.fct_pkg",
+   "schema": "main_dbt_test__audit",
+   "name": "dbt_utils_relationships_where_fct_pkg_cid__id__cid_0__ref_dim_customer_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "dbt_utils_relationships_where__6d25a82eac5c4cf021fbcccdd9aa0ddf.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.dbt_utils_relationships_where_fct_pkg_cid__id__cid_0__ref_dim_customer_.c4fdc13462",
    "fqn": [
     "shop",
     "marts",
     "dbt_utils_relationships_where_fct_pkg_cid__id__cid_0__ref_dim_customer_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "dbt_utils_relationships_where__6d25a82eac5c4cf021fbcccdd9aa0ddf",
+   "config": {
+    "enabled": true,
+    "alias": "dbt_utils_relationships_where__6d25a82eac5c4cf021fbcccdd9aa0ddf",
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "dbt_utils_relationships_where_fct_pkg_cid__id__cid_0__ref_dim_customer_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "dbt_utils_relationships_where__6d25a82eac5c4cf021fbcccdd9aa0ddf.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "dim_customer",
@@ -1423,53 +1327,91 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "cid",
-     "field": "id",
-     "from_condition": "cid > 0",
-     "model": "{{ get_where_subquery(ref('fct_pkg')) }}",
-     "to": "ref('dim_customer')"
-    },
-    "name": "relationships_where",
-    "namespace": "dbt_utils"
-   },
-   "unique_id": "test.shop.dbt_utils_relationships_where_fct_pkg_cid__id__cid_0__ref_dim_customer_.c4fdc13462"
-  },
-  "test.shop.dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id.a7d56cdd74": {
-   "alias": "dbt_utils_unique_combination_o_86809b0efbf9288286f25211c5bf7ba5",
-   "attached_node": "model.shop.bridge",
-   "column_name": null,
-   "columns": {},
-   "config": {
-    "alias": "dbt_utils_unique_combination_o_86809b0efbf9288286f25211c5bf7ba5",
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
+   "metrics": [],
+   "functions": [],
+   "depends_on": {
+    "macros": [
+     "macro.dbt_utils.test_relationships_where",
+     "macro.dbt.get_where_subquery"
+    ],
+    "nodes": [
+     "model.shop.dim_customer",
+     "model.shop.fct_pkg"
+    ]
    },
    "contract": {
-    "alias_types": true,
-    "enforced": false
+    "enforced": false,
+    "alias_types": true
    },
+   "column_name": "cid",
+   "file_key_name": "models.fct_pkg",
+   "attached_node": "model.shop.fct_pkg",
+   "test_metadata": {
+    "name": "relationships_where",
+    "kwargs": {
+     "column_name": "cid",
+     "to": "ref('dim_customer')",
+     "field": "id",
+     "from_condition": "cid > 0",
+     "model": "{{ get_where_subquery(ref('fct_pkg')) }}"
+    },
+    "namespace": "dbt_utils"
+   }
+  },
+  "test.shop.dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id.a7d56cdd74": {
    "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "dbt_utils_unique_combination_o_86809b0efbf9288286f25211c5bf7ba5.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id.a7d56cdd74",
+   "fqn": [
+    "shop",
+    "marts",
+    "dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id"
+   ],
+   "alias": "dbt_utils_unique_combination_o_86809b0efbf9288286f25211c5bf7ba5",
+   "config": {
+    "enabled": true,
+    "alias": "dbt_utils_unique_combination_o_86809b0efbf9288286f25211c5bf7ba5",
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "bridge",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt_utils.test_unique_combination_of_columns",
@@ -1479,37 +1421,15 @@
      "model.shop.bridge"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": null,
    "file_key_name": "models.bridge",
-   "fqn": [
-    "shop",
-    "marts",
-    "dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "dbt_utils_unique_combination_o_86809b0efbf9288286f25211c5bf7ba5.sql",
-   "refs": [
-    {
-     "name": "bridge",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.bridge",
    "test_metadata": {
+    "name": "unique_combination_of_columns",
     "kwargs": {
      "combination_of_columns": [
       "customer_id",
@@ -1517,40 +1437,62 @@
      ],
      "model": "{{ get_where_subquery(ref('bridge')) }}"
     },
-    "name": "unique_combination_of_columns",
     "namespace": "dbt_utils"
-   },
-   "unique_id": "test.shop.dbt_utils_unique_combination_of_columns_bridge_customer_id__order_id.a7d56cdd74"
+   }
   },
   "test.shop.not_null_dim_customer_id.b2d3bad054": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "not_null_dim_customer_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "not_null_dim_customer_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.not_null_dim_customer_id.b2d3bad054",
+   "fqn": [
+    "shop",
+    "marts",
+    "not_null_dim_customer_id"
+   ],
    "alias": "not_null_dim_customer_id",
-   "attached_node": "model.shop.dim_customer",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "dim_customer",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_not_null",
@@ -1560,75 +1502,75 @@
      "model.shop.dim_customer"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.dim_customer",
-   "fqn": [
-    "shop",
-    "marts",
-    "not_null_dim_customer_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "not_null_dim_customer_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "not_null_dim_customer_id.sql",
-   "refs": [
-    {
-     "name": "dim_customer",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.dim_customer",
    "test_metadata": {
+    "name": "not_null",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('dim_customer')) }}"
     },
-    "name": "not_null",
     "namespace": null
-   },
-   "unique_id": "test.shop.not_null_dim_customer_id.b2d3bad054"
+   }
   },
   "test.shop.not_null_dim_v_v1_id.cd4f29b2c3": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "not_null_dim_v_v1_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "not_null_dim_v_v1_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.not_null_dim_v_v1_id.cd4f29b2c3",
+   "fqn": [
+    "shop",
+    "marts",
+    "not_null_dim_v_v1_id"
+   ],
    "alias": "not_null_dim_v_v1_id",
-   "attached_node": "model.shop.dim_v.v1",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "dim_v",
+     "package": null,
+     "version": 1
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_not_null",
@@ -1638,75 +1580,75 @@
      "model.shop.dim_v.v1"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.dim_v",
-   "fqn": [
-    "shop",
-    "marts",
-    "not_null_dim_v_v1_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "not_null_dim_v_v1_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "not_null_dim_v_v1_id.sql",
-   "refs": [
-    {
-     "name": "dim_v",
-     "package": null,
-     "version": 1
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.dim_v.v1",
    "test_metadata": {
+    "name": "not_null",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('dim_v', version='1')) }}"
     },
-    "name": "not_null",
     "namespace": null
-   },
-   "unique_id": "test.shop.not_null_dim_v_v1_id.cd4f29b2c3"
+   }
   },
   "test.shop.not_null_dim_v_v2_id.6f44df8d95": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "not_null_dim_v_v2_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "not_null_dim_v_v2_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.not_null_dim_v_v2_id.6f44df8d95",
+   "fqn": [
+    "shop",
+    "marts",
+    "not_null_dim_v_v2_id"
+   ],
    "alias": "not_null_dim_v_v2_id",
-   "attached_node": "model.shop.dim_v.v2",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "dim_v",
+     "package": null,
+     "version": 2
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_not_null",
@@ -1716,102 +1658,65 @@
      "model.shop.dim_v.v2"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.dim_v",
-   "fqn": [
-    "shop",
-    "marts",
-    "not_null_dim_v_v2_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "not_null_dim_v_v2_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "not_null_dim_v_v2_id.sql",
-   "refs": [
-    {
-     "name": "dim_v",
-     "package": null,
-     "version": 2
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.dim_v.v2",
    "test_metadata": {
+    "name": "not_null",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('dim_v', version='2')) }}"
     },
-    "name": "not_null",
     "namespace": null
-   },
-   "unique_id": "test.shop.not_null_dim_v_v2_id.6f44df8d95"
+   }
   },
   "test.shop.not_null_fct_order_customer_id.195e7badff": {
-   "alias": "not_null_fct_order_customer_id",
-   "attached_node": "model.shop.fct_order",
-   "column_name": "customer_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
    "database": "shop",
-   "depends_on": {
-    "macros": [
-     "macro.dbt.test_not_null",
-     "macro.dbt.get_where_subquery"
-    ],
-    "nodes": [
-     "model.shop.fct_order"
-    ]
-   },
-   "description": "",
-   "doc_blocks": [],
-   "file_key_name": "models.fct_order",
+   "schema": "main_dbt_test__audit",
+   "name": "not_null_fct_order_customer_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "not_null_fct_order_customer_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.not_null_fct_order_customer_id.195e7badff",
    "fqn": [
     "shop",
     "marts",
     "not_null_fct_order_customer_id"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "not_null_fct_order_customer_id",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "not_null_fct_order_customer_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "not_null_fct_order_customer_id.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "fct_order",
@@ -1819,50 +1724,9 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "customer_id",
-     "model": "{{ get_where_subquery(ref('fct_order')) }}"
-    },
-    "name": "not_null",
-    "namespace": null
-   },
-   "unique_id": "test.shop.not_null_fct_order_customer_id.195e7badff"
-  },
-  "test.shop.not_null_fct_order_order_id.51e29a4def": {
-   "alias": "not_null_fct_order_order_id",
-   "attached_node": "model.shop.fct_order",
-   "column_name": "order_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_not_null",
@@ -1872,24 +1736,65 @@
      "model.shop.fct_order"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "customer_id",
    "file_key_name": "models.fct_order",
+   "attached_node": "model.shop.fct_order",
+   "test_metadata": {
+    "name": "not_null",
+    "kwargs": {
+     "column_name": "customer_id",
+     "model": "{{ get_where_subquery(ref('fct_order')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.not_null_fct_order_order_id.51e29a4def": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "not_null_fct_order_order_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "not_null_fct_order_order_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.not_null_fct_order_order_id.51e29a4def",
    "fqn": [
     "shop",
     "marts",
     "not_null_fct_order_order_id"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "not_null_fct_order_order_id",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "not_null_fct_order_order_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "not_null_fct_order_order_id.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "fct_order",
@@ -1897,50 +1802,87 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
+   "metrics": [],
+   "functions": [],
+   "depends_on": {
+    "macros": [
+     "macro.dbt.test_not_null",
+     "macro.dbt.get_where_subquery"
+    ],
+    "nodes": [
+     "model.shop.fct_order"
+    ]
+   },
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "order_id",
+   "file_key_name": "models.fct_order",
+   "attached_node": "model.shop.fct_order",
    "test_metadata": {
+    "name": "not_null",
     "kwargs": {
      "column_name": "order_id",
      "model": "{{ get_where_subquery(ref('fct_order')) }}"
     },
-    "name": "not_null",
     "namespace": null
-   },
-   "unique_id": "test.shop.not_null_fct_order_order_id.51e29a4def"
+   }
   },
   "test.shop.not_null_stg_customers_id.6bd2c50f02": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "not_null_stg_customers_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "not_null_stg_customers_id.sql",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "test.shop.not_null_stg_customers_id.6bd2c50f02",
+   "fqn": [
+    "shop",
+    "staging",
+    "not_null_stg_customers_id"
+   ],
    "alias": "not_null_stg_customers_id",
-   "attached_node": "model.shop.stg_customers",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "stg_customers",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_not_null",
@@ -1950,75 +1892,80 @@
      "model.shop.stg_customers"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.stg_customers",
-   "fqn": [
-    "shop",
-    "staging",
-    "not_null_stg_customers_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "not_null_stg_customers_id",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "not_null_stg_customers_id.sql",
-   "refs": [
-    {
-     "name": "stg_customers",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.stg_customers",
    "test_metadata": {
+    "name": "not_null",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('stg_customers')) }}"
     },
-    "name": "not_null",
     "namespace": null
-   },
-   "unique_id": "test.shop.not_null_stg_customers_id.6bd2c50f02"
+   }
   },
   "test.shop.relationships_bridge_customer_id__id__ref_dim_customer_.dbc227b587": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_bridge_customer_id__id__ref_dim_customer_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_bridge_customer_id__id__ref_dim_customer_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_bridge_customer_id__id__ref_dim_customer_.dbc227b587",
+   "fqn": [
+    "shop",
+    "marts",
+    "relationships_bridge_customer_id__id__ref_dim_customer_"
+   ],
    "alias": "relationships_bridge_customer_id__id__ref_dim_customer_",
-   "attached_node": "model.shop.bridge",
-   "column_name": "customer_id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "dim_customer",
+     "package": null,
+     "version": null
+    },
+    {
+     "name": "bridge",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
@@ -2029,110 +1976,67 @@
      "model.shop.bridge"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "customer_id",
    "file_key_name": "models.bridge",
-   "fqn": [
-    "shop",
-    "marts",
-    "relationships_bridge_customer_id__id__ref_dim_customer_"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "relationships_bridge_customer_id__id__ref_dim_customer_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "relationships_bridge_customer_id__id__ref_dim_customer_.sql",
-   "refs": [
-    {
-     "name": "dim_customer",
-     "package": null,
-     "version": null
-    },
-    {
-     "name": "bridge",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.bridge",
    "test_metadata": {
+    "name": "relationships",
     "kwargs": {
      "column_name": "customer_id",
+     "to": "ref('dim_customer')",
      "field": "id",
-     "model": "{{ get_where_subquery(ref('bridge')) }}",
-     "to": "ref('dim_customer')"
+     "model": "{{ get_where_subquery(ref('bridge')) }}"
     },
-    "name": "relationships",
     "namespace": null
-   },
-   "unique_id": "test.shop.relationships_bridge_customer_id__id__ref_dim_customer_.dbc227b587"
+   }
   },
   "test.shop.relationships_bridge_order_id__order_id__ref_fct_order_.230ec66132": {
-   "alias": "relationships_bridge_order_id__order_id__ref_fct_order_",
-   "attached_node": "model.shop.bridge",
-   "column_name": "order_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
    "database": "shop",
-   "depends_on": {
-    "macros": [
-     "macro.dbt.test_relationships",
-     "macro.dbt.get_where_subquery"
-    ],
-    "nodes": [
-     "model.shop.fct_order",
-     "model.shop.bridge"
-    ]
-   },
-   "description": "",
-   "doc_blocks": [],
-   "file_key_name": "models.bridge",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_bridge_order_id__order_id__ref_fct_order_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_bridge_order_id__order_id__ref_fct_order_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_bridge_order_id__order_id__ref_fct_order_.230ec66132",
    "fqn": [
     "shop",
     "marts",
     "relationships_bridge_order_id__order_id__ref_fct_order_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_bridge_order_id__order_id__ref_fct_order_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_bridge_order_id__order_id__ref_fct_order_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_bridge_order_id__order_id__ref_fct_order_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "fct_order",
@@ -2145,80 +2049,80 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "order_id",
-     "field": "order_id",
-     "model": "{{ get_where_subquery(ref('bridge')) }}",
-     "to": "ref('fct_order')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_bridge_order_id__order_id__ref_fct_order_.230ec66132"
-  },
-  "test.shop.relationships_dim_customer_country_id__id__ref_country_.35b2a71be3": {
-   "alias": "relationships_dim_customer_country_id__id__ref_country_",
-   "attached_node": "model.shop.dim_customer",
-   "column_name": "country_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
      "macro.dbt.get_where_subquery"
     ],
     "nodes": [
-     "seed.shop.country",
-     "model.shop.dim_customer"
+     "model.shop.fct_order",
+     "model.shop.bridge"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
-   "file_key_name": "models.dim_customer",
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "order_id",
+   "file_key_name": "models.bridge",
+   "attached_node": "model.shop.bridge",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "order_id",
+     "to": "ref('fct_order')",
+     "field": "order_id",
+     "model": "{{ get_where_subquery(ref('bridge')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.relationships_dim_customer_country_id__id__ref_country_.35b2a71be3": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_dim_customer_country_id__id__ref_country_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_dim_customer_country_id__id__ref_country_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_dim_customer_country_id__id__ref_country_.35b2a71be3",
    "fqn": [
     "shop",
     "marts",
     "relationships_dim_customer_country_id__id__ref_country_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_dim_customer_country_id__id__ref_country_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_dim_customer_country_id__id__ref_country_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_dim_customer_country_id__id__ref_country_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "country",
@@ -2231,80 +2135,80 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "country_id",
-     "field": "id",
-     "model": "{{ get_where_subquery(ref('dim_customer')) }}",
-     "to": "ref('country')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_dim_customer_country_id__id__ref_country_.35b2a71be3"
-  },
-  "test.shop.relationships_fct_order_customer_id__id__ref_dim_customer_.ef47477907": {
-   "alias": "relationships_fct_order_customer_id__id__ref_dim_customer_",
-   "attached_node": "model.shop.fct_order",
-   "column_name": "customer_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": "customer_id > 0"
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
      "macro.dbt.get_where_subquery"
     ],
     "nodes": [
-     "model.shop.dim_customer",
-     "model.shop.fct_order"
+     "seed.shop.country",
+     "model.shop.dim_customer"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
-   "file_key_name": "models.fct_order",
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "country_id",
+   "file_key_name": "models.dim_customer",
+   "attached_node": "model.shop.dim_customer",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "country_id",
+     "to": "ref('country')",
+     "field": "id",
+     "model": "{{ get_where_subquery(ref('dim_customer')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.relationships_fct_order_customer_id__id__ref_dim_customer_.ef47477907": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_fct_order_customer_id__id__ref_dim_customer_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_fct_order_customer_id__id__ref_dim_customer_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_fct_order_customer_id__id__ref_dim_customer_.ef47477907",
    "fqn": [
     "shop",
     "marts",
     "relationships_fct_order_customer_id__id__ref_dim_customer_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_fct_order_customer_id__id__ref_dim_customer_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": "customer_id > 0",
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_fct_order_customer_id__id__ref_dim_customer_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_fct_order_customer_id__id__ref_dim_customer_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "dim_customer",
@@ -2317,80 +2221,80 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "customer_id",
-     "field": "id",
-     "model": "{{ get_where_subquery(ref('fct_order')) }}",
-     "to": "ref('dim_customer')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_fct_order_customer_id__id__ref_dim_customer_.ef47477907"
-  },
-  "test.shop.relationships_fct_order_eph_id__id__ref_eph_.c055e59ef3": {
-   "alias": "relationships_fct_order_eph_id__id__ref_eph_",
-   "attached_node": "model.shop.fct_order",
-   "column_name": "eph_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
      "macro.dbt.get_where_subquery"
     ],
     "nodes": [
-     "model.shop.eph",
+     "model.shop.dim_customer",
      "model.shop.fct_order"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "customer_id",
    "file_key_name": "models.fct_order",
+   "attached_node": "model.shop.fct_order",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "customer_id",
+     "to": "ref('dim_customer')",
+     "field": "id",
+     "model": "{{ get_where_subquery(ref('fct_order')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.relationships_fct_order_eph_id__id__ref_eph_.c055e59ef3": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_fct_order_eph_id__id__ref_eph_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_fct_order_eph_id__id__ref_eph_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_fct_order_eph_id__id__ref_eph_.c055e59ef3",
    "fqn": [
     "shop",
     "marts",
     "relationships_fct_order_eph_id__id__ref_eph_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_fct_order_eph_id__id__ref_eph_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_fct_order_eph_id__id__ref_eph_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_fct_order_eph_id__id__ref_eph_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "eph",
@@ -2403,79 +2307,80 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "eph_id",
-     "field": "id",
-     "model": "{{ get_where_subquery(ref('fct_order')) }}",
-     "to": "ref('eph')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_fct_order_eph_id__id__ref_eph_.c055e59ef3"
-  },
-  "test.shop.relationships_fct_order_parent_id__order_id__ref_fct_order_.5f48727483": {
-   "alias": "relationships_fct_order_parent_id__order_id__ref_fct_order_",
-   "attached_node": "model.shop.fct_order",
-   "column_name": "parent_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
      "macro.dbt.get_where_subquery"
     ],
     "nodes": [
+     "model.shop.eph",
      "model.shop.fct_order"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "eph_id",
    "file_key_name": "models.fct_order",
+   "attached_node": "model.shop.fct_order",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "eph_id",
+     "to": "ref('eph')",
+     "field": "id",
+     "model": "{{ get_where_subquery(ref('fct_order')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.relationships_fct_order_parent_id__order_id__ref_fct_order_.5f48727483": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_fct_order_parent_id__order_id__ref_fct_order_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_fct_order_parent_id__order_id__ref_fct_order_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_fct_order_parent_id__order_id__ref_fct_order_.5f48727483",
    "fqn": [
     "shop",
     "marts",
     "relationships_fct_order_parent_id__order_id__ref_fct_order_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_fct_order_parent_id__order_id__ref_fct_order_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_fct_order_parent_id__order_id__ref_fct_order_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_fct_order_parent_id__order_id__ref_fct_order_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "fct_order",
@@ -2488,52 +2393,94 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "parent_id",
-     "field": "order_id",
-     "model": "{{ get_where_subquery(ref('fct_order')) }}",
-     "to": "ref('fct_order')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_fct_order_parent_id__order_id__ref_fct_order_.5f48727483"
-  },
-  "test.shop.relationships_fct_order_raw_id__id__source_raw_customers_.7a52c417a0": {
-   "alias": "relationships_fct_order_raw_id__id__source_raw_customers_",
-   "attached_node": "model.shop.fct_order",
-   "column_name": "raw_id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
+   "metrics": [],
+   "functions": [],
+   "depends_on": {
+    "macros": [
+     "macro.dbt.test_relationships",
+     "macro.dbt.get_where_subquery"
+    ],
+    "nodes": [
+     "model.shop.fct_order"
+    ]
    },
    "contract": {
-    "alias_types": true,
-    "enforced": false
+    "enforced": false,
+    "alias_types": true
    },
+   "column_name": "parent_id",
+   "file_key_name": "models.fct_order",
+   "attached_node": "model.shop.fct_order",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "parent_id",
+     "to": "ref('fct_order')",
+     "field": "order_id",
+     "model": "{{ get_where_subquery(ref('fct_order')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.relationships_fct_order_raw_id__id__source_raw_customers_.7a52c417a0": {
    "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_fct_order_raw_id__id__source_raw_customers_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_fct_order_raw_id__id__source_raw_customers_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_fct_order_raw_id__id__source_raw_customers_.7a52c417a0",
+   "fqn": [
+    "shop",
+    "marts",
+    "relationships_fct_order_raw_id__id__source_raw_customers_"
+   ],
+   "alias": "relationships_fct_order_raw_id__id__source_raw_customers_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "fct_order",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [
+    [
+     "raw",
+     "customers"
+    ]
+   ],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
@@ -2544,110 +2491,67 @@
      "model.shop.fct_order"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "raw_id",
    "file_key_name": "models.fct_order",
-   "fqn": [
-    "shop",
-    "marts",
-    "relationships_fct_order_raw_id__id__source_raw_customers_"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "relationships_fct_order_raw_id__id__source_raw_customers_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "relationships_fct_order_raw_id__id__source_raw_customers_.sql",
-   "refs": [
-    {
-     "name": "fct_order",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [
-    [
-     "raw",
-     "customers"
-    ]
-   ],
-   "tags": [],
+   "attached_node": "model.shop.fct_order",
    "test_metadata": {
+    "name": "relationships",
     "kwargs": {
      "column_name": "raw_id",
+     "to": "source('raw', 'customers')",
      "field": "id",
-     "model": "{{ get_where_subquery(ref('fct_order')) }}",
-     "to": "source('raw', 'customers')"
+     "model": "{{ get_where_subquery(ref('fct_order')) }}"
     },
-    "name": "relationships",
     "namespace": null
-   },
-   "unique_id": "test.shop.relationships_fct_order_raw_id__id__source_raw_customers_.7a52c417a0"
+   }
   },
   "test.shop.relationships_fct_pkg_VID__id__ref_dim_v_.ead790744f": {
-   "alias": "relationships_fct_pkg_VID__id__ref_dim_v_",
-   "attached_node": "model.shop.fct_pkg",
-   "column_name": "VID",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
    "database": "shop",
-   "depends_on": {
-    "macros": [
-     "macro.dbt.test_relationships",
-     "macro.dbt.get_where_subquery"
-    ],
-    "nodes": [
-     "model.shop.dim_v.v2",
-     "model.shop.fct_pkg"
-    ]
-   },
-   "description": "",
-   "doc_blocks": [],
-   "file_key_name": "models.fct_pkg",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_fct_pkg_VID__id__ref_dim_v_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_fct_pkg_VID__id__ref_dim_v_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_fct_pkg_VID__id__ref_dim_v_.ead790744f",
    "fqn": [
     "shop",
     "marts",
     "relationships_fct_pkg_VID__id__ref_dim_v_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_fct_pkg_VID__id__ref_dim_v_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_fct_pkg_VID__id__ref_dim_v_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_fct_pkg_VID__id__ref_dim_v_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "dim_v",
@@ -2660,80 +2564,80 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "VID",
-     "field": "id",
-     "model": "{{ get_where_subquery(ref('fct_pkg')) }}",
-     "to": "ref('dim_v')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_fct_pkg_VID__id__ref_dim_v_.ead790744f"
-  },
-  "test.shop.relationships_fct_pkg_cid__ID__ref_shop_dim_customer_.3d3af090a7": {
-   "alias": "relationships_fct_pkg_cid__ID__ref_shop_dim_customer_",
-   "attached_node": "model.shop.fct_pkg",
-   "column_name": null,
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
      "macro.dbt.get_where_subquery"
     ],
     "nodes": [
-     "model.shop.dim_customer",
+     "model.shop.dim_v.v2",
      "model.shop.fct_pkg"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "VID",
    "file_key_name": "models.fct_pkg",
+   "attached_node": "model.shop.fct_pkg",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "VID",
+     "to": "ref('dim_v')",
+     "field": "id",
+     "model": "{{ get_where_subquery(ref('fct_pkg')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.relationships_fct_pkg_cid__ID__ref_shop_dim_customer_.3d3af090a7": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_fct_pkg_cid__ID__ref_shop_dim_customer_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_fct_pkg_cid__ID__ref_shop_dim_customer_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_fct_pkg_cid__ID__ref_shop_dim_customer_.3d3af090a7",
    "fqn": [
     "shop",
     "marts",
     "relationships_fct_pkg_cid__ID__ref_shop_dim_customer_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_fct_pkg_cid__ID__ref_shop_dim_customer_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_fct_pkg_cid__ID__ref_shop_dim_customer_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_fct_pkg_cid__ID__ref_shop_dim_customer_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "dim_customer",
@@ -2746,80 +2650,80 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "cid",
-     "field": "ID",
-     "model": "{{ get_where_subquery(ref('fct_pkg')) }}",
-     "to": "ref('shop', 'dim_customer')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_fct_pkg_cid__ID__ref_shop_dim_customer_.3d3af090a7"
-  },
-  "test.shop.relationships_fct_pkg_vid1__id__ref_dim_v_v_1_.317b98f92e": {
-   "alias": "relationships_fct_pkg_vid1__id__ref_dim_v_v_1_",
-   "attached_node": "model.shop.fct_pkg",
-   "column_name": "vid1",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
      "macro.dbt.get_where_subquery"
     ],
     "nodes": [
-     "model.shop.dim_v.v1",
+     "model.shop.dim_customer",
      "model.shop.fct_pkg"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": null,
    "file_key_name": "models.fct_pkg",
+   "attached_node": "model.shop.fct_pkg",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "cid",
+     "to": "ref('shop', 'dim_customer')",
+     "field": "ID",
+     "model": "{{ get_where_subquery(ref('fct_pkg')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.relationships_fct_pkg_vid1__id__ref_dim_v_v_1_.317b98f92e": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "relationships_fct_pkg_vid1__id__ref_dim_v_v_1_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "relationships_fct_pkg_vid1__id__ref_dim_v_v_1_.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.relationships_fct_pkg_vid1__id__ref_dim_v_v_1_.317b98f92e",
    "fqn": [
     "shop",
     "marts",
     "relationships_fct_pkg_vid1__id__ref_dim_v_v_1_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "relationships_fct_pkg_vid1__id__ref_dim_v_v_1_",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "relationships_fct_pkg_vid1__id__ref_dim_v_v_1_",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "relationships_fct_pkg_vid1__id__ref_dim_v_v_1_.sql",
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
    "refs": [
     {
      "name": "dim_v",
@@ -2832,52 +2736,89 @@
      "version": null
     }
    ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
    "sources": [],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "vid1",
-     "field": "id",
-     "model": "{{ get_where_subquery(ref('fct_pkg')) }}",
-     "to": "ref('dim_v', v=1)"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.relationships_fct_pkg_vid1__id__ref_dim_v_v_1_.317b98f92e"
-  },
-  "test.shop.source_not_null_raw_customers_id.bb348d55ac": {
-   "alias": "source_not_null_raw_customers_id",
-   "attached_node": null,
-   "column_name": "id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
+   "metrics": [],
+   "functions": [],
+   "depends_on": {
+    "macros": [
+     "macro.dbt.test_relationships",
+     "macro.dbt.get_where_subquery"
+    ],
+    "nodes": [
+     "model.shop.dim_v.v1",
+     "model.shop.fct_pkg"
+    ]
    },
    "contract": {
-    "alias_types": true,
-    "enforced": false
+    "enforced": false,
+    "alias_types": true
    },
+   "column_name": "vid1",
+   "file_key_name": "models.fct_pkg",
+   "attached_node": "model.shop.fct_pkg",
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "vid1",
+     "to": "ref('dim_v', v=1)",
+     "field": "id",
+     "model": "{{ get_where_subquery(ref('fct_pkg')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.source_not_null_raw_customers_id.bb348d55ac": {
    "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "source_not_null_raw_customers_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "source_not_null_raw_customers_id.sql",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "test.shop.source_not_null_raw_customers_id.bb348d55ac",
+   "fqn": [
+    "shop",
+    "staging",
+    "source_not_null_raw_customers_id"
+   ],
+   "alias": "source_not_null_raw_customers_id",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [
+    [
+     "raw",
+     "customers"
+    ]
+   ],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_not_null",
@@ -2887,74 +2828,78 @@
      "source.shop.raw.customers"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "sources.raw",
-   "fqn": [
-    "shop",
-    "staging",
-    "source_not_null_raw_customers_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "source_not_null_raw_customers_id",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "source_not_null_raw_customers_id.sql",
-   "refs": [],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [
-    [
-     "raw",
-     "customers"
-    ]
-   ],
-   "tags": [],
+   "attached_node": null,
    "test_metadata": {
+    "name": "not_null",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(source('raw', 'customers')) }}"
     },
-    "name": "not_null",
     "namespace": null
-   },
-   "unique_id": "test.shop.source_not_null_raw_customers_id.bb348d55ac"
+   }
   },
   "test.shop.source_relationships_raw_orders_customer_id__id__source_raw_customers_.b46bf034cf": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "source_relationships_raw_orders_customer_id__id__source_raw_customers_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "source_relationships_raw_order_76372cdc737065305c414a730fb643b5.sql",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "test.shop.source_relationships_raw_orders_customer_id__id__source_raw_customers_.b46bf034cf",
+   "fqn": [
+    "shop",
+    "staging",
+    "source_relationships_raw_orders_customer_id__id__source_raw_customers_"
+   ],
    "alias": "source_relationships_raw_order_76372cdc737065305c414a730fb643b5",
-   "attached_node": null,
-   "column_name": "customer_id",
-   "columns": {},
    "config": {
-    "alias": "source_relationships_raw_order_76372cdc737065305c414a730fb643b5",
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": "source_relationships_raw_order_76372cdc737065305c414a730fb643b5",
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
+   "sources": [
+    [
+     "raw",
+     "customers"
+    ],
+    [
+     "raw",
+     "orders"
+    ]
+   ],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
@@ -2965,80 +2910,80 @@
      "source.shop.raw.orders"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "customer_id",
    "file_key_name": "sources.raw",
+   "attached_node": null,
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "customer_id",
+     "to": "source('raw', 'customers')",
+     "field": "id",
+     "model": "{{ get_where_subquery(source('raw', 'orders')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.source_relationships_raw_orders_parent_id__id__source_raw_orders_.7fea4ca30e": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "source_relationships_raw_orders_parent_id__id__source_raw_orders_",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "source_relationships_raw_order_bfb4e460263dd2da34da9a2f83550e86.sql",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "test.shop.source_relationships_raw_orders_parent_id__id__source_raw_orders_.7fea4ca30e",
    "fqn": [
     "shop",
     "staging",
-    "source_relationships_raw_orders_customer_id__id__source_raw_customers_"
+    "source_relationships_raw_orders_parent_id__id__source_raw_orders_"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "source_relationships_raw_order_bfb4e460263dd2da34da9a2f83550e86",
+   "config": {
+    "enabled": true,
+    "alias": "source_relationships_raw_order_bfb4e460263dd2da34da9a2f83550e86",
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "source_relationships_raw_orders_customer_id__id__source_raw_customers_",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "source_relationships_raw_order_76372cdc737065305c414a730fb643b5.sql",
-   "refs": [],
    "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
    "sources": [
     [
      "raw",
-     "customers"
+     "orders"
     ],
     [
      "raw",
      "orders"
     ]
    ],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "customer_id",
-     "field": "id",
-     "model": "{{ get_where_subquery(source('raw', 'orders')) }}",
-     "to": "source('raw', 'customers')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.source_relationships_raw_orders_customer_id__id__source_raw_customers_.b46bf034cf"
-  },
-  "test.shop.source_relationships_raw_orders_parent_id__id__source_raw_orders_.7fea4ca30e": {
-   "alias": "source_relationships_raw_order_bfb4e460263dd2da34da9a2f83550e86",
-   "attached_node": null,
-   "column_name": "parent_id",
-   "columns": {},
-   "config": {
-    "alias": "source_relationships_raw_order_bfb4e460263dd2da34da9a2f83550e86",
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_relationships",
@@ -3048,80 +2993,76 @@
      "source.shop.raw.orders"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "parent_id",
    "file_key_name": "sources.raw",
+   "attached_node": null,
+   "test_metadata": {
+    "name": "relationships",
+    "kwargs": {
+     "column_name": "parent_id",
+     "to": "source('raw', 'orders')",
+     "field": "id",
+     "model": "{{ get_where_subquery(source('raw', 'orders')) }}"
+    },
+    "namespace": null
+   }
+  },
+  "test.shop.source_unique_raw_customers_id.9027d6b367": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "source_unique_raw_customers_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "source_unique_raw_customers_id.sql",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "test.shop.source_unique_raw_customers_id.9027d6b367",
    "fqn": [
     "shop",
     "staging",
-    "source_relationships_raw_orders_parent_id__id__source_raw_orders_"
+    "source_unique_raw_customers_id"
    ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
+   "alias": "source_unique_raw_customers_id",
+   "config": {
+    "enabled": true,
+    "alias": null,
+    "schema": "dbt_test__audit",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
+    "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
+    "store_failures": null,
+    "store_failures_as": null,
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
+    "warn_if": "!= 0",
+    "error_if": "!= 0"
+   },
+   "tags": [],
+   "description": "",
+   "columns": {},
    "meta": {},
-   "metrics": [],
-   "name": "source_relationships_raw_orders_parent_id__id__source_raw_orders_",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
+   "group": null,
    "patch_path": null,
-   "path": "source_relationships_raw_order_bfb4e460263dd2da34da9a2f83550e86.sql",
-   "refs": [],
    "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [],
    "sources": [
     [
      "raw",
-     "orders"
-    ],
-    [
-     "raw",
-     "orders"
+     "customers"
     ]
    ],
-   "tags": [],
-   "test_metadata": {
-    "kwargs": {
-     "column_name": "parent_id",
-     "field": "id",
-     "model": "{{ get_where_subquery(source('raw', 'orders')) }}",
-     "to": "source('raw', 'orders')"
-    },
-    "name": "relationships",
-    "namespace": null
-   },
-   "unique_id": "test.shop.source_relationships_raw_orders_parent_id__id__source_raw_orders_.7fea4ca30e"
-  },
-  "test.shop.source_unique_raw_customers_id.9027d6b367": {
-   "alias": "source_unique_raw_customers_id",
-   "attached_node": null,
-   "column_name": "id",
-   "columns": {},
-   "config": {
-    "alias": null,
-    "database": null,
-    "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
-    "schema": "dbt_test__audit",
-    "severity": "ERROR",
-    "static_analysis": null,
-    "store_failures": null,
-    "store_failures_as": null,
-    "tags": [],
-    "warn_if": "!= 0",
-    "where": null
-   },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_unique",
@@ -3131,74 +3072,75 @@
      "source.shop.raw.customers"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "sources.raw",
-   "fqn": [
-    "shop",
-    "staging",
-    "source_unique_raw_customers_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "source_unique_raw_customers_id",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "source_unique_raw_customers_id.sql",
-   "refs": [],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [
-    [
-     "raw",
-     "customers"
-    ]
-   ],
-   "tags": [],
+   "attached_node": null,
    "test_metadata": {
+    "name": "unique",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(source('raw', 'customers')) }}"
     },
-    "name": "unique",
     "namespace": null
-   },
-   "unique_id": "test.shop.source_unique_raw_customers_id.9027d6b367"
+   }
   },
   "test.shop.unique_dim_customer_id.738b9ab478": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "unique_dim_customer_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "unique_dim_customer_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.unique_dim_customer_id.738b9ab478",
+   "fqn": [
+    "shop",
+    "marts",
+    "unique_dim_customer_id"
+   ],
    "alias": "unique_dim_customer_id",
-   "attached_node": "model.shop.dim_customer",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "dim_customer",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_unique",
@@ -3208,75 +3150,75 @@
      "model.shop.dim_customer"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.dim_customer",
-   "fqn": [
-    "shop",
-    "marts",
-    "unique_dim_customer_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "unique_dim_customer_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "unique_dim_customer_id.sql",
-   "refs": [
-    {
-     "name": "dim_customer",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.dim_customer",
    "test_metadata": {
+    "name": "unique",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('dim_customer')) }}"
     },
-    "name": "unique",
     "namespace": null
-   },
-   "unique_id": "test.shop.unique_dim_customer_id.738b9ab478"
+   }
   },
   "test.shop.unique_dim_v_v1_id.4bd172b65e": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "unique_dim_v_v1_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "unique_dim_v_v1_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.unique_dim_v_v1_id.4bd172b65e",
+   "fqn": [
+    "shop",
+    "marts",
+    "unique_dim_v_v1_id"
+   ],
    "alias": "unique_dim_v_v1_id",
-   "attached_node": "model.shop.dim_v.v1",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "dim_v",
+     "package": null,
+     "version": 1
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_unique",
@@ -3286,75 +3228,75 @@
      "model.shop.dim_v.v1"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.dim_v",
-   "fqn": [
-    "shop",
-    "marts",
-    "unique_dim_v_v1_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "unique_dim_v_v1_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "unique_dim_v_v1_id.sql",
-   "refs": [
-    {
-     "name": "dim_v",
-     "package": null,
-     "version": 1
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.dim_v.v1",
    "test_metadata": {
+    "name": "unique",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('dim_v', version='1')) }}"
     },
-    "name": "unique",
     "namespace": null
-   },
-   "unique_id": "test.shop.unique_dim_v_v1_id.4bd172b65e"
+   }
   },
   "test.shop.unique_dim_v_v2_id.80c064afce": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "unique_dim_v_v2_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "unique_dim_v_v2_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.unique_dim_v_v2_id.80c064afce",
+   "fqn": [
+    "shop",
+    "marts",
+    "unique_dim_v_v2_id"
+   ],
    "alias": "unique_dim_v_v2_id",
-   "attached_node": "model.shop.dim_v.v2",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "dim_v",
+     "package": null,
+     "version": 2
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_unique",
@@ -3364,75 +3306,75 @@
      "model.shop.dim_v.v2"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.dim_v",
-   "fqn": [
-    "shop",
-    "marts",
-    "unique_dim_v_v2_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "unique_dim_v_v2_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "unique_dim_v_v2_id.sql",
-   "refs": [
-    {
-     "name": "dim_v",
-     "package": null,
-     "version": 2
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.dim_v.v2",
    "test_metadata": {
+    "name": "unique",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('dim_v', version='2')) }}"
     },
-    "name": "unique",
     "namespace": null
-   },
-   "unique_id": "test.shop.unique_dim_v_v2_id.80c064afce"
+   }
   },
   "test.shop.unique_fct_order_order_id.653705d6a5": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "unique_fct_order_order_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "unique_fct_order_order_id.sql",
+   "original_file_path": "models/marts/marts.yml",
+   "unique_id": "test.shop.unique_fct_order_order_id.653705d6a5",
+   "fqn": [
+    "shop",
+    "marts",
+    "unique_fct_order_order_id"
+   ],
    "alias": "unique_fct_order_order_id",
-   "attached_node": "model.shop.fct_order",
-   "column_name": "order_id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "fct_order",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_unique",
@@ -3442,75 +3384,75 @@
      "model.shop.fct_order"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "order_id",
    "file_key_name": "models.fct_order",
-   "fqn": [
-    "shop",
-    "marts",
-    "unique_fct_order_order_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "unique_fct_order_order_id",
-   "original_file_path": "models/marts/marts.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "unique_fct_order_order_id.sql",
-   "refs": [
-    {
-     "name": "fct_order",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.fct_order",
    "test_metadata": {
+    "name": "unique",
     "kwargs": {
      "column_name": "order_id",
      "model": "{{ get_where_subquery(ref('fct_order')) }}"
     },
-    "name": "unique",
     "namespace": null
-   },
-   "unique_id": "test.shop.unique_fct_order_order_id.653705d6a5"
+   }
   },
   "test.shop.unique_stg_customers_id.a6a76acf47": {
+   "database": "shop",
+   "schema": "main_dbt_test__audit",
+   "name": "unique_stg_customers_id",
+   "resource_type": "test",
+   "package_name": "shop",
+   "path": "unique_stg_customers_id.sql",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "test.shop.unique_stg_customers_id.a6a76acf47",
+   "fqn": [
+    "shop",
+    "staging",
+    "unique_stg_customers_id"
+   ],
    "alias": "unique_stg_customers_id",
-   "attached_node": "model.shop.stg_customers",
-   "column_name": "id",
-   "columns": {},
    "config": {
-    "alias": null,
-    "database": null,
     "enabled": true,
-    "error_if": "!= 0",
-    "fail_calc": "count(*)",
-    "group": null,
-    "limit": null,
-    "materialized": "test",
-    "meta": {},
+    "alias": null,
     "schema": "dbt_test__audit",
-    "severity": "ERROR",
+    "database": null,
+    "tags": [],
+    "meta": {},
+    "group": null,
     "static_analysis": null,
+    "materialized": "test",
+    "severity": "ERROR",
     "store_failures": null,
     "store_failures_as": null,
-    "tags": [],
+    "where": null,
+    "limit": null,
+    "fail_calc": "count(*)",
     "warn_if": "!= 0",
-    "where": null
+    "error_if": "!= 0"
    },
-   "contract": {
-    "alias_types": true,
-    "enforced": false
-   },
-   "database": "shop",
+   "tags": [],
+   "description": "",
+   "columns": {},
+   "meta": {},
+   "group": null,
+   "patch_path": null,
+   "relation_name": null,
+   "doc_blocks": [],
+   "language": "sql",
+   "refs": [
+    {
+     "name": "stg_customers",
+     "package": null,
+     "version": null
+    }
+   ],
+   "sources": [],
+   "metrics": [],
+   "functions": [],
    "depends_on": {
     "macros": [
      "macro.dbt.test_unique",
@@ -3520,234 +3462,292 @@
      "model.shop.stg_customers"
     ]
    },
-   "description": "",
-   "doc_blocks": [],
+   "contract": {
+    "enforced": false,
+    "alias_types": true
+   },
+   "column_name": "id",
    "file_key_name": "models.stg_customers",
-   "fqn": [
-    "shop",
-    "staging",
-    "unique_stg_customers_id"
-   ],
-   "functions": [],
-   "group": null,
-   "language": "sql",
-   "meta": {},
-   "metrics": [],
-   "name": "unique_stg_customers_id",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "unique_stg_customers_id.sql",
-   "refs": [
-    {
-     "name": "stg_customers",
-     "package": null,
-     "version": null
-    }
-   ],
-   "relation_name": null,
-   "resource_type": "test",
-   "schema": "main_dbt_test__audit",
-   "sources": [],
-   "tags": [],
+   "attached_node": "model.shop.stg_customers",
    "test_metadata": {
+    "name": "unique",
     "kwargs": {
      "column_name": "id",
      "model": "{{ get_where_subquery(ref('stg_customers')) }}"
     },
-    "name": "unique",
     "namespace": null
-   },
-   "unique_id": "test.shop.unique_stg_customers_id.a6a76acf47"
+   }
   }
  },
  "sources": {
   "source.shop.raw.customers": {
-   "columns": {
-    "id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "id",
-     "quote": null,
-     "tags": []
-    }
-   },
-   "config": {
-    "enabled": true,
-    "event_time": null,
-    "freshness": {
-     "error_after": {
-      "count": null,
-      "period": null
-     },
-     "filter": null,
-     "warn_after": {
-      "count": null,
-      "period": null
-     }
-    },
-    "loaded_at_field": null,
-    "loaded_at_query": null,
-    "meta": {},
-    "static_analysis": null,
-    "tags": []
-   },
    "database": "shop",
-   "description": "",
-   "doc_blocks": [],
-   "external": null,
+   "schema": "main",
+   "name": "customers",
+   "resource_type": "source",
+   "package_name": "shop",
+   "path": "models/staging/staging.yml",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "source.shop.raw.customers",
    "fqn": [
     "shop",
     "staging",
     "raw",
     "customers"
    ],
+   "source_name": "raw",
+   "source_description": "",
+   "loader": "",
+   "identifier": "customers",
+   "quoting": {
+    "database": null,
+    "schema": null,
+    "identifier": null,
+    "column": null
+   },
+   "loaded_at_field": null,
+   "loaded_at_query": null,
    "freshness": {
+    "warn_after": {
+     "count": null,
+     "period": null
+    },
     "error_after": {
      "count": null,
      "period": null
     },
-    "filter": null,
-    "warn_after": {
-     "count": null,
-     "period": null
-    }
+    "filter": null
    },
-   "identifier": "customers",
-   "loaded_at_field": null,
-   "loaded_at_query": null,
-   "loader": "",
-   "meta": {},
-   "name": "customers",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "models/staging/staging.yml",
-   "quoting": {
-    "column": null,
-    "database": null,
-    "identifier": null,
-    "schema": null
-   },
-   "relation_name": "\"shop\".\"main\".\"customers\"",
-   "resource_type": "source",
-   "schema": "main",
-   "source_description": "",
-   "source_meta": {},
-   "source_name": "raw",
-   "tags": [],
-   "unique_id": "source.shop.raw.customers",
-   "unrendered_database": null,
-   "unrendered_schema": "main"
-  },
-  "source.shop.raw.orders": {
+   "external": null,
+   "description": "",
    "columns": {
-    "customer_id": {
+    "id": {
+     "name": "id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
      "config": {
       "meta": {},
       "tags": []
      },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
+     "tags": [],
      "granularity": null,
-     "meta": {},
-     "name": "customer_id",
-     "quote": null,
-     "tags": []
-    },
-    "parent_id": {
-     "config": {
-      "meta": {},
-      "tags": []
-     },
-     "constraints": [],
-     "data_type": null,
-     "description": "",
-     "doc_blocks": [],
-     "granularity": null,
-     "meta": {},
-     "name": "parent_id",
-     "quote": null,
-     "tags": []
+     "doc_blocks": []
     }
    },
+   "meta": {},
+   "source_meta": {},
+   "tags": [],
    "config": {
     "enabled": true,
     "event_time": null,
     "freshness": {
+     "warn_after": {
+      "count": null,
+      "period": null
+     },
      "error_after": {
       "count": null,
       "period": null
      },
-     "filter": null,
-     "warn_after": {
-      "count": null,
-      "period": null
-     }
+     "filter": null
     },
     "loaded_at_field": null,
     "loaded_at_query": null,
     "meta": {},
-    "static_analysis": null,
-    "tags": []
+    "tags": [],
+    "static_analysis": null
    },
+   "patch_path": null,
+   "relation_name": "\"shop\".\"main\".\"customers\"",
+   "unrendered_database": null,
+   "unrendered_schema": "main",
+   "doc_blocks": []
+  },
+  "source.shop.raw.orders": {
    "database": "shop",
-   "description": "",
-   "doc_blocks": [],
-   "external": null,
+   "schema": "main",
+   "name": "orders",
+   "resource_type": "source",
+   "package_name": "shop",
+   "path": "models/staging/staging.yml",
+   "original_file_path": "models/staging/staging.yml",
+   "unique_id": "source.shop.raw.orders",
    "fqn": [
     "shop",
     "staging",
     "raw",
     "orders"
    ],
+   "source_name": "raw",
+   "source_description": "",
+   "loader": "",
+   "identifier": "orders",
+   "quoting": {
+    "database": null,
+    "schema": null,
+    "identifier": null,
+    "column": null
+   },
+   "loaded_at_field": null,
+   "loaded_at_query": null,
    "freshness": {
+    "warn_after": {
+     "count": null,
+     "period": null
+    },
     "error_after": {
      "count": null,
      "period": null
     },
-    "filter": null,
-    "warn_after": {
-     "count": null,
-     "period": null
+    "filter": null
+   },
+   "external": null,
+   "description": "",
+   "columns": {
+    "customer_id": {
+     "name": "customer_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
+    },
+    "parent_id": {
+     "name": "parent_id",
+     "description": "",
+     "meta": {},
+     "data_type": null,
+     "constraints": [],
+     "quote": null,
+     "config": {
+      "meta": {},
+      "tags": []
+     },
+     "tags": [],
+     "granularity": null,
+     "doc_blocks": []
     }
    },
-   "identifier": "orders",
-   "loaded_at_field": null,
-   "loaded_at_query": null,
-   "loader": "",
    "meta": {},
-   "name": "orders",
-   "original_file_path": "models/staging/staging.yml",
-   "package_name": "shop",
-   "patch_path": null,
-   "path": "models/staging/staging.yml",
-   "quoting": {
-    "column": null,
-    "database": null,
-    "identifier": null,
-    "schema": null
-   },
-   "relation_name": "\"shop\".\"main\".\"orders\"",
-   "resource_type": "source",
-   "schema": "main",
-   "source_description": "",
    "source_meta": {},
-   "source_name": "raw",
    "tags": [],
-   "unique_id": "source.shop.raw.orders",
+   "config": {
+    "enabled": true,
+    "event_time": null,
+    "freshness": {
+     "warn_after": {
+      "count": null,
+      "period": null
+     },
+     "error_after": {
+      "count": null,
+      "period": null
+     },
+     "filter": null
+    },
+    "loaded_at_field": null,
+    "loaded_at_query": null,
+    "meta": {},
+    "tags": [],
+    "static_analysis": null
+   },
+   "patch_path": null,
+   "relation_name": "\"shop\".\"main\".\"orders\"",
    "unrendered_database": null,
-   "unrendered_schema": "main"
+   "unrendered_schema": "main",
+   "doc_blocks": []
   }
+ },
+ "disabled": {
+  "model.shop.off": [
+   {
+    "database": "shop",
+    "schema": "main",
+    "name": "off",
+    "resource_type": "model",
+    "package_name": "shop",
+    "path": "staging/off.sql",
+    "original_file_path": "models/staging/off.sql",
+    "unique_id": "model.shop.off",
+    "fqn": [
+     "shop",
+     "staging",
+     "off"
+    ],
+    "alias": "off",
+    "config": {
+     "enabled": false,
+     "alias": null,
+     "schema": null,
+     "database": null,
+     "tags": [],
+     "meta": {},
+     "group": null,
+     "static_analysis": null,
+     "materialized": "view",
+     "incremental_strategy": null,
+     "batch_size": null,
+     "lookback": 1,
+     "begin": null,
+     "persist_docs": {},
+     "post-hook": [],
+     "pre-hook": [],
+     "quoting": {},
+     "column_types": {},
+     "full_refresh": null,
+     "unique_key": null,
+     "on_schema_change": "ignore",
+     "on_configuration_change": "apply",
+     "grants": {},
+     "packages": [],
+     "contract": {
+      "enforced": false,
+      "alias_types": true
+     },
+     "event_time": null,
+     "concurrent_batches": null,
+     "access": "protected",
+     "freshness": null
+    },
+    "tags": [],
+    "description": "",
+    "columns": {},
+    "meta": {},
+    "group": null,
+    "patch_path": null,
+    "relation_name": "\"shop\".\"main\".\"off\"",
+    "doc_blocks": [],
+    "language": "sql",
+    "refs": [],
+    "sources": [],
+    "metrics": [],
+    "functions": [],
+    "depends_on": {
+     "macros": [],
+     "nodes": []
+    },
+    "contract": {
+     "enforced": false,
+     "alias_types": true
+    },
+    "access": "protected",
+    "constraints": [],
+    "version": null,
+    "latest_version": null,
+    "deprecation_date": null,
+    "primary_key": [],
+    "time_spine": null
+   }
+  ]
  }
 }

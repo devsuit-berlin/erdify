@@ -1,328 +1,328 @@
 {
- "errors": null,
  "metadata": {
   "dbt_schema_version": "https://schemas.getdbt.com/dbt/catalog/v1.json",
   "dbt_version": "1.8.10"
  },
  "nodes": {
   "model.shop.bridge": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "bridge",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
     "customer_id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "customer_id",
-     "type": "INTEGER"
+     "comment": null
     },
     "order_id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 2,
      "name": "order_id",
-     "type": "INTEGER"
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "bridge",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "model.shop.bridge"
   },
   "model.shop.dim_customer": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "dim_customer",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
-    "country_id": {
-     "comment": null,
-     "index": 2,
-     "name": "country_id",
-     "type": "INTEGER"
-    },
-    "email": {
-     "comment": null,
-     "index": 3,
-     "name": "email",
-     "type": "VARCHAR"
-    },
     "id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "id",
-     "type": "INTEGER"
+     "comment": null
+    },
+    "country_id": {
+     "type": "INTEGER",
+     "index": 2,
+     "name": "country_id",
+     "comment": null
+    },
+    "email": {
+     "type": "VARCHAR",
+     "index": 3,
+     "name": "email",
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "dim_customer",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "model.shop.dim_customer"
   },
   "model.shop.dim_v.v1": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "dim_v_v1",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
     "id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "id",
-     "type": "INTEGER"
+     "comment": null
     },
     "label": {
-     "comment": null,
+     "type": "VARCHAR",
      "index": 2,
      "name": "label",
-     "type": "VARCHAR"
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "dim_v_v1",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "model.shop.dim_v.v1"
   },
   "model.shop.dim_v.v2": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "dim_v_v2",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
     "id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "id",
-     "type": "INTEGER"
+     "comment": null
     },
     "title": {
-     "comment": null,
+     "type": "VARCHAR",
      "index": 2,
      "name": "title",
-     "type": "VARCHAR"
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "dim_v_v2",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "model.shop.dim_v.v2"
   },
   "model.shop.fct_loose": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "fct_loose",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
     "order_id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "order_id",
-     "type": "INTEGER"
+     "comment": null
     },
     "quantity": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 2,
      "name": "quantity",
-     "type": "INTEGER"
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "fct_loose",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "model.shop.fct_loose"
   },
   "model.shop.fct_order": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "fct_order",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
-    "customer_id": {
-     "comment": null,
-     "index": 2,
-     "name": "customer_id",
-     "type": "INTEGER"
-    },
-    "eph_id": {
-     "comment": null,
-     "index": 5,
-     "name": "eph_id",
-     "type": "INTEGER"
-    },
     "order_id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "order_id",
-     "type": "INTEGER"
+     "comment": null
     },
-    "parent_id": {
-     "comment": null,
-     "index": 4,
-     "name": "parent_id",
-     "type": "INTEGER"
+    "customer_id": {
+     "type": "INTEGER",
+     "index": 2,
+     "name": "customer_id",
+     "comment": null
     },
     "raw_id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 3,
      "name": "raw_id",
-     "type": "INTEGER"
+     "comment": null
+    },
+    "parent_id": {
+     "type": "INTEGER",
+     "index": 4,
+     "name": "parent_id",
+     "comment": null
+    },
+    "eph_id": {
+     "type": "INTEGER",
+     "index": 5,
+     "name": "eph_id",
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "fct_order",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "model.shop.fct_order"
   },
   "model.shop.fct_pkg": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "fct_pkg",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
-    "cid": {
-     "comment": null,
-     "index": 3,
-     "name": "cid",
-     "type": "INTEGER"
-    },
     "vid": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "vid",
-     "type": "INTEGER"
+     "comment": null
     },
     "vid1": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 2,
      "name": "vid1",
-     "type": "INTEGER"
+     "comment": null
+    },
+    "cid": {
+     "type": "INTEGER",
+     "index": 3,
+     "name": "cid",
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "fct_pkg",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "model.shop.fct_pkg"
   },
   "model.shop.stg_customers": {
+   "metadata": {
+    "type": "VIEW",
+    "schema": "main",
+    "name": "stg_customers",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
-    "country_id": {
-     "comment": null,
-     "index": 2,
-     "name": "country_id",
-     "type": "INTEGER"
-    },
-    "email": {
-     "comment": null,
-     "index": 3,
-     "name": "email",
-     "type": "VARCHAR"
-    },
     "id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "id",
-     "type": "INTEGER"
+     "comment": null
+    },
+    "country_id": {
+     "type": "INTEGER",
+     "index": 2,
+     "name": "country_id",
+     "comment": null
+    },
+    "email": {
+     "type": "VARCHAR",
+     "index": 3,
+     "name": "email",
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "stg_customers",
-    "owner": null,
-    "schema": "main",
-    "type": "VIEW"
    },
    "unique_id": "model.shop.stg_customers"
   },
   "seed.shop.country": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "country",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
     "id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "id",
-     "type": "INTEGER"
+     "comment": null
     },
     "name": {
-     "comment": null,
+     "type": "VARCHAR",
      "index": 2,
      "name": "name",
-     "type": "VARCHAR"
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "country",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "seed.shop.country"
   }
  },
  "sources": {
   "source.shop.raw.customers": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "customers",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
     "id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "id",
-     "type": "INTEGER"
+     "comment": null
     },
     "raw_name": {
-     "comment": null,
+     "type": "VARCHAR",
      "index": 2,
      "name": "raw_name",
-     "type": "VARCHAR"
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "customers",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "source.shop.raw.customers"
   },
   "source.shop.raw.orders": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "main",
+    "name": "orders",
+    "database": "shop",
+    "comment": null,
+    "owner": null
+   },
    "columns": {
-    "customer_id": {
-     "comment": null,
-     "index": 2,
-     "name": "customer_id",
-     "type": "INTEGER"
-    },
     "id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 1,
      "name": "id",
-     "type": "INTEGER"
+     "comment": null
+    },
+    "customer_id": {
+     "type": "INTEGER",
+     "index": 2,
+     "name": "customer_id",
+     "comment": null
     },
     "parent_id": {
-     "comment": null,
+     "type": "INTEGER",
      "index": 3,
      "name": "parent_id",
-     "type": "INTEGER"
+     "comment": null
     }
-   },
-   "metadata": {
-    "comment": null,
-    "database": "shop",
-    "name": "orders",
-    "owner": null,
-    "schema": "main",
-    "type": "BASE TABLE"
    },
    "unique_id": "source.shop.raw.orders"
   }
- }
+ },
+ "errors": null
 }

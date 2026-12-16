@@ -60,7 +60,9 @@ def save(source: Path, target: Path) -> None:
     kept = {key: clean(data[key]) for key in KEEP[source.name]}
     kept["metadata"] = {k: data["metadata"][k] for k in METADATA if k in data["metadata"]}
     target.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(kept, indent=1, sort_keys=True) + "\n"
+    for key in ("nodes", "sources"):  # the order of nodes varies; that of columns matters
+        kept[key] = dict(sorted(kept[key].items()))
+    text = json.dumps(kept, indent=1) + "\n"
     (target / source.name).write_text(text, encoding="utf-8")
 
 
