@@ -377,10 +377,13 @@ def test_sql_golden_matches() -> None:
 SNOWFLAKE = FIX.parent / "sql_snowflake"
 
 
-def test_snowflake_export_matches_golden(capsys: pytest.CaptureFixture[str]) -> None:
+def test_snowflake_export_matches_golden(
+    capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
     """A real ``GET_DDL('DATABASE', ...)`` export is read without a warning (#352)."""
     entities, enums = parse_models_directory(SNOWFLAKE / "export.sql", sql_dialect="snowflake")
     assert capsys.readouterr().err == ""
+    assert caplog.text == ""  # sqlglot logs what it can't parse
     rendered = generate_plantuml(entities=entities, enums=enums, title="Snowflake ERD")
     assert rendered == (SNOWFLAKE / "expected.puml").read_text().rstrip("\n")
 

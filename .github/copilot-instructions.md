@@ -149,7 +149,8 @@ nullable, the SQL standard, not SQLite's legacy quirk), `foreign_key_list` (a
 bare `REFERENCES t` is `t`'s primary key; names resolve case-insensitively)
 and `index_list` / `index_info` (a single-column, non-partial unique index
 makes a column unique). Enums are not compared (SQLite has none). Sources: the
-SQL fixture, the `sql` block of `docs/frameworks/sql.md`, the **edge-case
+SQL fixture, the `sql` block of `docs/frameworks/sql.md` (without its Snowflake
+section; that export, `tests/fixtures/sql_snowflake/`, only has a golden file), the **edge-case
 catalog** `tests/fixtures/sql_edge_cases/` and every inline string with a
 `CREATE TABLE`.
 
