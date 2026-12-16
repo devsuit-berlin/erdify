@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([#351](https://github.com/devsuit-berlin/erdify/issues/351)). A real export
   is now part of the test suite
   ([#352](https://github.com/devsuit-berlin/erdify/issues/352)).
+- Docs: pages on arranging a diagram with erdify-studio
+  ([#390](https://github.com/devsuit-berlin/erdify/issues/390)) and on the
+  erdify brand ([#386](https://github.com/devsuit-berlin/erdify/issues/386)).
+  The docs site serves its fonts itself
+  ([#388](https://github.com/devsuit-berlin/erdify/issues/388)).
 
 ### Fixed
 
@@ -43,6 +48,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   goes for the columns of a PostgreSQL `LIKE` inside a column list and for a
   column declared without a type (SQLite `CREATE TABLE t (id INTEGER, name)`),
   which were missing ([#354](https://github.com/devsuit-berlin/erdify/issues/354)).
+- SQL DDL: a MySQL `CREATE TABLE b (pk INT) AS SELECT id, ...` also shows the
+  columns of its `SELECT`, not only the declared ones. A table that only
+  consists of `(LIKE other)`, with `other` not in the input, is skipped with a
+  warning; it used to be an empty entity
+  ([#354](https://github.com/devsuit-berlin/erdify/issues/354)).
 
 ## [1.9.0] - 2026-11-20
 
