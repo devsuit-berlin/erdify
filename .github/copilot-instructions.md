@@ -325,6 +325,10 @@ parser/    ──►  config.py (IR)  ──►  generator.py
   (searching upward from the input) and reads/validates the `[tool.erdify]` table
   (an invalid value raises `ConfigError`). Recognized keys mirror the CLI options.
 
+- **`messages.py`** — `report()`: the only way anything but the CLI prints a
+  note or warning (a test checks). It writes to stderr, and `load_project`
+  collects the messages for `Project.messages`.
+
 - **`inject.py`** — `--inject` embeds the diagram into a Markdown file between
   `<!-- erdify:start -->` / `<!-- erdify:end -->` markers; only that region is
   rewritten.

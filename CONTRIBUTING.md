@@ -100,6 +100,7 @@ erdify/
 │   ├── enums.py         # enum_users(): the drawn enums and their entities (diagrams, JSON used_by)
 │   ├── generator.py     # PlantUML / Mermaid / JSON / HTML generation
 │   ├── inject.py        # Markdown embedding (--inject)
+│   ├── messages.py      # report(): notes and warnings (stderr, Project.messages)
 │   ├── project.py       # Settings resolution + parsing like the CLI (load_project)
 │   ├── pyproject.py     # [tool.erdify] config loading
 │   ├── parser/          # AST parsing of Python models

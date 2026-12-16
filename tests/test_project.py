@@ -240,7 +240,9 @@ def test_keywords_are_the_config_keys() -> None:
             for name, param in inspect.signature(function).parameters.items()
             if param.kind is inspect.Parameter.KEYWORD_ONLY
         }
-        assert keywords == set(CONFIG_KEYS)
+        # quiet is about the call, not a setting of the project.
+        own = {"quiet"} if function is load_project else set()
+        assert keywords == set(CONFIG_KEYS) | own
 
 
 class TestErrors:

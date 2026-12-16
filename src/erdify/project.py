@@ -9,12 +9,12 @@ set ``erdify`` would draw for the project.
 """
 
 import os
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Mapping, Sequence, Tuple
 
 from .config import EntityInfo, EnumInfo
+from .messages import collect, report
 from .pyproject import ConfigError, load_config
 
 #: Output formats, in the order ``--format`` lists them.
@@ -95,11 +95,15 @@ class Project:
         settings: The resolved :class:`Settings`.
         entities: Parsed entities, keyed by name, after ``exclude``.
         enums: Parsed enums, keyed by name.
+        messages: What was reported while loading, one string per message:
+            notes, warnings and files that failed to parse. For people to
+            read; the wording and order may change in any release.
     """
 
     settings: Settings
     entities: Dict[str, EntityInfo]
     enums: Dict[str, EnumInfo]
+    messages: Tuple[str, ...] = ()
 
 
 def resolve_settings(
@@ -224,7 +228,7 @@ def _resolve(path: "str | os.PathLike[str]", overrides: Mapping[str, Any]) -> Tu
         if fmt in FORMAT_NAMES:
             known.append(fmt)
         else:
-            print(f"Warning: unknown format '{fmt}', ignoring", file=sys.stderr)
+            report(f"Warning: unknown format '{fmt}', ignoring")
 
     sources = pick("sources", None)
     settings = Settings(
@@ -282,17 +286,24 @@ def load_project(
     no_default_excludes: bool | None = None,
     allow_empty: bool | None = None,
     strict: bool | None = None,
+    quiet: bool = False,
 ) -> Project:
     """Resolve the settings for ``path`` and parse its models, like ``erdify``.
 
     Returns the model set the ``erdify`` command would draw for the same
-    input and options. The keywords are those of :func:`resolve_settings`.
-    Warnings (an unknown ``[tool.erdify]`` key or format, a file that fails
-    to parse without ``strict``) go to stderr, as on the command line; the
-    CLI's hint about a skipped ``models/`` package does not.
+    input and options. The keywords are those of :func:`resolve_settings`,
+    plus ``quiet``. Messages (an unknown ``[tool.erdify]`` key or format, a
+    file that fails to parse without ``strict``, a relationship that is not
+    drawn) are returned in :attr:`Project.messages` and printed to stderr, as
+    on the command line; the CLI's hint about a skipped ``models/`` package is
+    left out.
 
     Args:
         path: Input directory or file, as passed to ``erdify``.
+        quiet: Don't print the messages, only return them. They are lost when
+            the call raises. Python's own ``SyntaxWarning`` about a scanned
+            file (e.g. an invalid escape) is not one of them; silence it with
+            :mod:`warnings`.
 
     Raises:
         FileNotFoundError: ``path`` does not exist.
@@ -300,31 +311,34 @@ def load_project(
         SqlDependencyError: ``.sql`` files were found but ``erdify[sql]`` is
             not installed.
         ModelParseError: ``strict`` is on and a file failed to parse.
-        ValueError: A ``.json`` input is not a dbt manifest.
+        DbtManifestError: A ``.json`` input is not a dbt manifest (a ``ValueError``).
     """
-    settings = resolve_settings(
-        path,
-        title=title,
-        output=output,
-        inject=inject,
-        format=format,
-        sources=sources,
-        exclude=exclude,
-        exclude_paths=exclude_paths,
-        include=include,
-        base_classes=base_classes,
-        sql_dialect=sql_dialect,
-        dbt_select=dbt_select,
-        infer_keys=infer_keys,
-        django_raw_types=django_raw_types,
-        no_enums=no_enums,
-        no_relationships=no_relationships,
-        no_default_excludes=no_default_excludes,
-        allow_empty=allow_empty,
-        strict=strict,
-    )
-    entities, enums = parse_settings(settings)
-    return Project(settings=settings, entities=entities, enums=enums)
+    if not isinstance(quiet, bool):
+        raise ConfigError(f"argument 'quiet' must be a bool, got {quiet!r}")
+    with collect(quiet=quiet) as messages:
+        settings = resolve_settings(
+            path,
+            title=title,
+            output=output,
+            inject=inject,
+            format=format,
+            sources=sources,
+            exclude=exclude,
+            exclude_paths=exclude_paths,
+            include=include,
+            base_classes=base_classes,
+            sql_dialect=sql_dialect,
+            dbt_select=dbt_select,
+            infer_keys=infer_keys,
+            django_raw_types=django_raw_types,
+            no_enums=no_enums,
+            no_relationships=no_relationships,
+            no_default_excludes=no_default_excludes,
+            allow_empty=allow_empty,
+            strict=strict,
+        )
+        entities, enums = parse_settings(settings)
+    return Project(settings=settings, entities=entities, enums=enums, messages=tuple(messages))
 
 
 def parse_settings(
