@@ -105,7 +105,8 @@ class DbtParser:
         self._parse_errors = []
         self._notes = []
         data = self._read_manifest()
-        catalog = self._read_catalog()
+        found = self._read_catalog()
+        catalog = found or {}
         sources = data.get("sources") or {}
         self._all = {**data["nodes"], **sources}
         self._nodes = {uid: node for uid, node in self._all.items() if self._is_table(node)}
@@ -137,7 +138,7 @@ class DbtParser:
         # A source whose only relationship can't be drawn goes too, but is warned about.
         wanted = set(self._entities)
         self._drop_unconnected_sources()
-        if catalog:
+        if found is not None:
             self._warn_not_in_catalog(catalog)
         for tables, note in self._notes:
             # A table left out on purpose needs no warning; an ephemeral one has no entity.
@@ -184,8 +185,8 @@ class DbtParser:
         self._adapter = metadata.get("adapter_type")
         return data
 
-    def _read_catalog(self) -> dict[str, list[dict[str, Any]]]:
-        """The columns of each table by ``unique_id``, in table order; empty without a catalog."""
+    def _read_catalog(self) -> dict[str, list[dict[str, Any]]] | None:
+        """The columns of each table by ``unique_id``, in table order; None without a catalog."""
         path = self.manifest.with_name("catalog.json")
         if not path.is_file():
             print(
@@ -193,7 +194,7 @@ class DbtParser:
                 "project's YAML are drawn (`dbt docs generate` writes the catalog).",
                 file=sys.stderr,
             )
-            return {}
+            return None
         try:
             data = _load(path)
             tables = {**data["nodes"], **data.get("sources", {})}
@@ -202,7 +203,7 @@ class DbtParser:
             reason = str(e) if isinstance(e, (OSError, ValueError)) else "not a dbt catalog"
             print(f"Error parsing {path}: {reason}", file=sys.stderr)
             self._parse_errors.append((path, reason))
-            return {}
+            return None
         print(f"Columns and types from {path}", file=sys.stderr)
         return columns
 
@@ -304,17 +305,21 @@ class DbtParser:
             metadata = test["test_metadata"]
             kind = (metadata.get("namespace") or "dbt", metadata["name"])
             kwargs = metadata.get("kwargs", {})
-            # A test shows that its column exists, whatever else it says.
-            self._field(uid, test.get("column_name") or kwargs.get("column_name") or "")
+            combination = kwargs.get("combination_of_columns") or []
+            # A test shows that its columns exist, whatever else it says.
+            for column in [test.get("column_name") or kwargs.get("column_name"), *combination]:
+                self._field(uid, column or "")
             # A filtered test says nothing about the other rows.
             if (test.get("config") or {}).get("where"):
                 continue
             if kind == ("dbt_utils", "unique_combination_of_columns"):
-                combinations.setdefault(uid, []).append(kwargs.get("combination_of_columns") or [])
+                combinations.setdefault(uid, []).append(combination)
             elif kind in (("dbt", "unique"), ("dbt", "not_null")):
                 self._mark(uid, kind[1], [test.get("column_name") or kwargs.get("column_name")])
         for uid, entity in self._entities.items():
             for constraint, columns in self._constraints(uid):
+                for column in columns:
+                    self._field(uid, column)
                 if constraint["type"] in ("unique", "not_null", "primary_key"):
                     self._mark(uid, constraint["type"], columns)
             combined = self._combined(uid, combinations.get(uid, []))

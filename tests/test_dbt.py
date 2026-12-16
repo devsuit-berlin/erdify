@@ -765,6 +765,27 @@ class TestNothingIsLostSilently:
         entity = DbtParser(_write(tmp_path, [node])).parse()["t"]
         assert [(f.name, f.is_unique) for f in entity.fields] == [("x", False), ("y", False)]
 
+    def test_columns_only_a_filtered_combination_names(self, tmp_path: Path) -> None:
+        test = {**_combination("t", "x", "y"), "config": {"where": "x > 0"}}
+        entity = DbtParser(_write(tmp_path, [_node("t"), test])).parse()["t"]
+        assert [f.name for f in entity.fields] == ["x", "y"]
+        assert _keys(entity) == []
+
+    @pytest.mark.parametrize("kind", ["check", "custom"])
+    def test_column_only_another_constraint_names(self, tmp_path: Path, kind: str) -> None:
+        node = _node("t", constraints=[{"type": kind, "columns": ["x"], "expression": "x > 0"}])
+        field = DbtParser(_write(tmp_path, [node])).parse()["t"].fields[0]
+        assert (field.name, field.is_nullable, field.is_unique) == ("x", True, False)
+
+    def test_catalog_without_tables(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        nodes = [_node(f"t{i:02}") for i in range(12)]
+        path = _write(tmp_path, nodes, catalog={"nodes": {}, "sources": {}})
+        DbtParser(path).parse()
+        err = capsys.readouterr().err
+        assert "not in catalog.json: t00, " in err and "t09 and 2 more; only" in err
+
     def test_table_missing_in_the_catalog(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
