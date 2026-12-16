@@ -1,17 +1,27 @@
 ---
-description: "Render an erdify PlantUML or Mermaid diagram online, locally with PlantUML or Graphviz, or inside VS Code."
+description: "View an erdify diagram: HTML in the browser, Mermaid on GitHub, PlantUML online, locally or in VS Code."
 ---
 
 # Viewing the Diagram
 
-Once erdify produces a `.puml` file, render it online, locally, or in your editor.
+## HTML: open it in the browser
 
-## Online
+```bash
+erdify ./src/database --format html -o erd.html
+```
+
+## Mermaid: on GitHub and GitLab
+
+Both render a `mermaid` code block in a Markdown file. `--inject README.md`
+writes the diagram into one; see [Output Formats](output-formats.md). Elsewhere,
+paste the text at [mermaid.live](https://mermaid.live/).
+
+## PlantUML online
 
 1. Copy the generated `.puml` content
 2. Paste at [PlantUML Web Server](http://www.plantuml.com/plantuml/uml/)
 
-## Local with PlantUML
+## PlantUML locally
 
 ```bash
 # Install PlantUML (macOS)
@@ -24,6 +34,6 @@ plantuml erd.puml
 plantuml -tsvg erd.puml
 ```
 
-## VS Code Extension
+## PlantUML in VS Code
 
 Install the [PlantUML extension](https://marketplace.visualstudio.com/items?itemName=jebbs.plantuml) for live preview.

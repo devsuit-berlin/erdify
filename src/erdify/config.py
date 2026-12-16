@@ -28,6 +28,10 @@ class FieldInfo:
             primary-key column, which the key already makes unique; a member
             of a composite primary key keeps its own uniqueness (#331), see
             :func:`normalize_key_uniqueness`.
+        foreign_entity: Name of the referenced entity (its key in the entities
+            dict), set by a reader that knows it exactly (dbt, #356). It then
+            decides the edge instead of ``foreign_table``: no edge if that
+            entity is not drawn.
     """
 
     name: str
@@ -39,6 +43,7 @@ class FieldInfo:
     index: bool = False
     default_value: str | None = None
     is_unique: bool = False
+    foreign_entity: str | None = None
 
 
 @dataclass
@@ -75,7 +80,7 @@ class EntityInfo:
         base_classes: Names of the class's direct base classes.
         source: The model kind that produced the entity: one of ``MODEL_SOURCES``
             (``sqlmodel``, ``sqlalchemy``, ``django``, ``dataclass``,
-            ``pydantic``) or ``sql`` for SQL DDL.
+            ``pydantic``), ``sql`` for SQL DDL or ``dbt`` for a dbt manifest.
         nullable_relationships: Attribute names of ``"one"`` relationships whose
             reference is optional (e.g. ``user: User | None``); drawn as
             zero-or-one on the target side. Foreign-key columns carry their own
@@ -92,7 +97,7 @@ class EntityInfo:
         module: The dotted Python module the class (or Core table) is
             defined in, named from its package: the directories above the
             file with an ``__init__.py`` (``shop/models.py`` in package
-            ``shop`` -> ``shop.models``). None for SQL DDL.
+            ``shop`` -> ``shop.models``). None for SQL DDL and dbt.
         app: The Django app label (``Meta.app_label``, else the app's
             ``AppConfig`` or package). None for every other source.
     """

@@ -15,16 +15,18 @@ usage: erdify [-h] [-o OUTPUT] [--title TITLE] [--exclude [PATTERN ...]]
               [--exclude-paths [PATTERN ...]] [--no-default-excludes]
               [--sources [KIND ...]] [--include PATTERN [PATTERN ...]]
               [--base-classes NAME [NAME ...]] [--sql-dialect NAME]
-              [--infer-keys] [--django-raw-types] [--no-enums]
-              [--no-relationships] [--format FMT [FMT ...]] [--inject FILE]
-              [--allow-empty] [--strict] [--check] [-v]
+              [--dbt-select SELECTOR [SELECTOR ...]] [--infer-keys]
+              [--django-raw-types] [--no-enums] [--no-relationships]
+              [--format FMT [FMT ...]] [--inject FILE] [--allow-empty]
+              [--strict] [--check] [-v]
               input
 
-Generate PlantUML ERD diagrams from SQLModel, SQLAlchemy, Django, Pydantic and
-dataclass models
+Generate ERD diagrams from SQLModel, SQLAlchemy, Django, Pydantic and
+dataclass models, SQL DDL and dbt projects
 
 positional arguments:
-  input                 Directory or file with models (.py) or SQL DDL (.sql)
+  input                 Directory or file with models (.py) or SQL DDL (.sql),
+                        or a dbt project's target/manifest.json
 
 options:
   -h, --help            show this help message and exit
@@ -61,8 +63,13 @@ options:
                         classes Schema for django-ninja, or a shared
                         BaseSchema from an internal library
   --sql-dialect NAME    SQL dialect hint for parsing .sql DDL with the [sql]
-                        extra (e.g. postgres, mysql, sqlite). Default: a
-                        permissive generic read
+                        extra (e.g. postgres, mysql, sqlite, snowflake).
+                        Default: a permissive generic read
+  --dbt-select SELECTOR [SELECTOR ...]
+                        Draw only these tables of a dbt manifest: tag:<tag>,
+                        path:<folder or file> or package:<name>; a table any
+                        selector matches is drawn, e.g. --dbt-select tag:mart
+                        path:models/core
   --infer-keys          For keyless models (Pydantic/dataclass), infer a
                         primary key from a field named 'id' and a foreign key
                         from '<x>_id' (target table '<x>')
@@ -85,9 +92,9 @@ options:
   --allow-empty         Treat 'no tables found' as a warning instead of an
                         error: write the empty diagram and exit 0 (default
                         since 0.13.0: exit 1)
-  --strict              Fail (exit 1, write nothing) if any model or .sql file
-                        cannot be parsed. Without it, such a file is reported
-                        on stderr and skipped
+  --strict              Fail (exit 1, write nothing) if any model or .sql
+                        file, or a dbt catalog.json, cannot be parsed. Without
+                        it, such a file is reported on stderr and skipped
   --check               Don't write; exit non-zero if the --output file is
                         missing or differs from the freshly generated diagram
                         (for CI / pre-commit drift checks)
@@ -111,7 +118,7 @@ the nearest `pyproject.toml` and reads that table.
 [tool.erdify]
 title = "My Database Schema"
 output = "docs/database_erd"        # relative paths resolve from the project root
-format = ["plantuml", "mermaid"]    # one or both
+format = ["plantuml", "mermaid"]    # one or more
 sources = ["django"]
 exclude = ["audit_log", "*Link"]
 exclude_paths = ["migrations", "legacy"]
@@ -121,6 +128,7 @@ django_raw_types = false
 allow_empty = true                  # downgrade "no tables found" to a warning
 strict = true                       # fail if any model/.sql file cannot be parsed
 sql_dialect = "postgres"            # required for CREATE TYPE … AS ENUM support
+dbt_select = ["tag:mart"]           # tables to draw from a dbt manifest
 ```
 
 A list setting may also be one string (`exclude = "audit_log"`).
@@ -187,7 +195,7 @@ defined in a scanned file is picked up too.
 
 When a run finds no tables, erdify reports it on stderr — naming the active
 `--include` patterns, how many `.py`/`.sql` files it scanned and how many of
-them matched — and **exits `1` without writing anything**, so a file already on
+them matched; for a dbt manifest, that the filters may leave no table — and **exits `1` without writing anything**, so a file already on
 disk is left untouched.
 
 !!! warning "Changed in 0.13.0"
@@ -223,7 +231,9 @@ file that isn't valid SQL) does not stop the run. erdify prints
 the exit code is `0`. In a `.sql` file, each statement is parsed on its own:
 only the statement that fails is skipped. That keeps a single broken or
 work-in-progress file from blocking everything else, but the diagram is then
-silently missing that file's (or that statement's) entities.
+silently missing that file's (or that statement's) entities. A dbt `catalog.json`
+that can't be read is skipped the same way; a `.json` input that is not a dbt
+manifest always fails.
 
 `--strict` turns this into an error. erdify still reports every failing file,
 then **exits `1` without writing anything**, so an existing diagram is left
@@ -279,6 +289,9 @@ entities, enums = parse_models_directory(Path("./src/database"))
 # Parse SQL DDL (requires erdify[sql])
 entities, enums = parse_models_directory(Path("schema.sql"), sql_dialect="postgres")
 
+# Parse a dbt project
+entities, enums = parse_models_directory(Path("target/manifest.json"), dbt_select=["tag:mart"])
+
 # Generate PlantUML
 diagram = generate_plantuml(entities, enums, title="My Database ERD")
 
@@ -287,8 +300,8 @@ Path("erd.puml").write_text(diagram)
 ```
 
 `parse_models_directory` accepts both a Python models directory and a `.sql` file
-(or a directory scanned with `--include '*.sql'`). Its options mirror the CLI flags
-(`include_patterns`, `exclude_patterns`, `sources`, `infer_keys`, `sql_dialect`, ...).
+(or a directory scanned with `--include '*.sql'`), or a dbt `manifest.json`. Its options mirror the CLI flags
+(`include_patterns`, `exclude_patterns`, `sources`, `infer_keys`, `sql_dialect`, `dbt_select`, ...).
 
 `generate_mermaid`, `generate_json` and `generate_html` take the same arguments as
 `generate_plantuml` and return the [other output formats](output-formats.md) as a
@@ -328,7 +341,8 @@ for edge in diagram_edges(project.entities):          # the edges erdify draws
 - Errors are exceptions: `FileNotFoundError` (no such input), `ConfigError` (a
   `[tool.erdify]` value or an argument of the wrong type, e.g. a string where
   a list of strings belongs, a flag that isn't a `bool`), `SqlDependencyError` (`.sql` files without
-  `erdify[sql]`), `ModelParseError` (`strict` and a file that fails to parse).
+  `erdify[sql]`), `ModelParseError` (`strict` and a file that fails to parse),
+  `ValueError` (a `.json` input that is not a dbt manifest).
   Warnings (an unknown config key or format, a file that fails to parse
   without `strict`) go to stderr, as on the command line; the CLI's hint
   about a skipped `models/` package does not.
@@ -399,6 +413,8 @@ for edge in diagram_edges(entities):
   several modules (`module.Class`) drawing the table, it is the one in the
   referencing entity's module, else its Django app, else another entity
   drawing that table (a SQL table); with none of these, there is no edge.
+  When `FieldInfo.foreign_entity` is set (dbt), the target is the entity of that
+  name, and there is no edge without it.
 - A detected link table (`is_link_table`) stays an entity: two edges through
   it (`Post ||--o{ post_tag`, `post_tag }o--|| Tag`), or a star from each
   parent for three or more keys. `kind` is `link_table`.

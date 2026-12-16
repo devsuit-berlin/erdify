@@ -215,8 +215,8 @@ framework belongs in such a catalog directory.
 ### Supported versions are documented
 
 `docs/installation.md` ("Supported framework versions") is the single list of
-the Python, SQLModel, SQLAlchemy, Django, Pydantic and sqlglot versions erdify
-supports and what CI checks for each. It must always match the CI matrices in
+the Python, SQLModel, SQLAlchemy, Django, Pydantic, sqlglot and dbt versions erdify
+supports and what CI checks for each (dbt: the committed fixtures). It must always match the CI matrices in
 `test.yml`: adding or dropping a version updates the table, the matrix and the
 changelog in the same change (policy: `docs/stability.md`).
 
@@ -277,6 +277,14 @@ parser/    ──►  config.py (IR)  ──►  generator.py
   import time (a test enforces this) — and a missing install raises
   `SqlDependencyError`. `parse_models_directory()` calls it for any `.sql` files
   matched by the include patterns, so one input can mix Python models and DDL.
+
+- **`dbt_parser.py`** — the dbt frontend (#356), stdlib `json` only. `DbtParser`
+  reads `target/manifest.json` (always named, never found by a scan) and the
+  `catalog.json` next to it into the same IR, with `source="dbt"`. It resolves
+  relationships itself and sets `FieldInfo.foreign_entity`. Fixtures are real dbt
+  output, trimmed: change `tests/fixtures/dbt/project/` and run
+  `scripts/gen_dbt_fixtures.py` (needs network), don't edit the JSON. `snowflake/` was built by hand in a
+  Snowflake account: rebuild it too, and check that it has no account or user names.
 
 - **`config.py`** — `FieldInfo`, `EnumInfo`, `EntityInfo` dataclasses. This is the
   framework-agnostic intermediate representation that decouples parsing from

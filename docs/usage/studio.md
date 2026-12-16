@@ -15,7 +15,8 @@ separate package built on erdify:
 It reads the same sources and options as erdify (`[tool.erdify]` in `pyproject.toml`),
 plus a `[tool.erdify-studio]` section, and draws erdify's own entities and edges.
 
-It needs Python 3.11+ and installs erdify 1.9 or newer with it.
+It needs Python 3.11+ and installs erdify 1.9 or newer with it. dbt manifests need
+erdify 1.10 and are not tested with erdify-studio yet.
 
 ```bash
 pip install erdify-studio          # or: pip install "erdify-studio[sql]" for SQL DDL

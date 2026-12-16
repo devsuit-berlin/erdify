@@ -327,3 +327,30 @@ class TestJson:
         document = json.loads(generate_json(entities, {}, include_relationships=False))
 
         assert document["edges"] == []
+
+
+class TestForeignEntity:
+    """A reader that knows the referenced entity names it (#356)."""
+
+    @staticmethod
+    def _entities(foreign_entity: str) -> dict[str, EntityInfo]:
+        def customers(name: str) -> EntityInfo:
+            key = FieldInfo("id", "int", is_primary_key=True)
+            return EntityInfo(name, "customers", [key], source="dbt", schema="public")
+
+        reference = FieldInfo(
+            "customer_id",
+            "int",
+            is_foreign_key=True,
+            foreign_table="public.customers.id",
+            foreign_entity=foreign_entity,
+        )
+        orders = EntityInfo("orders", "orders", [reference], source="dbt", schema="public")
+        return {e.name: e for e in (customers("raw.customers"), customers("customers"), orders)}
+
+    def test_foreign_entity_wins_over_the_table_name(self) -> None:
+        edges = diagram_edges(self._entities("customers"))
+        assert [(e.from_entity, e.to_entity) for e in edges] == [("orders", "customers")]
+
+    def test_foreign_entity_that_is_not_drawn_has_no_edge(self) -> None:
+        assert diagram_edges(self._entities("gone")) == []

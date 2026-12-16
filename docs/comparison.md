@@ -18,7 +18,7 @@ Every alternative below wins at something erdify deliberately does not do.
 |---|---|---|---|---|---|---|---|
 | **Needs a live DB connection** | No | No | Optional (a DB URL is one of its inputs) | Optional (or bound metadata) | No | No | Only for `db2dbml` |
 | **Imports/executes your code** | **No** — stdlib `ast` only | Yes (`--import-module`, like Alembic) | Yes (models must import) | Yes | Yes (classes must be importable) | Yes (full Django setup + app registry) | n/a — you write DBML by hand |
-| **Frameworks read** | SQLModel, SQLAlchemy 2.0, Django, Pydantic, dataclasses, SQL DDL (Postgres, MySQL, SQLite, Snowflake and other [sqlglot](https://github.com/tobymao/sqlglot) dialects) | SQLAlchemy | SQLAlchemy (+ live DBs, `.er` files) | SQLAlchemy | Pydantic v1/v2, attrs, msgspec, dataclasses | Django | SQL dumps (Postgres, MySQL, MSSQL, Oracle, Snowflake, BigQuery) |
+| **Frameworks read** | SQLModel, SQLAlchemy 2.0, Django, Pydantic, dataclasses, SQL DDL (Postgres, MySQL, SQLite, Snowflake and other [sqlglot](https://github.com/tobymao/sqlglot) dialects), dbt manifests | SQLAlchemy | SQLAlchemy (+ live DBs, `.er` files) | SQLAlchemy | Pydantic v1/v2, attrs, msgspec, dataclasses | Django | SQL dumps (Postgres, MySQL, MSSQL, Oracle, Snowflake, BigQuery) |
 | **Runtime dependencies** | **None** (`sqlglot` only for the `sql` extra) | SQLAlchemy, pydot, typer | SQLAlchemy, + Graphviz/pygraphviz for images | SQLAlchemy, pydot, Pillow, Graphviz | pydantic, pygraphviz, typer, … + Graphviz | Django, + pydot/pygraphviz for images | Node.js 18+ |
 | **System toolchain** | None | Graphviz only for image output | Graphviz for image output | Graphviz | Graphviz (pygraphviz builds against it) | Graphviz for image output | Node |
 | **Text output formats** | PlantUML, Mermaid, JSON, standalone HTML | Mermaid, Graphviz `.dot` | Mermaid, Graphviz `.gv`, its own `.er` markdown | — (pydot writes images) | Graphviz, D2 | Graphviz `.dot`, JSON | DBML, SQL |
@@ -87,9 +87,9 @@ them is often the thing you want to find.
 ## When erdify fits
 
 - **One tool for a polyglot repository.** A Django service, a FastAPI service on
-  SQLModel, and a `schema.sql` used by the analytics team produce the same
-  diagram format from the same command. Every other tool here covers one
-  framework.
+  SQLModel, a Snowflake `schema.sql` and the analytics team's dbt project
+  produce the same diagram format from the same command. No other tool here reads both
+  ORM models and SQL files.
 - **Documentation that cannot silently rot.** `--inject` writes the diagram into
   a Markdown file between markers, and `--check` exits non-zero when it drifts,
   so a stale ERD fails a build instead of quietly misleading the next reader.

@@ -189,11 +189,11 @@ Entity:
 
 | Key | Type | Description |
 |---|---|---|
-| `name` | string | Class name (or table name for SQL DDL). Unique within the document: same-name SQL tables in different schemas are named `schema.table` (`core.customer`); one declared without a schema keeps its bare name. Same-name model classes in different modules are named `module.Class` (`billing.models.Address`; the path from the scanned folder when the modules are named alike), only when more than one of them is built (before `--exclude`; `--sources` leaves out the others). Edges refer to entities by it. |
+| `name` | string | Class name (or table name for SQL DDL). Unique within the document: same-name SQL tables in different schemas are named `schema.table` (`core.customer`); one declared without a schema keeps its bare name. Same-name model classes in different modules are named `module.Class` (`billing.models.Address`; the path from the scanned folder when the modules are named alike), only when more than one of them is built (before `--exclude`; `--sources` leaves out the others). A dbt table has its dbt name: `dim_customer`, `dim_customer.v2` for a versioned model, `raw.customers` for a source, `package.name` when two packages share a name. Edges refer to entities by it. |
 | `table_name` | string | Database table name. |
-| `schema` | string or null | The database schema the table is in: a schema-qualified SQL table (`core.customer` → `core`; a database / catalog part before it is not included), SQLAlchemy / SQLModel `__table_args__ = {"schema": ...}` (also from a mixin or abstract base), a Core `Table(..., schema=...)`, or a declarative base's `metadata = MetaData(schema=...)`. `null` when the source names none. Added in 1.7.0. |
-| `source` | string | One of `sqlmodel`, `sqlalchemy`, `django`, `dataclass`, `pydantic`, `sql`. |
-| `module` | string or null | The dotted Python module the class (or Core table) is defined in. It is named from the file's package, the directories above it with an `__init__.py`: `src/shop/models.py` in package `shop` is `shop.models`; a file outside a package is its file name (`models`). `null` for SQL DDL. Added in 1.7.0. |
+| `schema` | string or null | The database schema the table is in: a schema-qualified SQL table (`core.customer` → `core`; a database / catalog part before it is not included), SQLAlchemy / SQLModel `__table_args__ = {"schema": ...}` (also from a mixin or abstract base), a Core `Table(..., schema=...)`, or a declarative base's `metadata = MetaData(schema=...)`. For dbt, the schema of the `--target` the manifest was written with. `null` when the source names none. Added in 1.7.0. |
+| `source` | string | One of `sqlmodel`, `sqlalchemy`, `django`, `dataclass`, `pydantic`, `sql`, `dbt` (since 1.10.0). |
+| `module` | string or null | The dotted Python module the class (or Core table) is defined in. It is named from the file's package, the directories above it with an `__init__.py`: `src/shop/models.py` in package `shop` is `shop.models`; a file outside a package is its file name (`models`). `null` for SQL DDL and dbt. Added in 1.7.0. |
 | `app` | string or null | The Django app label: `Meta.app_label`, else the app's `AppConfig` `label` / `name`, else its package name (the same label erdify's default Django table names use). `null` for every other source. Added in 1.7.0. |
 | `is_link_table` | boolean | `true` for a detected many-to-many join table. |
 | `fields` | array of field | Columns, in declaration order. |
@@ -208,7 +208,7 @@ Field:
 | `primary_key` | boolean | Part of the primary key. |
 | `foreign_key` | boolean | References another table. |
 | `nullable` | boolean | Column accepts `NULL`. |
-| `foreign_table` | string or null | Referenced `table.column` when `foreign_key` is `true`; `schema.table.column` when the source names the schema (SQLAlchemy `ForeignKey("core.customer.id")`), when SQLAlchemy resolves an unqualified target in its `MetaData(schema=...)`, or, for SQL DDL, when the table erdify resolves the reference to is in a schema (an unresolved reference keeps the schema it names). |
+| `foreign_table` | string or null | Referenced `table.column` when `foreign_key` is `true`; `schema.table.column` when the source names the schema (SQLAlchemy `ForeignKey("core.customer.id")`), when SQLAlchemy resolves an unqualified target in its `MetaData(schema=...)`, or, for SQL DDL, when the table erdify resolves the reference to is in a schema (an unresolved reference keeps the schema it names). For dbt, the referenced table's schema and real name (`alias`). |
 | `index` | boolean | Column is indexed. |
 | `unique` | boolean | Column is unique on its own. Always `false` on a table's only primary-key column, which the key makes unique; `true` on a member of a composite primary key that is unique by itself. |
 | `default` | string or null | Default value as source text, if any. |

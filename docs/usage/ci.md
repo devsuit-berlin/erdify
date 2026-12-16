@@ -117,6 +117,20 @@ Or with uvx:
 uvx --from 'erdify[sql]' erdify ./schema --include '*.sql' --sql-dialect postgres -o docs/erd.puml
 ```
 
+### dbt projects
+
+Generate the diagram from `target/manifest.json` after `dbt parse`, which needs
+no warehouse access. Use a `catalog.json` locally and in CI, or in neither:
+[why](../frameworks/dbt.md#checking-the-diagram-in-ci).
+
+```yaml
+      - name: Check the ERD
+        run: |
+          dbt deps
+          dbt parse
+          erdify target/manifest.json -o docs/erd.puml --check
+```
+
 !!! note "About the unpinned actions in these examples"
 
     The workflow snippets on this page use floating tags (`actions/checkout@v4`)
@@ -189,6 +203,12 @@ instead:
 
 Use `alias` when you want both a Python-model and a SQL hook in the same config,
 so `pre-commit run <id>` can address them separately.
+
+### dbt projects
+
+Check a dbt diagram [in CI](#dbt-projects) rather than with a hook. The hooks
+read `target/manifest.json` as it is and don't run dbt, so after an edit they
+would compare the diagram with an old manifest.
 
 ### Alternative: erdify already installed in your environment
 

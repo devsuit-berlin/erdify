@@ -39,6 +39,8 @@ class Settings:
         title: Diagram title.
         sources: Model kinds to draw (``MODEL_SOURCES``); None for all.
         sql_dialect: sqlglot dialect for ``.sql`` files; None for generic.
+        dbt_select: ``tag:`` / ``path:`` / ``package:`` selectors of the tables
+            to draw from a dbt manifest; empty for all. No effect on other inputs.
         include: Globs selecting the scanned files (default ``("models.py",)``).
             Not used when ``input`` is a file: then only that file is read.
         exclude: Entity name / table name globs to leave out.
@@ -65,6 +67,7 @@ class Settings:
     title: str
     sources: Tuple[str, ...] | None
     sql_dialect: str | None
+    dbt_select: Tuple[str, ...]
     include: Tuple[str, ...]
     exclude: Tuple[str, ...]
     exclude_paths: Tuple[str, ...]
@@ -112,6 +115,7 @@ def resolve_settings(
     include: Sequence[str] | None = None,
     base_classes: Sequence[str] | None = None,
     sql_dialect: str | None = None,
+    dbt_select: Sequence[str] | None = None,
     infer_keys: bool | None = None,
     django_raw_types: bool | None = None,
     no_enums: bool | None = None,
@@ -154,6 +158,7 @@ def resolve_settings(
         "include": include,
         "base_classes": base_classes,
         "sql_dialect": sql_dialect,
+        "dbt_select": dbt_select,
         "infer_keys": infer_keys,
         "django_raw_types": django_raw_types,
         "no_enums": no_enums,
@@ -181,7 +186,7 @@ def _resolve(path: "str | os.PathLike[str]", overrides: Mapping[str, Any]) -> Tu
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"Input path does not exist: {path}")
-    for key in ("sources", "exclude", "exclude_paths", "include", "base_classes"):
+    for key in ("sources", "exclude", "exclude_paths", "include", "base_classes", "dbt_select"):
         _check_strings(key, overrides.get(key), "argument")
     for key in _FLAG_KEYS:
         value = overrides.get(key)
@@ -228,6 +233,7 @@ def _resolve(path: "str | os.PathLike[str]", overrides: Mapping[str, Any]) -> Tu
         title=pick("title", "Database ERD"),
         sources=tuple(sources) if sources is not None else None,
         sql_dialect=pick("sql_dialect", None),
+        dbt_select=tuple(pick("dbt_select", [])),
         include=tuple(pick("include", ["models.py"])),
         exclude=tuple(pick("exclude", [])),
         exclude_paths=tuple(pick("exclude_paths", [])),
@@ -268,6 +274,7 @@ def load_project(
     include: Sequence[str] | None = None,
     base_classes: Sequence[str] | None = None,
     sql_dialect: str | None = None,
+    dbt_select: Sequence[str] | None = None,
     infer_keys: bool | None = None,
     django_raw_types: bool | None = None,
     no_enums: bool | None = None,
@@ -293,6 +300,7 @@ def load_project(
         SqlDependencyError: ``.sql`` files were found but ``erdify[sql]`` is
             not installed.
         ModelParseError: ``strict`` is on and a file failed to parse.
+        ValueError: A ``.json`` input is not a dbt manifest.
     """
     settings = resolve_settings(
         path,
@@ -306,6 +314,7 @@ def load_project(
         include=include,
         base_classes=base_classes,
         sql_dialect=sql_dialect,
+        dbt_select=dbt_select,
         infer_keys=infer_keys,
         django_raw_types=django_raw_types,
         no_enums=no_enums,
@@ -335,6 +344,7 @@ def parse_settings(
         include_patterns=list(settings.include),
         hint_unmatched_model_packages=hint_unmatched_model_packages,
         sql_dialect=settings.sql_dialect,
+        dbt_select=list(settings.dbt_select),
         base_classes=list(settings.base_classes),
         strict=settings.strict,
     )

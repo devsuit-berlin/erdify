@@ -46,7 +46,7 @@
       ],
       "properties": {
         "name": {
-          "description": "Class name (or table name for SQL DDL). Unique within the document: same-name SQL tables in different schemas are named schema.table; one declared without a schema keeps its bare name. Same-name model classes in different modules are named module.Class (the path from the scanned folder when the modules are named alike) when more than one of them is built (before --exclude).",
+          "description": "Class name (or table name for SQL DDL). Unique within the document: same-name SQL tables in different schemas are named schema.table; one declared without a schema keeps its bare name. Same-name model classes in different modules are named module.Class (the path from the scanned folder when the modules are named alike) when more than one of them is built (before --exclude). A dbt table has its dbt name: dim_customer, dim_customer.v2 for a versioned model, raw.customers for a source, package.name when two packages share a name.",
           "type": "string"
         },
         "table_name": {
@@ -59,10 +59,10 @@
         },
         "source": {
           "description": "The framework the entity was read from.",
-          "enum": ["sqlmodel", "sqlalchemy", "django", "dataclass", "pydantic", "sql"]
+          "enum": ["sqlmodel", "sqlalchemy", "django", "dataclass", "pydantic", "sql", "dbt"]
         },
         "module": {
-          "description": "The dotted Python module the class is defined in; null for SQL DDL.",
+          "description": "The dotted Python module the class is defined in; null for SQL DDL and dbt.",
           "type": ["string", "null"]
         },
         "app": {
@@ -108,7 +108,7 @@
         "foreign_key": { "description": "References another table.", "type": "boolean" },
         "nullable": { "description": "Column accepts NULL.", "type": "boolean" },
         "foreign_table": {
-          "description": "Referenced table.column when foreign_key is true; schema.table.column when the source names the schema, when SQLAlchemy resolves an unqualified target in its MetaData(schema=...), or, for SQL DDL, when the table the reference resolves to is in a schema (an unresolved reference keeps the schema it names).",
+          "description": "Referenced table.column when foreign_key is true; schema.table.column when the source names the schema, when SQLAlchemy resolves an unqualified target in its MetaData(schema=...), or, for SQL DDL, when the table the reference resolves to is in a schema (an unresolved reference keeps the schema it names). For dbt, the referenced table's schema and real name (alias).",
           "type": ["string", "null"]
         },
         "index": { "description": "Column is indexed.", "type": "boolean" },

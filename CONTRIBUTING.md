@@ -61,7 +61,7 @@ Using pip:
 ```bash
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
+pip install -e ".[sql]" --group dev   # pip 25.1 or newer
 ```
 
 ### 3. Verify Setup
@@ -117,6 +117,7 @@ erdify/
 │   │       ├── sqlalchemy.py    # SQLModel, SQLAlchemy ORM, Core tables
 │   │       ├── keyless.py       # Pydantic, dataclass
 │   │       └── django.py        # Django ORM
+│   ├── dbt_parser.py    # dbt manifest frontend
 │   └── sql_parser.py    # SQL DDL frontend (optional, erdify[sql] / sqlglot)
 ├── tests/
 │   ├── fixtures/        # Test model files (one dir per scenario/framework)
@@ -365,6 +366,11 @@ real Snowflake `GET_DDL` export of a throwaway schema, not hand-written: replace
 it with a new export rather than editing it) and in the edge-case catalog
 `tests/fixtures/sql_edge_cases/` (one `.sql` file per feature). Make sure you have
 the `[sql]` extra installed (`uv sync --extra sql`) before running the SQL tests.
+
+dbt fixtures live in `tests/fixtures/dbt/`: a made-up project and the manifests
+and catalogs that real dbt versions write for it. Change the project and run
+`uv run python scripts/gen_dbt_fixtures.py`; don't edit the JSON. The
+`snowflake/` folder was built by hand in a Snowflake account.
 
 ## Submitting Changes
 

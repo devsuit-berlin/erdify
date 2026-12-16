@@ -1,7 +1,7 @@
 [project]
 name = "erdify"
 version = "1.9.1"
-description = "A zero-dependency ERD generator for your Python models — pure AST, no database required."
+description = "A zero-dependency ERD generator for Python models, SQL DDL, Snowflake and dbt — parsed from source, no database required."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -23,6 +23,8 @@ keywords = [
     "erdify",
     "sql",
     "ddl",
+    "dbt",
+    "snowflake",
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",

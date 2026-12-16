@@ -1,0 +1,71 @@
+erDiagram
+    bridge {
+        integer customer_id PK,FK
+        integer order_id PK,FK
+    }
+    country {
+        integer id "nullable"
+        varchar name "nullable"
+    }
+    dim_customer {
+        integer id PK
+        integer country_id FK "nullable"
+        varchar email "nullable"
+    }
+    "dim_v.v1" {
+        integer id PK
+        varchar label "nullable"
+    }
+    "dim_v.v2" {
+        integer id PK
+        varchar title "nullable"
+    }
+    fct_line {
+        int order_id PK,FK
+        int line_no PK
+        int customer_id FK "nullable"
+    }
+    fct_loose {
+        integer order_id FK "nullable"
+        integer quantity "nullable"
+    }
+    fct_order {
+        integer order_id PK
+        integer customer_id FK
+        integer raw_id FK "nullable"
+        integer parent_id FK "nullable"
+        integer eph_id "nullable"
+    }
+    fct_pkg {
+        integer VID FK "nullable"
+        integer vid1 FK "nullable"
+        integer cid FK "nullable"
+    }
+    "raw.customers" {
+        integer id PK
+        varchar raw_name "nullable"
+    }
+    "raw.orders" {
+        integer id "nullable"
+        integer customer_id FK "nullable"
+        integer parent_id FK "nullable"
+    }
+    stg_customers {
+        integer id PK
+        integer country_id "nullable"
+        varchar email "nullable"
+    }
+    dim_customer }o--o| country : "country_id"
+    fct_line }o--|| fct_order : "order_id"
+    fct_line }o--o| dim_customer : "customer_id"
+    fct_loose }o--o| fct_order : "order_id"
+    fct_order }o--|| dim_customer : "customer_id"
+    fct_order }o--o| "raw.customers" : "raw_id"
+    fct_order }o--o| fct_order : "parent_id"
+    fct_pkg }o--o| "dim_v.v2" : "VID"
+    fct_pkg }o--o| "dim_v.v1" : "vid1"
+    fct_pkg }o--o| dim_customer : "cid"
+    "raw.orders" }o--o| "raw.customers" : "customer_id"
+    "raw.orders" }o--o| "raw.orders" : "parent_id"
+    dim_customer ||--o{ bridge : "customer_id"
+    bridge }o--|| fct_order : "order_id"

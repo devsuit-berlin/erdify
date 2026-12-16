@@ -91,7 +91,8 @@ def diagram_edges(entities: Mapping[str, EntityInfo]) -> List[Edge]:
       only primary-key column (1:1), else many. The target is found by table
       name and, for ``schema.table.column``, by schema (see :meth:`_fk_target`
       for the fallbacks from another source); one found no way, or
-      ambiguous, gives no edge.
+      ambiguous, gives no edge. When :attr:`FieldInfo.foreign_entity` is set
+      (dbt), it alone names the target.
     - **Link tables** (:attr:`EntityInfo.is_link_table`): a binary one is
       drawn as a path through the link entity (``A ||--o{ Link``, ``Link
       }o--|| B``), a ternary or larger one as a star from each parent to the
@@ -235,7 +236,11 @@ class _EdgeBuilder:
         referencing entity's module, else its Django app, else another entity
         drawing the table (a SQL table); with none of these, no edge. Anything
         else is ambiguous: no edge.
+
+        ``foreign_entity`` comes first: the reader resolved the target itself.
         """
+        if field.foreign_entity is not None:
+            return self.entities.get(field.foreign_entity)
         if not field.foreign_table:
             return None
         target = field.foreign_table.rpartition(".")[0]

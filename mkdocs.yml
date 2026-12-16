@@ -1,5 +1,5 @@
 site_name: erdify
-site_description: Generate PlantUML & Mermaid ERD diagrams from your Python models
+site_description: Generate PlantUML & Mermaid ERD diagrams from Python models, SQL DDL, Snowflake and dbt
 site_url: https://erdify.devsuit.io/
 repo_url: https://github.com/devsuit-berlin/erdify
 repo_name: devsuit-berlin/erdify
@@ -51,6 +51,8 @@ nav:
       - Overview: frameworks/index.md
       - Django ORM: frameworks/django.md
       - SQL DDL: frameworks/sql.md
+      - dbt Projects: frameworks/dbt.md
+      - Snowflake: frameworks/snowflake.md
       - Python Parsing Limitations: frameworks/limitations.md
   - Troubleshooting: troubleshooting.md
   - Stability & Versioning: stability.md

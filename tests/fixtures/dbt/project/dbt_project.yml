@@ -1,0 +1,8 @@
+# A made-up shop. scripts/gen_dbt_fixtures.py builds it in a temporary folder.
+name: shop
+version: "1.0"
+profile: shop
+models:
+  shop:
+    staging: {+materialized: view}
+    marts: {+materialized: table, +tags: [mart]}

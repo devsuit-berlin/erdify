@@ -219,8 +219,10 @@ class PlantUMLGenerator(_ERGenerator):
         Same-name model classes of several modules (named ``module.Class``,
         #367) that draw one table name in one schema are titled by that name,
         so their boxes differ (two Pydantic ``Address`` classes are both
-        ``address`` tables).
+        ``address`` tables). A dbt table is titled by its entity name.
         """
+        if entity.source == "dbt":
+            return entity.name  # unique, and unlike the schema the same for every developer
         qualified = f"{entity.schema}.{entity.table_name}" if entity.schema else None
         if entity.name == qualified:
             return entity.name

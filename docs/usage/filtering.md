@@ -1,5 +1,5 @@
 ---
-description: "Narrow an erdify diagram with --exclude, --exclude-paths and --sources, and derive keys for Pydantic and dataclass models with --infer-keys."
+description: "Narrow an erdify diagram with --exclude, --exclude-paths, --sources and --dbt-select, and derive keys for Pydantic and dataclass models with --infer-keys."
 ---
 
 # Filtering & Key Inference
@@ -69,6 +69,8 @@ named `schema.table` (`core.customer`), so that name picks one of them; a bare
 table name (`customer`) matches its table in every schema. Likewise, same-name
 model classes in different modules are named `module.Class`
 (`billing.models.Address` picks one); the class name (`Address`) matches each.
+For dbt, a pattern is tested against the dbt name (`raw.customers`) and the
+table's real name (`alias`).
 
 ```bash
 # Exclude all link tables (class names ending in "Link")
@@ -102,6 +104,17 @@ directories — `site-packages`, `.venv`, `venv`, `env`, `virtualenv`,
 so running on a Django project picks up only your own apps, not installed
 packages like `django.contrib.*`, `constance` or `django_celery_beat`. Pass
 `--no-default-excludes` to scan those directories too.
+
+## Selecting dbt Tables
+
+For a dbt manifest, `--dbt-select` draws only the tables with a tag, in a folder
+or of a package:
+
+```bash
+erdify target/manifest.json --dbt-select tag:mart path:models/core
+```
+
+See [dbt Projects](../frameworks/dbt.md#show-only-some-tables-dbt-select).
 
 ## Filtering by Model Kind
 

@@ -8,7 +8,8 @@ erdify reads your models with the standard library's `ast` module. It never
 imports them, so it sees **the text of the file, not the classes Python would
 build from it**. Almost every limitation below follows from that one fact.
 
-The [SQL DDL frontend](sql.md#deferred-not-supported) has its own list.
+The [SQL DDL frontend](sql.md#deferred-not-supported) and
+[dbt projects](dbt.md#not-supported) have their own lists.
 
 !!! tip "How to tell"
     Render to `--format json` and look at what erdify actually extracted. It is

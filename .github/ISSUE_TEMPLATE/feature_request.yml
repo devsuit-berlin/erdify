@@ -19,6 +19,7 @@ body:
         - Django
         - Pydantic / dataclass
         - SQL DDL
+        - dbt
         - Output (PlantUML / Mermaid / JSON / HTML)
         - CLI / configuration
         - CI integration (--check, --inject, pre-commit)

@@ -1,0 +1,701 @@
+{
+  "schema_version": 1,
+  "title": "dbt ERD",
+  "entities": [
+    {
+      "name": "bridge",
+      "table_name": "bridge",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": true,
+      "fields": [
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": true,
+          "nullable": false,
+          "foreign_table": "main.dim_customer.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "order_id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": true,
+          "nullable": false,
+          "foreign_table": "main.fct_order.order_id",
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "country",
+      "table_name": "country",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "name",
+          "type": "varchar",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "dim_customer",
+      "table_name": "dim_customer",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": false,
+          "nullable": false,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "country_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.country.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "varchar",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "dim_v.v1",
+      "table_name": "dim_v_v1",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": false,
+          "nullable": false,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "label",
+          "type": "varchar",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "dim_v.v2",
+      "table_name": "dim_v_v2",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": false,
+          "nullable": false,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "title",
+          "type": "varchar",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "fct_line",
+      "table_name": "fct_line",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "int",
+          "primary_key": true,
+          "foreign_key": true,
+          "nullable": false,
+          "foreign_table": "main.fct_order.order_id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "primary_key": true,
+          "foreign_key": false,
+          "nullable": false,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.dim_customer.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "fct_loose",
+      "table_name": "fct_loose",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.fct_order.order_id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "fct_order",
+      "table_name": "fct_order",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "order_id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": false,
+          "nullable": false,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": false,
+          "foreign_table": "main.dim_customer.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "raw_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.customers.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "parent_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.fct_order.order_id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "eph_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "fct_pkg",
+      "table_name": "fct_pkg",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "VID",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.dim_v_v2.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "vid1",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.dim_v_v1.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "cid",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.dim_customer.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "raw.customers",
+      "table_name": "customers",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": false,
+          "nullable": false,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "raw_name",
+          "type": "varchar",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "raw.orders",
+      "table_name": "orders",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "customer_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.customers.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "parent_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": true,
+          "nullable": true,
+          "foreign_table": "main.orders.id",
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "name": "stg_customers",
+      "table_name": "stg_customers",
+      "schema": "main",
+      "source": "dbt",
+      "module": null,
+      "app": null,
+      "is_link_table": false,
+      "fields": [
+        {
+          "name": "id",
+          "type": "integer",
+          "primary_key": true,
+          "foreign_key": false,
+          "nullable": false,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "country_id",
+          "type": "integer",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        },
+        {
+          "name": "email",
+          "type": "varchar",
+          "primary_key": false,
+          "foreign_key": false,
+          "nullable": true,
+          "foreign_table": null,
+          "index": false,
+          "unique": false,
+          "default": null
+        }
+      ],
+      "relationships": []
+    }
+  ],
+  "edges": [
+    {
+      "from_entity": "dim_customer",
+      "to_entity": "country",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "country_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_line",
+      "to_entity": "fct_order",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": false,
+        "many": false
+      },
+      "label": "order_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_line",
+      "to_entity": "dim_customer",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "customer_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_loose",
+      "to_entity": "fct_order",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "order_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_order",
+      "to_entity": "dim_customer",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": false,
+        "many": false
+      },
+      "label": "customer_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_order",
+      "to_entity": "raw.customers",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "raw_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_order",
+      "to_entity": "fct_order",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "parent_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_pkg",
+      "to_entity": "dim_v.v2",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "VID",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_pkg",
+      "to_entity": "dim_v.v1",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "vid1",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "fct_pkg",
+      "to_entity": "dim_customer",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "cid",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "raw.orders",
+      "to_entity": "raw.customers",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "customer_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "raw.orders",
+      "to_entity": "raw.orders",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": true,
+        "many": false
+      },
+      "label": "parent_id",
+      "kind": "foreign_key"
+    },
+    {
+      "from_entity": "dim_customer",
+      "to_entity": "bridge",
+      "from_end": {
+        "optional": false,
+        "many": false
+      },
+      "to_end": {
+        "optional": true,
+        "many": true
+      },
+      "label": "customer_id",
+      "kind": "link_table"
+    },
+    {
+      "from_entity": "bridge",
+      "to_entity": "fct_order",
+      "from_end": {
+        "optional": true,
+        "many": true
+      },
+      "to_end": {
+        "optional": false,
+        "many": false
+      },
+      "label": "order_id",
+      "kind": "link_table"
+    }
+  ],
+  "enums": []
+}

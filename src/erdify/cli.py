@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Dict
 
 from . import __version__
+from .dbt_parser import validate_selectors
 from .generator import generate_html, generate_json, generate_mermaid, generate_plantuml
 from .inject import MarkerError, current_region, inject, render_region
 from .parser import MODEL_SOURCES, scan_report
@@ -26,15 +27,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="erdify",
         description=(
-            "Generate PlantUML ERD diagrams from SQLModel, SQLAlchemy, Django, "
-            "Pydantic and dataclass models"
+            "Generate ERD diagrams from SQLModel, SQLAlchemy, Django, Pydantic and "
+            "dataclass models, SQL DDL and dbt projects"
         ),
         epilog="Example: erdify ./src/database -o database_erd.puml",
     )
     parser.add_argument(
         "input",
         type=Path,
-        help="Directory or file with models (.py) or SQL DDL (.sql)",
+        help=(
+            "Directory or file with models (.py) or SQL DDL (.sql), "
+            "or a dbt project's target/manifest.json"
+        ),
     )
     parser.add_argument(
         "-o",
@@ -118,7 +122,18 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="NAME",
         help=(
             "SQL dialect hint for parsing .sql DDL with the [sql] extra "
-            "(e.g. postgres, mysql, sqlite). Default: a permissive generic read"
+            "(e.g. postgres, mysql, sqlite, snowflake). Default: a permissive generic read"
+        ),
+    )
+    parser.add_argument(
+        "--dbt-select",
+        nargs="+",
+        default=None,
+        metavar="SELECTOR",
+        help=(
+            "Draw only these tables of a dbt manifest: tag:<tag>, "
+            "path:<folder or file> or package:<name>; a table any selector "
+            "matches is drawn, e.g. --dbt-select tag:mart path:models/core"
         ),
     )
     parser.add_argument(
@@ -182,8 +197,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--strict",
         action="store_true",
         help=(
-            "Fail (exit 1, write nothing) if any model or .sql file cannot be "
-            "parsed. Without it, such a file is reported on stderr and skipped"
+            "Fail (exit 1, write nothing) if any model or .sql file, or a dbt "
+            "catalog.json, cannot be parsed. Without it, such a file is "
+            "reported on stderr and skipped"
         ),
     )
     parser.add_argument(
@@ -213,6 +229,7 @@ def _overrides(args: argparse.Namespace) -> Dict[str, Any]:
         "title": args.title,
         "sources": args.sources,
         "sql_dialect": args.sql_dialect,
+        "dbt_select": args.dbt_select,
         "exclude": args.exclude,
         "exclude_paths": args.exclude_paths,
         "include": args.include,
@@ -239,6 +256,21 @@ def main() -> int:
     if not args.input.exists():
         print(f"Error: Input path does not exist: {args.input}", file=sys.stderr)
         return 1
+
+    is_manifest = args.input.is_file() and args.input.suffix.lower() == ".json"
+    if args.dbt_select is not None:
+        try:
+            validate_selectors(args.dbt_select)
+        except ConfigError as e:
+            print(f"Error: --dbt-select: {e}", file=sys.stderr)
+            return 2
+        if not is_manifest:
+            print(
+                "Error: --dbt-select needs a dbt manifest as input, e.g. "
+                "erdify target/manifest.json",
+                file=sys.stderr,
+            )
+            return 2
 
     # Resolve settings: explicit CLI flag > [tool.erdify] in pyproject.toml > default.
     try:
@@ -283,7 +315,17 @@ def main() -> int:
         print(f"Error parsing models: {e}", file=sys.stderr)
         return 1
 
-    if not entities:
+    if not entities and is_manifest:
+        level = "Warning" if allow_empty else "Error"
+        print(f"{level}: No tables found in {args.input}", file=sys.stderr)
+        print(
+            "  The dbt project has no tables, or --dbt-select / --exclude "
+            "(or their [tool.erdify] keys) leave none.",
+            file=sys.stderr,
+        )
+        if not allow_empty:
+            return 1
+    elif not entities:
         report = scan_report(
             args.input,
             exclude_paths=exclude_paths,
@@ -298,6 +340,11 @@ def main() -> int:
             f"{report.matched_files} matched --include {patterns}.",
             file=sys.stderr,
         )
+        if (args.input / "manifest.json").is_file():
+            print(
+                f"  For a dbt project, name the file: erdify {args.input / 'manifest.json'}",
+                file=sys.stderr,
+            )
         if report.matched_files == 0:
             print(
                 "  --include defaults to 'models.py'. If your models live in a "
