@@ -35,8 +35,13 @@ FIXTURES = ROOT / "tests" / "fixtures"
 
 
 def _docs_sql(page: str) -> str:
-    """The ``sql`` code blocks of a docs page, joined."""
+    """The ``sql`` code blocks of a docs page, joined.
+
+    Without the Snowflake section: its block is a query to run in Snowflake,
+    and its diagram is checked in ``test_sql.py``.
+    """
     text = (ROOT / page).read_text(encoding="utf-8")
+    text = re.sub(r"^## Snowflake\n.*?(?=^## )", "", text, flags=re.DOTALL | re.MULTILINE)
     return "\n".join(re.findall(r"```sql\n(.*?)```", text, flags=re.DOTALL))
 
 

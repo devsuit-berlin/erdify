@@ -46,6 +46,7 @@ NO_DIAGRAM = {"empty", "malformed"}
 # stem or fixture path); the rest is parsed without one.
 SQL_DIALECTS = {
     "fixtures/sql": "postgres",
+    "fixtures/sql_snowflake": "snowflake",
     "postgres_dialect": "postgres",
     "quoted_enum_type": "postgres",
     "sqlite_table_options": "sqlite",

@@ -359,7 +359,9 @@ uv run --group docs mkdocs build --strict
 4. Add the fixture to `test_integration.py`
 
 SQL DDL test fixtures live in `tests/fixtures/sql/` (`.sql` files and their
-`expected.puml`, drawn as one diagram) and in the edge-case catalog
+`expected.puml`, drawn as one diagram), in `tests/fixtures/sql_snowflake/` (a
+real Snowflake `GET_DDL` export of a throwaway schema, not hand-written: replace
+it with a new export rather than editing it) and in the edge-case catalog
 `tests/fixtures/sql_edge_cases/` (one `.sql` file per feature). Make sure you have
 the `[sql]` extra installed (`uv sync --extra sql`) before running the SQL tests.
 

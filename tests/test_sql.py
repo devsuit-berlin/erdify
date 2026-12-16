@@ -374,6 +374,25 @@ def test_sql_golden_matches() -> None:
     assert rendered == expected
 
 
+SNOWFLAKE = FIX.parent / "sql_snowflake"
+
+
+def test_snowflake_export_matches_golden(capsys: pytest.CaptureFixture[str]) -> None:
+    """A real ``GET_DDL('DATABASE', ...)`` export is read without a warning (#352)."""
+    entities, enums = parse_models_directory(SNOWFLAKE / "export.sql", sql_dialect="snowflake")
+    assert capsys.readouterr().err == ""
+    rendered = generate_plantuml(entities=entities, enums=enums, title="Snowflake ERD")
+    assert rendered == (SNOWFLAKE / "expected.puml").read_text().rstrip("\n")
+
+
+def test_snowflake_docs_show_the_real_output() -> None:
+    """The diagram on the docs page is what erdify draws for the fixture (#351)."""
+    page = (FIX.parents[2] / "docs" / "frameworks" / "sql.md").read_text(encoding="utf-8")
+    block = page.split("## Snowflake", 1)[1].split("```mermaid\n", 1)[1].split("```", 1)[0]
+    entities, enums = parse_models_directory(SNOWFLAKE / "export.sql", sql_dialect="snowflake")
+    assert block.rstrip("\n") == generate_mermaid(entities, enums).rstrip("\n")
+
+
 def test_sql_and_python_render_equivalent_structure(tmp_path: Path) -> None:
     # Minimal user/order schema in SQL...
     (tmp_path / "schema.sql").write_text(
