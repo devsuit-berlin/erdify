@@ -63,3 +63,14 @@ def test_column_named_index_stays_a_column(tmp_path: Path) -> None:
 
 def test_table_named_hybrid_is_not_touched(tmp_path: Path) -> None:
     assert list(_parse(tmp_path, "create table HYBRID (ID NUMBER PRIMARY KEY);")) == ["HYBRID"]
+
+
+@pytest.mark.parametrize(
+    "statement", ["create or replace schema DB.HYBRID", "create view V as select ID from HYBRID"]
+)
+def test_other_statements_ending_in_hybrid_are_read_as_they_are(
+    tmp_path: Path, statement: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    ddl = f"{statement};\ncreate table T (ID NUMBER PRIMARY KEY);"
+    assert list(_parse(tmp_path, ddl)) == ["T"]  # strict: a parse error would raise
+    assert caplog.text == ""

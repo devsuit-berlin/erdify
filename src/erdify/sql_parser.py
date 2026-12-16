@@ -114,7 +114,7 @@ def _plain_hybrid_table(tokens: list[Any], text: str) -> tuple[list[Any], list[s
     """
     names = [t.token_type.name for t in tokens]
     at = _index(names, "TABLE")
-    if names[:1] != ["CREATE"] or tokens[at - 1].text.upper() != "HYBRID":
+    if names[:1] != ["CREATE"] or at == len(names) or tokens[at - 1].text.upper() != "HYBRID":
         return tokens, []
     tokens = tokens[: at - 1] + tokens[at:]
     names = [t.token_type.name for t in tokens]

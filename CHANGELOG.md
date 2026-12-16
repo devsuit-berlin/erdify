@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Docs: how to draw a Snowflake schema from a `GET_DDL` export, with the
-  limits that come with it (undeclared foreign keys, dynamic and hybrid tables)
+  limits that come with it (undeclared foreign keys, untyped columns of dynamic tables)
   ([#351](https://github.com/devsuit-berlin/erdify/issues/351)). A real export
   is now part of the test suite
   ([#352](https://github.com/devsuit-berlin/erdify/issues/352)).
