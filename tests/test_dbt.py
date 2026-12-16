@@ -220,6 +220,7 @@ def _test(
         "resource_type": "test",
         "unique_id": f"test.shop.{table}.{name}.{column}.{json.dumps(kwargs, sort_keys=True)}",
         "name": name,
+        "package_name": "shop",
         "attached_node": f"model.shop.{table}",
         "column_name": column,
         "test_metadata": {"name": name, "namespace": namespace or None, "kwargs": kwargs},
@@ -601,3 +602,81 @@ def test_docs_show_the_real_output() -> None:
     select = ["path:models/marts/dim_customer.sql", "path:models/marts/fct_order.sql", "path:seeds"]
     entities = _fixture("1.11", "docs", select=select)
     assert block.rstrip("\n") == generate_mermaid(entities, {}).rstrip("\n")
+
+
+def _source_test(to: str, *tables: str, field: str = "id") -> dict:
+    """A relationships test on the source ``raw.a``: dbt doesn't name the table."""
+    test = _test("", "relationships", "x", to=to, field=field)
+    test["attached_node"] = None
+    test["depends_on"]["nodes"] = [*tables, "source.shop.raw.a"]
+    return test
+
+
+class TestLostAndMalformed:
+    @pytest.mark.parametrize(
+        ("to", "field", "reason"),
+        [("ref('e')", "id", "ephemeral"), ("ref('t')", "lower(id)", "expression")],
+    )
+    def test_lost_relationship_of_a_source_warns(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str], to: str, field: str, reason: str
+    ) -> None:
+        ephemeral = _node("e", config={"materialized": "ephemeral"})
+        test = _source_test(to, f"model.shop.{to[5]}", field=field)
+        path = _write(tmp_path, [_node("t"), ephemeral, test], sources=[_source("raw", "a")])
+        assert list(DbtParser(path).parse()) == ["t"]
+        err = capsys.readouterr().err
+        assert err.count("Warning: relationship of raw.a.x ") == 1 and reason in err
+        DbtParser(path, exclude_patterns=["raw.*"]).parse()
+        assert "Warning" not in capsys.readouterr().err
+
+    def test_unresolved_relationship_of_a_source_names_the_tables(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        test = _source_test("var('x')", "model.shop.t")
+        path = _write(tmp_path, [_node("t"), test], sources=[_source("raw", "a")])
+        DbtParser(path).parse()
+        assert "relationship of (t or raw.a).x " in capsys.readouterr().err
+
+    def test_relationship_of_an_ephemeral_model_warns(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        ephemeral = _node("e", config={"materialized": "ephemeral"})
+        test = _relationship("e", "x", "ref('t')", "model.shop.t")
+        assert list(DbtParser(_write(tmp_path, [_node("t"), ephemeral, test])).parse()) == ["t"]
+        assert "Warning: relationship of e.x " in capsys.readouterr().err
+
+    @pytest.mark.parametrize("column", ['"a" || "b"', "`a` || `b`", "[a] + [b]"])
+    def test_expression_between_quoted_names_is_not_a_column(
+        self, tmp_path: Path, column: str
+    ) -> None:
+        tests = [_test("t", "unique", column), _test("t", "not_null", column)]
+        path = _write(tmp_path, [_node("t", {"a": {}}), *tests])
+        assert _columns(DbtParser(path).parse()["t"]) == [("a", "unknown")]
+
+    def test_constraint_order_does_not_depend_on_the_file(self, tmp_path: Path) -> None:
+        def child(name: str, key: str) -> dict:
+            return _node(name, {"p": {"constraints": [_foreign_key("ref('u')", key)]}})
+
+        nodes = [_node("u"), child("b", "y"), child("a", "x")]
+        one = DbtParser(_write(tmp_path, nodes)).parse()
+        assert _columns(one["u"]) == [("x", "unknown"), ("y", "unknown")]
+        assert DbtParser(_write(tmp_path, nodes[::-1])).parse() == one
+
+    def test_catalog_column_without_a_name(self, tmp_path: Path) -> None:
+        path = _write(tmp_path, [_node("t", {"a": {}})], catalog=_catalog([{"type": "INT"}]))
+        parser = DbtParser(path)
+        assert _columns(parser.parse()["t"]) == [("a", "unknown")]
+        assert len(parser._parse_errors) == 1
+
+    @pytest.mark.parametrize("node", ["text", None, {"resource_type": "model"}])
+    def test_malformed_node(self, tmp_path: Path, node: Any) -> None:
+        path = _write(tmp_path, [])
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["nodes"] = {"model.shop.x": node}
+        path.write_text(json.dumps(data), encoding="utf-8")
+        with pytest.raises(DbtManifestError, match="model.shop.x"):
+            DbtParser(path).parse()
+
+    def test_snapshot_is_drawn(self, tmp_path: Path) -> None:
+        node = _node("s", resource_type="snapshot", unique_id="snapshot.shop.s")
+        assert list(DbtParser(_write(tmp_path, [node])).parse()) == ["s"]

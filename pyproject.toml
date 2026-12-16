@@ -23,6 +23,7 @@ keywords = [
     "erdify",
     "sql",
     "ddl",
+    "dbt",
 ]
 classifiers = [
     "Development Status :: 5 - Production/Stable",

@@ -32,6 +32,7 @@ _TABLE_TYPES = frozenset({"model", "seed", "snapshot", "source"})
 _RELATIONSHIPS = frozenset({("dbt", "relationships"), ("dbt_utils", "relationships_where")})
 _METHODS = frozenset({"tag", "path", "package"})
 _IDENTIFIER = re.compile(r"[^\W\d]\w*")
+_UNRESOLVED = "its target can't be resolved"
 _QUOTES = {'"': '"', "`": "`", "[": "]"}
 _TARGET = re.compile(
     r"""\s*(?:\{\{\s*)?(?P<kind>ref|source)\s*\(\s*
@@ -131,10 +132,12 @@ class DbtParser:
             entity.is_link_table = uid in catalog and is_structural_link_table(entity.fields)
         # Only now: keys and relationships come from the whole project.
         self._entities = {uid: e for uid, e in self._entities.items() if self._is_wanted(uid)}
+        # A source whose only relationship can't be drawn goes too, but is warned about.
+        wanted = set(self._entities)
         self._drop_unconnected_sources()
         for table, note in self._notes:
             # A table left out on purpose needs no warning; an ephemeral one has no entity.
-            if table in self._entities or table not in self._nodes:
+            if table in wanted or table not in self._nodes:
                 print(f"Warning: {note}", file=sys.stderr)
         # By name: the order of the nodes in the file may vary between runs.
         return {e.name: e for e in sorted(self._entities.values(), key=lambda e: e.name)}
@@ -159,6 +162,11 @@ class DbtParser:
             raise error("no dbt manifest schema version")
         if not isinstance(data.get("nodes"), dict):
             raise error("no nodes")
+        for uid, node in {**data["nodes"], **(data.get("sources") or {})}.items():
+            if not isinstance(node, dict) or not all(
+                isinstance(node.get(key), str) for key in ("name", "package_name", "resource_type")
+            ):
+                raise error(f"unreadable node {uid}")
         if version[1] != SUPPORTED_VERSION:
             print(
                 f"Warning: {self.manifest} has manifest schema {version[1]}; erdify is tested "
@@ -252,7 +260,9 @@ class DbtParser:
         """The column a test or constraint names, added if the table doesn't list it;
         None for an expression."""
         fields = self._entities[uid].fields
-        quoted = len(column) > 2 and _QUOTES.get(column[0]) == column[-1]
+        end = _QUOTES.get(column[:1])
+        # A quote inside: an expression between two quoted names ("a" || "b").
+        quoted = end is not None and len(column) > 2 and column.find(end, 1) == len(column) - 1
         bare = column[1:-1] if quoted else column
         name = _match(bare, [f.name for f in fields])
         if name is not None:
@@ -327,7 +337,8 @@ class DbtParser:
 
     def _read_relationships(self) -> None:
         """Set the foreign keys from constraints, then from relationship tests."""
-        for uid in self._entities:
+        # Sorted: it adds columns nobody described, in an order the file must not decide.
+        for uid in sorted(self._entities):
             for constraint, columns in self._constraints(uid):
                 if constraint["type"] == "foreign_key":
                     target = self._constraint_target(uid, constraint)
@@ -340,7 +351,14 @@ class DbtParser:
             tables = test.get("depends_on", {}).get("nodes", [])
             target = self._resolve(kwargs.get("to"), tables, test.get("package_name"))
             column = test.get("column_name") or kwargs.get("column_name")
-            self._relate(self._child(test, target), [column], target, [kwargs.get("field")])
+            child = self._child(test, target)
+            if child is None:
+                tables = " or ".join(self._label(uid) for uid in tables)
+                self._notes.append(
+                    (None, f"relationship of ({tables}).{column} is not drawn: {_UNRESOLVED}")
+                )
+            else:
+                self._relate(child, [column], target, [kwargs.get("field")])
 
     def _constraint_target(self, uid: str, constraint: dict[str, Any]) -> str | None:
         """dbt 1.9+ replaces ``ref()`` by the table's full name when it compiles."""
@@ -360,25 +378,30 @@ class DbtParser:
         found = own or found
         return found[0] if len(found) == 1 else None
 
+    def _label(self, uid: str) -> str:
+        """The table's name in a warning; an ephemeral model has no entity."""
+        entity = self._entities.get(uid)
+        return entity.name if entity else str(self._all.get(uid, {}).get("name", uid))
+
     def _relate(
         self,
-        uid: str | None,
+        uid: str,
         columns: Sequence[str | None],
         target: str | None,
         to_columns: Sequence[str | None],
     ) -> None:
         """Make ``columns`` of one table reference ``to_columns`` of another, or note why not."""
-        child = self._entities.get(uid or "")
-        label = child.name if child else self._all.get(uid or "", {}).get("name", "a source")
+        child = self._entities.get(uid)
+        label = self._label(uid)
         what = f"relationship of {label}.{', '.join(c or '?' for c in columns)}"
 
         def skip(reason: str) -> None:
             self._notes.append((uid, f"{what} is not drawn: {reason}"))
 
-        if uid is None or target is None:
-            return skip("its target can't be resolved")
+        if target is None:
+            return skip(_UNRESOLVED)
         if child is None or target not in self._entities:
-            model = label if child is None else self._all[target]["name"]
+            model = label if child is None else self._label(target)
             return skip(f"{model} is ephemeral, so there is no such table")
         if not columns or len(columns) != len(to_columns):
             return skip("its columns don't match those of the target")
@@ -482,6 +505,8 @@ def _catalog_columns(table: dict[str, Any]) -> list[dict[str, Any]]:
     """A catalog entry's columns in order; dbt writes them by name or as a list."""
     columns = table["columns"]
     items = list(columns.values()) if isinstance(columns, dict) else list(columns)
+    if not all(isinstance(c["name"], str) for c in items):
+        raise TypeError("a column without a name")
     return sorted(items, key=lambda c: c.get("index") or 0)
 
 

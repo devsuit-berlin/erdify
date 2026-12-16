@@ -10,7 +10,8 @@ is detected, and a worked example with the generated PlantUML. For Django-specif
 parsing details see [Django ORM](django.md).
 
 erdify also supports SQL DDL files (`.sql`) via the optional `erdify[sql]` extra —
-see [SQL DDL](sql.md) for details.
+see [SQL DDL](sql.md) for details. For a dbt project it reads
+`target/manifest.json`, see [dbt Projects](dbt.md).
 
 The framework versions erdify follows, and which of them CI checks, are listed
 under [Supported framework versions](../installation.md#supported-framework-versions).
