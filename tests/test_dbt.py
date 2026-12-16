@@ -6,8 +6,14 @@ from typing import Any
 
 import pytest
 
-from erdify import EntityInfo, diagram_edges
-from erdify import ConfigError
+from erdify import (
+    ConfigError,
+    EntityInfo,
+    diagram_edges,
+    generate_json,
+    generate_mermaid,
+    generate_plantuml,
+)
 from erdify.dbt_parser import DbtManifestError, DbtParser, Target, _parse_target, validate_selectors
 
 DBT = Path(__file__).parent / "fixtures" / "dbt"
@@ -577,3 +583,21 @@ class TestFilter:
         other = _node("t", unique_id="model.other.t", package_name="other")
         path = _write(tmp_path, [_node("t"), other])
         assert list(DbtParser(path, select=["package:shop"]).parse()) == ["shop.t"]
+
+
+@pytest.mark.parametrize(
+    ("extension", "generate"),
+    [("puml", generate_plantuml), ("mmd", generate_mermaid), ("json", generate_json)],
+)
+def test_golden(extension: str, generate: Any) -> None:
+    rendered = generate(_fixture("1.11", "docs"), {}, title="dbt ERD")
+    expected = (DBT / f"expected.{extension}").read_text(encoding="utf-8")
+    assert rendered.rstrip("\n") == expected.rstrip("\n")
+
+
+def test_docs_show_the_real_output() -> None:
+    page = (DBT.parents[2] / "docs" / "frameworks" / "dbt.md").read_text(encoding="utf-8")
+    block = page.split("```mermaid\n", 1)[1].split("```", 1)[0]
+    select = ["path:models/marts/dim_customer.sql", "path:models/marts/fct_order.sql", "path:seeds"]
+    entities = _fixture("1.11", "docs", select=select)
+    assert block.rstrip("\n") == generate_mermaid(entities, {}).rstrip("\n")

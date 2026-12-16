@@ -1,0 +1,102 @@
+@startuml dbt ERD
+!define Table(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define primary_key(x) <b><color:#b8861b><&key></color> x</b>
+!define foreign_key(x) <color:#aaaaaa><&key></color> x
+!define column(x) <color:#efefef><&media-record></color> x
+
+skinparam linetype ortho
+skinparam roundcorner 5
+skinparam class {
+    BackgroundColor White
+    ArrowColor Gray
+    BorderColor Gray
+}
+
+' Entities
+
+entity "bridge" as bridge << (L, #AAFFAA) link >> {
+  primary_key(customer_id) : integer
+  primary_key(order_id) : integer
+}
+
+entity "country" as country {
+  column(id) : integer?
+  column(name) : varchar?
+}
+
+entity "dim_customer" as dim_customer {
+  primary_key(id) : integer
+  foreign_key(country_id) : integer?
+  column(email) : varchar?
+}
+
+entity "dim_v_v1" as dim_v_v1 {
+  primary_key(id) : integer
+  column(label) : varchar?
+}
+
+entity "dim_v_v2" as dim_v_v2 {
+  primary_key(id) : integer
+  column(title) : varchar?
+}
+
+entity "fct_line" as fct_line {
+  primary_key(order_id) : int
+  primary_key(line_no) : int
+  foreign_key(customer_id) : int?
+}
+
+entity "fct_loose" as fct_loose {
+  foreign_key(order_id) : integer?
+  column(quantity) : integer?
+}
+
+entity "fct_order" as fct_order {
+  primary_key(order_id) : integer
+  foreign_key(customer_id) : integer
+  foreign_key(raw_id) : integer?
+  foreign_key(parent_id) : integer?
+  column(eph_id) : integer?
+}
+
+entity "fct_pkg" as fct_pkg {
+  foreign_key(VID) : integer?
+  foreign_key(vid1) : integer?
+  foreign_key(cid) : integer?
+}
+
+entity "customers" as raw_customers {
+  primary_key(id) : integer
+  column(raw_name) : varchar?
+}
+
+entity "orders" as raw_orders {
+  column(id) : integer?
+  foreign_key(customer_id) : integer?
+  foreign_key(parent_id) : integer?
+}
+
+entity "stg_customers" as stg_customers {
+  primary_key(id) : integer
+  column(country_id) : integer?
+  column(email) : varchar?
+}
+
+' Relationships
+
+dim_customer }o--o| country : "country_id"
+fct_line }o--|| fct_order : "order_id"
+fct_line }o--o| dim_customer : "customer_id"
+fct_loose }o--o| fct_order : "order_id"
+fct_order }o--|| dim_customer : "customer_id"
+fct_order }o--o| raw_customers : "raw_id"
+fct_order }o--o| fct_order : "parent_id"
+fct_pkg }o--o| dim_v_v2 : "VID"
+fct_pkg }o--o| dim_v_v1 : "vid1"
+fct_pkg }o--o| dim_customer : "cid"
+raw_orders }o--o| raw_customers : "customer_id"
+raw_orders }o--o| raw_orders : "parent_id"
+dim_customer ||--o{ bridge : "customer_id"
+bridge }o--|| fct_order : "order_id"
+
+@enduml

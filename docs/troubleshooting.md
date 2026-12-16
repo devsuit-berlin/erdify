@@ -23,6 +23,7 @@ always the default `--include`:
 | Models live in `schema.py`, `tables.py`, `entities.py`, … | `--include schema.py` — this **replaces** the default, so list `models.py` too if you still want it |
 | Models split across a `models/` package | `--include '**/models/*.py'` |
 | SQL DDL files | `--include '*.sql'` (and install `erdify[sql]`) |
+| A dbt project | Name the manifest: `erdify target/manifest.json` ([dbt](frameworks/dbt.md)) |
 | The path you passed is above or beside the code | Point `input` at the directory that actually contains the models |
 | Files are under a directory erdify prunes (`.venv`, `site-packages`, `node_modules`, `.tox`, …) | `--no-default-excludes` |
 | You are excluding them yourself | Check `--exclude-paths` and `[tool.erdify] exclude_paths` |

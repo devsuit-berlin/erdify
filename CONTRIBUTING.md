@@ -117,6 +117,7 @@ erdify/
 │   │       ├── sqlalchemy.py    # SQLModel, SQLAlchemy ORM, Core tables
 │   │       ├── keyless.py       # Pydantic, dataclass
 │   │       └── django.py        # Django ORM
+│   ├── dbt_parser.py    # dbt manifest frontend
 │   └── sql_parser.py    # SQL DDL frontend (optional, erdify[sql] / sqlglot)
 ├── tests/
 │   ├── fixtures/        # Test model files (one dir per scenario/framework)

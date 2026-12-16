@@ -34,3 +34,4 @@ framework is detected and a worked example, see the
 | Pydantic | ✅ | `BaseModel` subclasses, nested refs as relationships; `--base-classes` adds bases defined outside the scan (e.g. django-ninja's `Schema`) |
 | Dataclass | ✅ | `@dataclass`, nested refs as relationships |
 | SQL DDL | ✅ | via `erdify[sql]` (sqlglot 30.8+); `CREATE TABLE` (also `AS SELECT`, `CLONE` / `LIKE` and Snowflake dynamic and hybrid tables) + FK/PK + `NOT NULL` / `NULL` + enums; names resolved as the dialect folds them; same-name tables in different schemas kept apart (`schema.table`); `CREATE UNIQUE INDEX` makes a column unique, other `CREATE INDEX` is JSON-only (see Indexes note above); [details](frameworks/sql.md) |
+| dbt | ✅ | `target/manifest.json` of dbt Core 1.8+: models, seeds, snapshots and joined sources; keys and relationships from tests and constraints; all columns and types with `catalog.json`; `--dbt-select` by tag, path or package; [details](frameworks/dbt.md) |

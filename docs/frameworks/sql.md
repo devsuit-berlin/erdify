@@ -150,8 +150,8 @@ erDiagram
   and foreign keys on standard tables, and many warehouses (dbt-built ones in
   particular) never declare them. erdify draws only the relationships the DDL
   declares: without foreign keys, you get the tables but no lines between them.
-  Reading relationships from a dbt project is planned
-  ([#356](https://github.com/devsuit-berlin/erdify/issues/356)).
+  If dbt builds the warehouse, draw the [dbt project](dbt.md) instead: its
+  tests have the relationships.
 - **Dynamic tables** are exported with column names but no types, so their
   columns show `unknown` in Mermaid and no type in PlantUML.
 - **Types** are shown with sqlglot's names: `NUMBER(38,0)` is `decimal(38, 0)`,

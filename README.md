@@ -18,7 +18,7 @@
 
 ## ✨ Features
 
-- 🧬 **5 Python Frameworks + SQL DDL** - SQLModel, SQLAlchemy 2.0, Django ORM, Pydantic, dataclasses, and raw `.sql` files (via [`erdify[sql]`](https://erdify.devsuit.io/frameworks/sql/))
+- 🧬 **5 Python Frameworks + SQL DDL + dbt** - SQLModel, SQLAlchemy 2.0, Django ORM, Pydantic, dataclasses, and raw `.sql` files (via [`erdify[sql]`](https://erdify.devsuit.io/frameworks/sql/)), and [dbt projects](https://erdify.devsuit.io/frameworks/dbt/)
 - 🔍 **AST-Based Parsing** - No imports needed, works with any valid Python code
 - 🎯 **Zero dependencies by default** — core uses only the stdlib; SQL support is an opt-in extra (`erdify[sql]`)
 - 🔗 **Relationship Detection** - Foreign keys, relationships and many-to-many link tables
@@ -36,7 +36,7 @@ See the [full feature matrix](https://erdify.devsuit.io/features/) for everythin
 |---|---|---|---|---|---|---|---|
 | Needs a live DB connection | **No** | No | Optional | Optional | No | No | Only for `db2dbml` |
 | Imports/executes your code | **No** | Yes | Yes | Yes | Yes | Yes (full Django setup) | n/a |
-| Frameworks read | **5 + SQL DDL** | SQLAlchemy | SQLAlchemy | SQLAlchemy | Pydantic, attrs, msgspec, dataclasses | Django | SQL dumps |
+| Frameworks read | **5 + SQL DDL, dbt** | SQLAlchemy | SQLAlchemy | SQLAlchemy | Pydantic, attrs, msgspec, dataclasses | Django | SQL dumps |
 | Runtime dependencies | **None** | SQLAlchemy, pydot, typer | SQLAlchemy + Graphviz | SQLAlchemy, pydot, Graphviz | pydantic, pygraphviz, … | Django + Graphviz | Node.js |
 | CI drift gate | **`--check`** | `--check` | No | No | No | No | No |
 
@@ -109,6 +109,7 @@ The runnable sources live in [`docs/examples/`](https://github.com/devsuit-berli
 - [Frameworks Overview](https://erdify.devsuit.io/frameworks/) — a worked example with the generated PlantUML output
 - [Django ORM](https://erdify.devsuit.io/frameworks/django/) — Django-specific parsing details
 - [SQL DDL](https://erdify.devsuit.io/frameworks/sql/) — generate ERDs from `.sql` files with `erdify[sql]`
+- [dbt Projects](https://erdify.devsuit.io/frameworks/dbt/) — generate ERDs from a dbt `target/manifest.json`
 - [Comparison](https://erdify.devsuit.io/comparison/) — erdify next to the other ERD generators
 - [Troubleshooting](https://erdify.devsuit.io/troubleshooting/) — symptom-first fixes for the common surprises
 - [Stability & Versioning](https://erdify.devsuit.io/stability/) — what a major, minor or patch release may change

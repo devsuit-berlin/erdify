@@ -1,5 +1,5 @@
 ---
-description: "erdify generates PlantUML, Mermaid, JSON and HTML ER diagrams from SQLModel, SQLAlchemy, Django, Pydantic, dataclass and SQL DDL sources — by parsing them, with no imports and no database."
+description: "erdify generates PlantUML, Mermaid, JSON and HTML ER diagrams from SQLModel, SQLAlchemy, Django, Pydantic, dataclass, SQL DDL and dbt sources — by parsing them, with no imports and no database."
 ---
 
 # erdify
@@ -50,5 +50,6 @@ including where each of those is the better choice.
 - [Frameworks Overview](frameworks/index.md) — the five frameworks side by side, how each is detected, and a worked example with the generated PlantUML
 - [Django ORM](frameworks/django.md) — Django-specific parsing details (table names, FK mapping, `db_column`, type mapping, enums, abstract bases, the user model)
 - [SQL DDL](frameworks/sql.md) — generate ERDs from `.sql` files via the optional `erdify[sql]` extra (`CREATE TABLE`, foreign keys, enums)
+- [dbt Projects](frameworks/dbt.md) — generate ERDs from a dbt `target/manifest.json`, with relationships from dbt tests and constraints
 - [Python Parsing Limitations](frameworks/limitations.md) — what the AST parser cannot see, and what to do instead
 - [Troubleshooting](troubleshooting.md) — symptom-first fixes for the common surprises

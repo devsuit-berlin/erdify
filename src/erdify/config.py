@@ -80,7 +80,7 @@ class EntityInfo:
         base_classes: Names of the class's direct base classes.
         source: The model kind that produced the entity: one of ``MODEL_SOURCES``
             (``sqlmodel``, ``sqlalchemy``, ``django``, ``dataclass``,
-            ``pydantic``) or ``sql`` for SQL DDL.
+            ``pydantic``), ``sql`` for SQL DDL or ``dbt`` for a dbt manifest.
         nullable_relationships: Attribute names of ``"one"`` relationships whose
             reference is optional (e.g. ``user: User | None``); drawn as
             zero-or-one on the target side. Foreign-key columns carry their own
@@ -97,7 +97,7 @@ class EntityInfo:
         module: The dotted Python module the class (or Core table) is
             defined in, named from its package: the directories above the
             file with an ``__init__.py`` (``shop/models.py`` in package
-            ``shop`` -> ``shop.models``). None for SQL DDL.
+            ``shop`` -> ``shop.models``). None for SQL DDL and dbt.
         app: The Django app label (``Meta.app_label``, else the app's
             ``AppConfig`` or package). None for every other source.
     """

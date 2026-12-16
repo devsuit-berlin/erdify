@@ -117,6 +117,19 @@ Or with uvx:
 uvx --from 'erdify[sql]' erdify ./schema --include '*.sql' --sql-dialect postgres -o docs/erd.puml
 ```
 
+### dbt projects
+
+Generate the diagram from `target/manifest.json` after `dbt parse`, which needs
+no warehouse access. Use a `catalog.json` locally and in CI, or in neither:
+[why](../frameworks/dbt.md#checking-the-diagram-in-ci).
+
+```yaml
+      - name: Check the ERD
+        run: |
+          dbt parse
+          erdify target/manifest.json -o docs/erd.puml --check
+```
+
 !!! note "About the unpinned actions in these examples"
 
     The workflow snippets on this page use floating tags (`actions/checkout@v4`)

@@ -11,7 +11,7 @@ directory), every module of the edge-case catalogs (one diagram per module),
 every package directory of a catalog (a source of several modules or apps,
 #380), and every directory under ``docs/examples/``. SQL sources are parsed with the
 dialect the SQL ground-truth tests use for them (the Snowflake export has no
-ground truth, only its own dialect here).
+ground truth, only its own dialect here). The dbt source is one manifest.
 
 Usage::
 
@@ -42,7 +42,7 @@ EXAMPLES = ROOT / "docs" / "examples"
 # Sources with nothing to draw (deliberately empty or unparsable input): a
 # fixture directory by name, a catalog module or package directory as
 # "<catalog>/<stem>".
-NO_DIAGRAM = {"dbt", "empty", "malformed"}
+NO_DIAGRAM = {"empty", "malformed"}
 # Dialects of the SQL sources (the SQL ground-truth tests' DIALECTS, by file
 # stem or fixture path, plus the Snowflake export); the rest is parsed without one.
 SQL_DIALECTS = {
@@ -101,6 +101,8 @@ def sources() -> Iterator[Source]:
                     path=package,
                     include_patterns=["**/*.py"],
                 )
+        elif name == "dbt":  # a manifest is named, not found by a scan (#356)
+            yield Source("fixtures/dbt", directory / "1.11" / "docs" / "manifest.json")
         else:
             key = f"fixtures/{name}"
             include = ["**/*.sql"] if any(directory.glob("*.sql")) else None

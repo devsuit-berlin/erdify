@@ -128,6 +128,7 @@ django_raw_types = false
 allow_empty = true                  # downgrade "no tables found" to a warning
 strict = true                       # fail if any model/.sql file cannot be parsed
 sql_dialect = "postgres"            # required for CREATE TYPE … AS ENUM support
+dbt_select = ["tag:mart"]           # tables to draw from a dbt manifest
 ```
 
 A list setting may also be one string (`exclude = "audit_log"`).
@@ -230,7 +231,9 @@ file that isn't valid SQL) does not stop the run. erdify prints
 the exit code is `0`. In a `.sql` file, each statement is parsed on its own:
 only the statement that fails is skipped. That keeps a single broken or
 work-in-progress file from blocking everything else, but the diagram is then
-silently missing that file's (or that statement's) entities.
+silently missing that file's (or that statement's) entities. A dbt `catalog.json`
+that can't be read is skipped the same way; a `.json` input that is not a dbt
+manifest always fails.
 
 `--strict` turns this into an error. erdify still reports every failing file,
 then **exits `1` without writing anything**, so an existing diagram is left
@@ -286,6 +289,9 @@ entities, enums = parse_models_directory(Path("./src/database"))
 # Parse SQL DDL (requires erdify[sql])
 entities, enums = parse_models_directory(Path("schema.sql"), sql_dialect="postgres")
 
+# Parse a dbt project
+entities, enums = parse_models_directory(Path("target/manifest.json"), dbt_select=["tag:mart"])
+
 # Generate PlantUML
 diagram = generate_plantuml(entities, enums, title="My Database ERD")
 
@@ -294,8 +300,8 @@ Path("erd.puml").write_text(diagram)
 ```
 
 `parse_models_directory` accepts both a Python models directory and a `.sql` file
-(or a directory scanned with `--include '*.sql'`). Its options mirror the CLI flags
-(`include_patterns`, `exclude_patterns`, `sources`, `infer_keys`, `sql_dialect`, ...).
+(or a directory scanned with `--include '*.sql'`), or a dbt `manifest.json`. Its options mirror the CLI flags
+(`include_patterns`, `exclude_patterns`, `sources`, `infer_keys`, `sql_dialect`, `dbt_select`, ...).
 
 `generate_mermaid`, `generate_json` and `generate_html` take the same arguments as
 `generate_plantuml` and return the [other output formats](output-formats.md) as a
@@ -335,7 +341,8 @@ for edge in diagram_edges(project.entities):          # the edges erdify draws
 - Errors are exceptions: `FileNotFoundError` (no such input), `ConfigError` (a
   `[tool.erdify]` value or an argument of the wrong type, e.g. a string where
   a list of strings belongs, a flag that isn't a `bool`), `SqlDependencyError` (`.sql` files without
-  `erdify[sql]`), `ModelParseError` (`strict` and a file that fails to parse).
+  `erdify[sql]`), `ModelParseError` (`strict` and a file that fails to parse),
+  `ValueError` (a `.json` input that is not a dbt manifest).
   Warnings (an unknown config key or format, a file that fails to parse
   without `strict`) go to stderr, as on the command line; the CLI's hint
   about a skipped `models/` package does not.

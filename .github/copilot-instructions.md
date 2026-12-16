@@ -278,6 +278,13 @@ parser/    ──►  config.py (IR)  ──►  generator.py
   `SqlDependencyError`. `parse_models_directory()` calls it for any `.sql` files
   matched by the include patterns, so one input can mix Python models and DDL.
 
+- **`dbt_parser.py`** — the dbt frontend (#356), stdlib `json` only. `DbtParser`
+  reads `target/manifest.json` (always named, never found by a scan) and the
+  `catalog.json` next to it into the same IR, with `source="dbt"`. It resolves
+  relationships itself and sets `FieldInfo.foreign_entity`. Fixtures are real dbt
+  output, trimmed: change `tests/fixtures/dbt/project/` and run
+  `scripts/gen_dbt_fixtures.py` (needs network), don't edit the JSON.
+
 - **`config.py`** — `FieldInfo`, `EnumInfo`, `EntityInfo` dataclasses. This is the
   framework-agnostic intermediate representation that decouples parsing from
   rendering. The parser produces it; the generators consume it.

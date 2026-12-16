@@ -103,6 +103,17 @@ so running on a Django project picks up only your own apps, not installed
 packages like `django.contrib.*`, `constance` or `django_celery_beat`. Pass
 `--no-default-excludes` to scan those directories too.
 
+## Selecting dbt Tables
+
+For a dbt manifest, `--dbt-select` draws only the tables with a tag, in a folder
+or of a package:
+
+```bash
+erdify target/manifest.json --dbt-select tag:mart path:models/core
+```
+
+See [dbt Projects](../frameworks/dbt.md#show-only-some-tables-dbt-select).
+
 ## Filtering by Model Kind
 
 Use `--sources` to restrict the diagram to specific model frameworks. By default

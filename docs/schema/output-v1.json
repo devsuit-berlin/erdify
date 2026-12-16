@@ -59,10 +59,10 @@
         },
         "source": {
           "description": "The framework the entity was read from.",
-          "enum": ["sqlmodel", "sqlalchemy", "django", "dataclass", "pydantic", "sql"]
+          "enum": ["sqlmodel", "sqlalchemy", "django", "dataclass", "pydantic", "sql", "dbt"]
         },
         "module": {
-          "description": "The dotted Python module the class is defined in; null for SQL DDL.",
+          "description": "The dotted Python module the class is defined in; null for SQL DDL and dbt.",
           "type": ["string", "null"]
         },
         "app": {
