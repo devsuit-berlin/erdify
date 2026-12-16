@@ -2,7 +2,6 @@
 
 import ast
 import copy
-import sys
 from collections import Counter
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
@@ -10,6 +9,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Mapping, Tuple
 
 from ..config import EntityInfo, EnumInfo, is_structural_link_table, normalize_key_uniqueness
+from ..messages import report
 from .aliases import AliasResolver
 from .common import is_enum_class, is_module_file, module_name, original_class_name
 from .dialects import DIALECTS, ParseContext
@@ -159,7 +159,7 @@ class ASTDatabaseParser:
                     if isinstance(node, ast.ClassDef):
                         definitions.append((node, model_file))
             except Exception as e:
-                print(f"Error parsing {model_file}: {e}", file=sys.stderr)
+                report(f"Error parsing {model_file}: {e}")
                 self._parse_errors.append((model_file, str(e)))
 
         if self.strict and self._parse_errors:
@@ -180,7 +180,7 @@ class ASTDatabaseParser:
             if source is not None and (self.sources is None or source in self.sources):
                 reason = self._ctx.dialect(source).skip_reason(class_node)
                 if reason is not None:
-                    print(display_text(reason, self._display), file=sys.stderr)
+                    report(display_text(reason, self._display))
                     continue
                 self._parse_table_class(class_node, source)
 
@@ -249,11 +249,10 @@ class ASTDatabaseParser:
         self._display = done.display
         for model_file, name, files in done.unresolved:
             where = " and ".join(self._relative(path) for path in files)
-            print(
+            report(
                 f"Warning: {self._relative(model_file)} refers to {name!r}, which is defined in "
                 f"{where}; it can't tell which one, so the reference is not drawn. Import it "
-                "from one of them.",
-                file=sys.stderr,
+                "from one of them."
             )
         self._collect_classes(definitions)
 
@@ -328,17 +327,15 @@ class ASTDatabaseParser:
                 kind = self._classify_source(self._all_classes[name])
                 if kind is not None and (self.sources is None or kind in self.sources):
                     continue  # a model left out on purpose (--exclude)
-                print(
+                report(
                     f"Warning: model class {name!r} in {files} is not drawn: the class of "
                     f"that name in {drawn}, which is not drawn as a model, replaces it. "
-                    "Rename one of them.",
-                    file=sys.stderr,
+                    "Rename one of them."
                 )
                 continue
-            print(
+            report(
                 f"Warning: model class {name!r} is defined in {files} and in {drawn}; "
-                f"only the one in {drawn} is drawn. Rename one of them.",
-                file=sys.stderr,
+                f"only the one in {drawn} is drawn. Rename one of them."
             )
 
     def _display_path(self, class_node: ast.ClassDef) -> str:

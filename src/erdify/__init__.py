@@ -3,6 +3,7 @@
 from importlib.metadata import PackageNotFoundError, version
 
 from .config import EntityInfo, EnumInfo, FieldInfo
+from .dbt_parser import DbtManifestError
 from .edges import Edge, EdgeEnd, EdgeKind, diagram_edges
 from .enums import enum_users
 from .generator import (
@@ -42,6 +43,7 @@ __all__ = [
     "ModelParseError",
     "SqlSchemaParser",
     "SqlDependencyError",
+    "DbtManifestError",
     # Project (resolve settings and parse like the CLI)
     "load_project",
     "resolve_settings",

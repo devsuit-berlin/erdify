@@ -9,7 +9,6 @@ with its type.
 
 import json
 import re
-import sys
 from collections import Counter
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
@@ -23,6 +22,7 @@ from .config import (
     is_structural_link_table,
     normalize_key_uniqueness,
 )
+from .messages import report
 from .pyproject import ConfigError
 
 #: The manifest schema version erdify is tested with.
@@ -143,7 +143,7 @@ class DbtParser:
         for tables, note in self._notes:
             # A table left out on purpose needs no warning; an ephemeral one has no entity.
             if not tables or any(uid in wanted or uid not in self._nodes for uid in tables):
-                print(f"Warning: {note}", file=sys.stderr)
+                report(f"Warning: {note}")
         # By name: the order of the nodes in the file may vary between runs.
         return {e.name: e for e in sorted(self._entities.values(), key=lambda e: e.name)}
 
@@ -177,10 +177,9 @@ class DbtParser:
             if not isinstance(node, dict) or not all(isinstance(node.get(k), str) for k in keys):
                 raise error(f"unreadable node {uid}")
         if version[1] != SUPPORTED_VERSION:
-            print(
+            report(
                 f"Warning: {self.manifest} has manifest schema {version[1]}; erdify is tested "
-                f"with {SUPPORTED_VERSION}, so tables or relationships may be missing.",
-                file=sys.stderr,
+                f"with {SUPPORTED_VERSION}, so tables or relationships may be missing."
             )
         self._adapter = metadata.get("adapter_type")
         return data
@@ -189,11 +188,10 @@ class DbtParser:
         """The columns of each table by ``unique_id``, in table order; None without a catalog."""
         path = self.manifest.with_name("catalog.json")
         if not path.is_file():
-            print(
+            report(
                 f"No catalog.json next to {self.manifest}: only columns described in the "
                 "project's YAML are drawn (`dbt docs generate` writes the catalog; with dbt 2, "
-                "add `--write-catalog`).",
-                file=sys.stderr,
+                "add `--write-catalog`)."
             )
             return None
         try:
@@ -202,10 +200,10 @@ class DbtParser:
             columns = {uid: _catalog_columns(table) for uid, table in tables.items()}
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as e:
             reason = str(e) if isinstance(e, (OSError, ValueError)) else "not a dbt catalog"
-            print(f"Error parsing {path}: {reason}", file=sys.stderr)
+            report(f"Error parsing {path}: {reason}")
             self._parse_errors.append((path, reason))
             return None
-        print(f"Columns and types from {path}", file=sys.stderr)
+        report(f"Columns and types from {path}")
         return columns
 
     @staticmethod
@@ -463,11 +461,10 @@ class DbtParser:
         missing = sorted(e.name for uid, e in self._entities.items() if uid not in catalog)
         if missing:
             more = f" and {len(missing) - 10} more" if len(missing) > 10 else ""
-            print(
+            report(
                 f"Warning: not in catalog.json: {', '.join(missing[:10])}{more}; only columns "
                 "described in the project's YAML are drawn (build the table, then run "
-                "`dbt docs generate`; with dbt 2, add `--write-catalog`).",
-                file=sys.stderr,
+                "`dbt docs generate`; with dbt 2, add `--write-catalog`)."
             )
 
     def _drop_unconnected_sources(self) -> None:

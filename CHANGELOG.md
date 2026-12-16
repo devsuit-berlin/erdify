@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Python API: `Project.messages` has the notes and warnings `load_project`
+  prints to stderr, from every parser, and `load_project(path, quiet=True)`
+  returns them without printing
+  ([#419](https://github.com/devsuit-berlin/erdify/issues/419)).
+- Python API: `DbtManifestError`, raised for a `.json` input that is not a dbt
+  manifest, is public. It is still a `ValueError`.
+
 ### Changed
 
 - Docs: dbt projects work with erdify-studio 0.2.2 or newer, see
