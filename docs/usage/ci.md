@@ -126,6 +126,7 @@ no warehouse access. Use a `catalog.json` locally and in CI, or in neither:
 ```yaml
       - name: Check the ERD
         run: |
+          dbt deps
           dbt parse
           erdify target/manifest.json -o docs/erd.puml --check
 ```

@@ -140,7 +140,8 @@ everywhere:
 - For `--format json`, use one fixed `dbt --target`: the output names the
   schema, which usually differs per developer.
 
-`dbt parse` needs a profile, but no working credentials.
+`dbt parse` needs a profile, but no working credentials. If the project uses
+packages, run `dbt deps` first.
 
 ## Supported dbt versions
 

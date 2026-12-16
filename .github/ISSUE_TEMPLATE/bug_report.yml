@@ -24,6 +24,7 @@ body:
         - Pydantic
         - dataclass
         - SQL DDL (erdify[sql])
+        - dbt
         - Not model-related (CLI, config, output format)
     validations:
       required: true
