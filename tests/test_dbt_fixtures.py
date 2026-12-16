@@ -11,7 +11,7 @@ FILES = [
     DBT / version / name
     for version in VERSIONS
     for name in ("parse/manifest.json", "docs/manifest.json", "docs/catalog.json")
-]
+] + [DBT / "snowflake" / "docs" / name for name in ("manifest.json", "catalog.json")]
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: "/".join(p.parts[-3:]))

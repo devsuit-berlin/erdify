@@ -1,0 +1,328 @@
+{
+ "metadata": {
+  "dbt_schema_version": "https://schemas.getdbt.com/dbt/catalog/v1.json",
+  "dbt_version": "1.11.17"
+ },
+ "nodes": {
+  "model.shop.bridge": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "BRIDGE",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "CUSTOMER_ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "CUSTOMER_ID",
+     "comment": null
+    },
+    "ORDER_ID": {
+     "type": "NUMBER",
+     "index": 2,
+     "name": "ORDER_ID",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.bridge"
+  },
+  "model.shop.dim_customer": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "DIM_CUSTOMER",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ID",
+     "comment": null
+    },
+    "COUNTRY_ID": {
+     "type": "NUMBER",
+     "index": 2,
+     "name": "COUNTRY_ID",
+     "comment": null
+    },
+    "EMAIL": {
+     "type": "TEXT",
+     "index": 3,
+     "name": "EMAIL",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.dim_customer"
+  },
+  "model.shop.dim_v.v1": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "DIM_V_V1",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ID",
+     "comment": null
+    },
+    "LABEL": {
+     "type": "TEXT",
+     "index": 2,
+     "name": "LABEL",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.dim_v.v1"
+  },
+  "model.shop.dim_v.v2": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "DIM_V_V2",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ID",
+     "comment": null
+    },
+    "TITLE": {
+     "type": "TEXT",
+     "index": 2,
+     "name": "TITLE",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.dim_v.v2"
+  },
+  "model.shop.fct_loose": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "FCT_LOOSE",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ORDER_ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ORDER_ID",
+     "comment": null
+    },
+    "QUANTITY": {
+     "type": "NUMBER",
+     "index": 2,
+     "name": "QUANTITY",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.fct_loose"
+  },
+  "model.shop.fct_order": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "FCT_ORDER",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ORDER_ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ORDER_ID",
+     "comment": null
+    },
+    "CUSTOMER_ID": {
+     "type": "NUMBER",
+     "index": 2,
+     "name": "CUSTOMER_ID",
+     "comment": null
+    },
+    "RAW_ID": {
+     "type": "NUMBER",
+     "index": 3,
+     "name": "RAW_ID",
+     "comment": null
+    },
+    "PARENT_ID": {
+     "type": "NUMBER",
+     "index": 4,
+     "name": "PARENT_ID",
+     "comment": null
+    },
+    "EPH_ID": {
+     "type": "NUMBER",
+     "index": 5,
+     "name": "EPH_ID",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.fct_order"
+  },
+  "model.shop.fct_pkg": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "FCT_PKG",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "VID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "VID",
+     "comment": null
+    },
+    "VID1": {
+     "type": "NUMBER",
+     "index": 2,
+     "name": "VID1",
+     "comment": null
+    },
+    "CID": {
+     "type": "NUMBER",
+     "index": 3,
+     "name": "CID",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.fct_pkg"
+  },
+  "model.shop.stg_customers": {
+   "metadata": {
+    "type": "VIEW",
+    "schema": "MAIN",
+    "name": "STG_CUSTOMERS",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ID",
+     "comment": null
+    },
+    "COUNTRY_ID": {
+     "type": "NUMBER",
+     "index": 2,
+     "name": "COUNTRY_ID",
+     "comment": null
+    },
+    "EMAIL": {
+     "type": "TEXT",
+     "index": 3,
+     "name": "EMAIL",
+     "comment": null
+    }
+   },
+   "unique_id": "model.shop.stg_customers"
+  },
+  "seed.shop.country": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "COUNTRY",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ID",
+     "comment": null
+    },
+    "NAME": {
+     "type": "TEXT",
+     "index": 2,
+     "name": "NAME",
+     "comment": null
+    }
+   },
+   "unique_id": "seed.shop.country"
+  }
+ },
+ "sources": {
+  "source.shop.raw.customers": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "CUSTOMERS",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ID",
+     "comment": null
+    },
+    "RAW_NAME": {
+     "type": "TEXT",
+     "index": 2,
+     "name": "RAW_NAME",
+     "comment": null
+    }
+   },
+   "unique_id": "source.shop.raw.customers"
+  },
+  "source.shop.raw.orders": {
+   "metadata": {
+    "type": "BASE TABLE",
+    "schema": "MAIN",
+    "name": "ORDERS",
+    "database": "ERDIFY_DBT",
+    "comment": null,
+    "owner": "ACCOUNTADMIN"
+   },
+   "columns": {
+    "ID": {
+     "type": "NUMBER",
+     "index": 1,
+     "name": "ID",
+     "comment": null
+    },
+    "CUSTOMER_ID": {
+     "type": "NUMBER",
+     "index": 2,
+     "name": "CUSTOMER_ID",
+     "comment": null
+    },
+    "PARENT_ID": {
+     "type": "NUMBER",
+     "index": 3,
+     "name": "PARENT_ID",
+     "comment": null
+    }
+   },
+   "unique_id": "source.shop.raw.orders"
+  }
+ },
+ "errors": null
+}

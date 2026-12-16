@@ -6,6 +6,9 @@ version, on a local DuckDB file, and keeps the parts erdify reads:
 - ``<version>/parse/manifest.json``: after ``dbt parse``
 - ``<version>/docs/{manifest,catalog}.json``: after ``dbt docs generate``
 
+``snowflake/docs/`` is the same project built once by hand in a Snowflake trial
+account with dbt 1.11 and saved with ``save()``; this script doesn't touch it.
+
 dbt is not a dependency of erdify: uv installs it for this script only
 (needs network access, also for the dbt_utils package).
 

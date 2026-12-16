@@ -144,7 +144,8 @@ everywhere:
 ## Supported dbt versions
 
 dbt Core 1.8 to 1.11 and dbt 2 (checked with the 2.1 beta), which all write
-manifest schema v12; see
+manifest schema v12. erdify is tested with the output of DuckDB and Snowflake
+projects. See
 [Installation](../installation.md#supported-framework-versions). Another schema
 version is read with a warning.
 

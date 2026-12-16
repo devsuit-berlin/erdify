@@ -680,3 +680,60 @@ class TestLostAndMalformed:
     def test_snapshot_is_drawn(self, tmp_path: Path) -> None:
         node = _node("s", resource_type="snapshot", unique_id="snapshot.shop.s")
         assert list(DbtParser(_write(tmp_path, [node])).parse()) == ["s"]
+
+    @pytest.mark.parametrize(
+        "sources",
+        [["x"], {"source.shop.raw.a": {**_source("raw", "a"), "source_name": None}}],
+    )
+    def test_malformed_sources(self, tmp_path: Path, sources: Any) -> None:
+        path = _write(tmp_path, [_node("t")])
+        data = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps({**data, "sources": sources}), encoding="utf-8")
+        with pytest.raises(DbtManifestError, match="source"):
+            DbtParser(path).parse()
+
+    def test_relationship_without_any_table_warns(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        test = _source_test("ref('gone')")
+        test["depends_on"]["nodes"] = []
+        DbtParser(_write(tmp_path, [_node("t"), test])).parse()
+        assert "Warning: relationship of (unknown table).x " in capsys.readouterr().err
+
+    def test_config_null(self, tmp_path: Path) -> None:
+        test = {**_test("t", "unique", "a"), "config": None}
+        path = _write(tmp_path, [_node("t", {"a": {}}, config=None), test])
+        assert DbtParser(path).parse()["t"].fields[0].is_unique
+
+    def test_unknown_child_of_a_known_target(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        test = _source_test("ref('t')", "model.shop.t", "model.shop.u")
+        del test["test_metadata"]["kwargs"]["column_name"]
+        test["column_name"] = None
+        path = _write(tmp_path, [_node("t"), _node("u"), test], sources=[_source("raw", "a")])
+        DbtParser(path).parse()
+        err = capsys.readouterr().err
+        assert "relationship of (u or raw.a).? is not drawn: dbt doesn't say which" in err
+        DbtParser(path, exclude_patterns=["u", "raw.*"]).parse()
+        assert "Warning" not in capsys.readouterr().err
+
+
+class TestSnowflake:
+    """The sample project built in Snowflake: upper-case names, its own types."""
+
+    def test_same_diagram_as_duckdb(self) -> None:
+        entities, duckdb = _fixture("snowflake", "docs"), _fixture("1.11", "docs")
+        assert _references(entities) == REFERENCES
+        assert list(entities) == list(duckdb)
+        for name, entity in entities.items():
+            assert _keys(entity) == _keys(duckdb[name])
+            assert [f.name for f in entity.fields] == [f.name for f in duckdb[name].fields]
+            assert entity.is_link_table == duckdb[name].is_link_table
+
+    def test_types(self) -> None:
+        assert _columns(_fixture("snowflake", "docs")["dim_customer"]) == [
+            ("id", "number"),
+            ("country_id", "number"),
+            ("email", "text"),
+        ]

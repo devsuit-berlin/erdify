@@ -91,8 +91,8 @@ class DbtParser:
         self._tests: list[dict[str, Any]] = []
         #: Every node and source, by ``unique_id``.
         self._all: dict[str, dict[str, Any]] = {}
-        #: Warnings, with the ``unique_id`` of the table they are about.
-        self._notes: list[tuple[str | None, str]] = []
+        #: Warnings, with the ``unique_id`` of each table they may be about.
+        self._notes: list[tuple[list[str], str]] = []
 
     def parse(self) -> dict[str, EntityInfo]:
         """The project's tables, keyed by name.
@@ -135,9 +135,9 @@ class DbtParser:
         # A source whose only relationship can't be drawn goes too, but is warned about.
         wanted = set(self._entities)
         self._drop_unconnected_sources()
-        for table, note in self._notes:
+        for tables, note in self._notes:
             # A table left out on purpose needs no warning; an ephemeral one has no entity.
-            if table in wanted or table not in self._nodes:
+            if not tables or any(uid in wanted or uid not in self._nodes for uid in tables):
                 print(f"Warning: {note}", file=sys.stderr)
         # By name: the order of the nodes in the file may vary between runs.
         return {e.name: e for e in sorted(self._entities.values(), key=lambda e: e.name)}
@@ -162,10 +162,14 @@ class DbtParser:
             raise error("no dbt manifest schema version")
         if not isinstance(data.get("nodes"), dict):
             raise error("no nodes")
-        for uid, node in {**data["nodes"], **(data.get("sources") or {})}.items():
-            if not isinstance(node, dict) or not all(
-                isinstance(node.get(key), str) for key in ("name", "package_name", "resource_type")
-            ):
+        sources = data.get("sources") or {}
+        if not isinstance(sources, dict):
+            raise error("unreadable sources")
+        for uid, node in {**data["nodes"], **sources}.items():
+            keys = ["name", "package_name", "resource_type"]
+            if uid in sources:
+                keys.append("source_name")
+            if not isinstance(node, dict) or not all(isinstance(node.get(k), str) for k in keys):
                 raise error(f"unreadable node {uid}")
         if version[1] != SUPPORTED_VERSION:
             print(
@@ -203,7 +207,7 @@ class DbtParser:
         """Whether dbt builds a table or view for the node; an ephemeral model has none."""
         return (
             node.get("resource_type") in _TABLE_TYPES
-            and node.get("config", {}).get("materialized") != "ephemeral"
+            and (node.get("config") or {}).get("materialized") != "ephemeral"
         )
 
     def _names(self) -> dict[str, str]:
@@ -292,7 +296,7 @@ class DbtParser:
         for test in self._tests:
             uid = self._child(test)
             # A filtered test says nothing about the other rows.
-            if uid not in self._entities or test.get("config", {}).get("where"):
+            if uid not in self._entities or (test.get("config") or {}).get("where"):
                 continue
             metadata = test["test_metadata"]
             kind = (metadata.get("namespace") or "dbt", metadata["name"])
@@ -353,10 +357,11 @@ class DbtParser:
             column = test.get("column_name") or kwargs.get("column_name")
             child = self._child(test, target)
             if child is None:
-                tables = " or ".join(self._label(uid) for uid in tables)
-                self._notes.append(
-                    (None, f"relationship of ({tables}).{column} is not drawn: {_UNRESOLVED}")
-                )
+                tables = [uid for uid in tables if uid != target]
+                labels = " or ".join(self._label(uid) for uid in tables) or "unknown table"
+                what = f"relationship of ({labels}).{column or '?'}"
+                reason = "dbt doesn't say which of them has it" if target else _UNRESOLVED
+                self._notes.append((tables, f"{what} is not drawn: {reason}"))
             else:
                 self._relate(child, [column], target, [kwargs.get("field")])
 
@@ -396,7 +401,7 @@ class DbtParser:
         what = f"relationship of {label}.{', '.join(c or '?' for c in columns)}"
 
         def skip(reason: str) -> None:
-            self._notes.append((uid, f"{what} is not drawn: {reason}"))
+            self._notes.append(([uid], f"{what} is not drawn: {reason}"))
 
         if target is None:
             return skip(_UNRESOLVED)
