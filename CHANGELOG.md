@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A link table with two foreign keys keeps its relationship to the remaining
+  parent when `--exclude` or `--dbt-select` filters out the other one
+  ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
+
+### Output changes
+
+- Filtered diagrams can gain a link-table edge in PlantUML, Mermaid, JSON
+  and HTML. Regenerate affected files once for `--check` to pass
+  ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
+
 ## [1.11.0] - 2026-12-16
 
 ### Added
