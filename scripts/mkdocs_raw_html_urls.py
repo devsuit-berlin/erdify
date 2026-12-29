@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import posixpath
 import re
+from html import unescape
 from typing import Any
 from urllib.parse import unquote
 
@@ -26,7 +27,7 @@ log = logging.getLogger(f"mkdocs.hooks.{__name__}")
 
 # Attribute values in the rendered HTML, in single or double quotes. The lookbehind keeps
 # `data-src=` and the like out.
-_ATTR = re.compile(r'(?<![\w-])(?P<attr>src|srcset)=(?P<q>["\'])(?P<value>.+?)(?P=q)')
+_ATTR = re.compile(r'(?<![\w-])(?P<attr>src|srcset)=(?P<q>["\'])(?P<value>.*?)(?P=q)', re.DOTALL)
 # Code is example text, not markup: an inline code span keeps its quotes
 # (`<img src="x">` renders as <code>&lt;img src="x"&gt;</code>), so skip it entirely.
 _CODE = re.compile(r"<code\b.*?</code>", re.DOTALL | re.IGNORECASE)
@@ -38,15 +39,17 @@ def _is_relative(url: str) -> bool:
 
 
 def _file(base: str, path: str, files: Files) -> File | None:
-    # The URL may be percent-encoded ("my%20logo.svg"); the file path is not.
-    return files.get_file_from_path(posixpath.normpath(posixpath.join(base, unquote(path))))
+    # The browser decodes HTML entities before interpreting the URL's percent escapes.
+    decoded = unquote(unescape(path))
+    return files.get_file_from_path(posixpath.normpath(posixpath.join(base, decoded)))
 
 
 def _resolve(url: str, page: Page, files: Files) -> str:
     if not _is_relative(url):
         return url
-    # Only the path names a file; a query or fragment is kept as it is.
-    split = min((i for i in (url.find("?"), url.find("#")) if i != -1), default=len(url))
+    # Keep the query and fragment verbatim. The '#' in '&#38;' isn't a fragment.
+    marker = re.search(r"\?|(?<!&)#", url)
+    split = marker.start() if marker else len(url)
     path, suffix = url[:split], url[split:]
     # Already right for the page URL (e.g. a Markdown image MkDocs rewrote): leave it.
     # This check comes first, so a path that names a file both relative to the page URL
@@ -77,6 +80,8 @@ def _resolve_srcset(value: str, page: Page, files: Files) -> str:
 def on_page_content(html: str, *, page: Page, config: Any, files: Files) -> str:
     def rewrite(match: re.Match[str]) -> str:
         value = match["value"]
+        if not value:
+            return match[0]
         if match["attr"] == "srcset":
             new = _resolve_srcset(value, page, files)
         else:

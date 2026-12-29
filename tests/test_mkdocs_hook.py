@@ -42,6 +42,7 @@ FILES = Files(
             "img.png",
             "assets/x.svg",
             "assets/my logo.svg",
+            "assets/a&b.svg",
         ]
     ]
 )
@@ -69,6 +70,18 @@ def _render(html: str, page_path: str = "brand.md") -> Any:
             '<source srcset="../assets/x.svg, ../assets/x.svg 2x">',
         ),
         ('<source srcset="assets/x.svg\t2x">', '<source srcset="../assets/x.svg 2x">'),
+        (
+            "<source srcset='assets/x.svg,\n  assets/a&amp;b.svg 2x'>",
+            "<source srcset='../assets/x.svg, ../assets/a%26b.svg 2x'>",
+        ),
+        (
+            '<img src="assets/a&#38;b.svg?v=1&amp;x=2#icon">',
+            '<img src="../assets/a%26b.svg?v=1&amp;x=2#icon">',
+        ),
+        (
+            '<img src="assets/a&amp;b.svg?v=1&not=2">',
+            '<img src="../assets/a%26b.svg?v=1&not=2">',
+        ),
         ('<source srcset="assets/x.svg, ">', '<source srcset="../assets/x.svg">'),
         ("<img src='assets/x.svg'>", "<img src='../assets/x.svg'>"),
         ('<img src="assets/my%20logo.svg">', '<img src="../assets/my%20logo.svg">'),
@@ -86,13 +99,18 @@ def test_resolves_relative_urls_for_the_page_url(html: str, expected: str) -> No
         '<img src="#top">',
         '<img src="tel:+49123">',
         '<img data-src="assets/x.svg">',
+        '<img src="" alt="empty">',
+        '<img src="https://example.com/a.svg?v=1&amp;x=2">',
         '<source srcset="data:image/svg+xml,a,b">',
         "<code>src=&quot;assets/x.svg&quot;</code>",  # escaped in a code block
         '<pre><code class="language-html">&lt;img src="assets/missing.svg"&gt;</code></pre>',
     ],
 )
-def test_leaves_non_relative_and_non_attribute_urls_alone(html: str) -> None:
+def test_leaves_non_relative_and_non_attribute_urls_alone(
+    html: str, caplog: pytest.LogCaptureFixture
+) -> None:
     assert _render(html) == html
+    assert caplog.text == ""
 
 
 def test_leaves_a_url_that_already_works_for_the_page_alone() -> None:
@@ -132,7 +150,8 @@ def _build_site(tmp_path: Path, brand: str) -> None:
 
     docs = tmp_path / "docs"
     (docs / "assets").mkdir(parents=True)
-    (docs / "assets" / "x.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+    for name in ("x.svg", "a&b.svg"):
+        (docs / "assets" / name).write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
     (docs / "index.md").write_text("# Home\n")
     (docs / "brand.md").write_text(brand)
     config_file = tmp_path / "mkdocs.yml"
@@ -153,8 +172,26 @@ def test_a_strict_build_rewrites_raw_html_for_the_page_url(tmp_path: Path) -> No
     assert 'src="../assets/x.svg"' in html
 
 
-def test_a_broken_raw_html_path_fails_a_strict_build(tmp_path: Path) -> None:
+def test_a_strict_build_resolves_multiline_srcset_and_html_entities(tmp_path: Path) -> None:
+    _build_site(
+        tmp_path,
+        '# Brand\n\n<picture><source srcset="assets/x.svg,\n  assets/a&amp;b.svg 2x">'
+        '<img src="assets/a&amp;b.svg"></picture>\n',
+    )
+    html = (tmp_path / "site" / "brand" / "index.html").read_text()
+    assert 'srcset="../assets/x.svg, ../assets/a%26b.svg 2x"' in html
+    assert 'src="../assets/a%26b.svg"' in html
+
+
+@pytest.mark.parametrize(
+    "markup",
+    [
+        '<img alt="x" src="assets/missing.svg">',
+        '<source srcset="assets/x.svg,\n  assets/missing.svg 2x">',
+    ],
+)
+def test_a_broken_raw_html_path_fails_a_strict_build(tmp_path: Path, markup: str) -> None:
     from mkdocs.exceptions import Abort
 
     with pytest.raises(Abort, match="strict mode"):
-        _build_site(tmp_path, '# Brand\n\n<p><img alt="x" src="assets/missing.svg"></p>\n')
+        _build_site(tmp_path, f"# Brand\n\n<p>{markup}</p>\n")
