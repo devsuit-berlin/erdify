@@ -451,8 +451,9 @@ for key, entity_names in drawn.items():  # e.g. "Status ['DRAFT', 'DONE'] ['Orde
     print(key, project.enums[key].values, entity_names)
 ```
 
-- A field uses an enum when the last dotted part of its type
-  (`FieldInfo.type_str`) is an enum key.
+- A field's type (`FieldInfo.type_str`) is matched against enum keys first
+  as a whole, then by its last dotted part. For example, `billing.state`
+  matches `billing.state` if present, falling back to `state`.
 - Keys are those of `enums`, sorted; entity names are those of
   `diagram_edges` endpoints, each once, in entity order.
 - `include_enums=False` (the `no_enums` setting) gives `{}`, as the diagrams

@@ -414,6 +414,36 @@ class TestReviewCases:
 
         assert sorted(entities) == ["billing.models.Address", "shipping.models.Address"]
 
+    def test_filtered_namesakes_do_not_hide_a_sql_table(self, root: Path) -> None:
+        pytest.importorskip("sqlglot")
+        _write(root, {"schema.sql": "CREATE TABLE Address (id INT PRIMARY KEY);\n"})
+
+        entities, _ = parse_models_directory(
+            root, include_patterns=["models.py", "*.sql"], sources=["django"]
+        )
+
+        assert list(entities) == ["Address"]
+        assert entities["Address"].source == "sql"
+
+    @pytest.mark.parametrize("module", ["other.lib", "billing.models"])
+    def test_import_with_one_built_namesake(self, root: Path, module: str) -> None:
+        _write(
+            root,
+            {
+                "shipping/models.py": "from dataclasses import dataclass\n\n\n"
+                "@dataclass\nclass Address:\n    city: str\n",
+                "orders/models.py": "from pydantic import BaseModel\n"
+                f"from {module} import Address\n\n\n"
+                "class Order(BaseModel):\n    address: Address\n",
+            },
+        )
+
+        entities, _ = parse_models_directory(root, sources=["pydantic"])
+
+        assert sorted(entities) == ["Address", "Order"]
+        expected = [("Order", "Address", "address")] if module == "billing.models" else []
+        assert _edges(dict(entities)) == expected
+
     def test_django_model_names_in_any_case(self, tmp_path: Path) -> None:
         _packages(tmp_path, "billing", "shipping")
         profile = (

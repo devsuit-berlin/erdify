@@ -746,8 +746,12 @@ def test_quoted_enum_type_is_drawn(tmp_path: Path) -> None:
         """
         CREATE TYPE "order state" AS ENUM ('new', 'done');
         CREATE TABLE t (id INTEGER PRIMARY KEY, s "order state");
+        CREATE TYPE "billing.state" AS ENUM ('open', 'paid');
+        CREATE TABLE invoice (id INTEGER PRIMARY KEY, state "billing.state");
         """,
         dialect="postgres",
     )
     assert 'enum "order state" as order_state' in generate_plantuml(entities, enums)
     assert '"order state" {' in generate_mermaid(entities, enums)
+    assert 'enum "billing.state" as billing_state' in generate_plantuml(entities, enums)
+    assert '"billing.state" {' in generate_mermaid(entities, enums)

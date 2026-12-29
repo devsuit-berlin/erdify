@@ -185,6 +185,7 @@ class ASTDatabaseParser:
                 self._parse_table_class(class_node, source)
 
         # Entities that are not classes, e.g. SQLAlchemy Core tables (#34, #305).
+        table_files: Dict[str, List[Path]] = {}
         for dialect in self._ctx.all_dialects():
             if self.sources is not None and dialect.kind not in self.sources:
                 continue
@@ -193,6 +194,9 @@ class ASTDatabaseParser:
                     if entity.name not in self._entities:
                         entity.module = module_name(model_file)
                         self._entities[entity.name] = entity
+                        table_files[entity.name] = [model_file]
+                    elif entity.name in table_files and table_files[entity.name][-1] != model_file:
+                        table_files[entity.name].append(model_file)
 
         # Cross-entity adjustments, once every entity is built, Core tables
         # included (e.g. renamed columns that foreign keys elsewhere point at,
@@ -207,6 +211,14 @@ class ASTDatabaseParser:
         # Third pass: apply exclude patterns
         self._apply_exclude_patterns()
         self._warn_replaced_models()
+        for name, paths in table_files.items():
+            if len(paths) > 1 and name in self._entities:
+                files = [self._relative(path) for path in paths]
+                report(
+                    f"Warning: Core table variable {name!r} is defined in "
+                    f"{', '.join(files[:-1])} and {files[-1]}; "
+                    f"only the one in {files[0]} is drawn. Rename one of them."
+                )
 
         return self._entities, self._enums
 
@@ -752,8 +764,11 @@ def parse_models_directory(
         sql_entities, sql_enums = sql_parser.parse()
         parse_errors.extend(sql_parser._parse_errors)
         # A Python model drawn as module.Class (#367) still wins over a SQL
-        # table of its class name.
-        namespaced = {name.rpartition(".")[2] for name in parser._display.values()}
+        # table of its class name. The display map also includes models
+        # left out by --sources, which must not hide a table (#384).
+        namespaced = {
+            name.rpartition(".")[2] for name in parser._display.values() if name in entities
+        }
         for name, entity in sql_entities.items():
             if name not in namespaced:
                 entities.setdefault(name, entity)
