@@ -204,10 +204,7 @@ Not read:
   table to the target's table makes a to-one reference, otherwise it is a
   collection (`uselist=False`: to-one); a self-referential one is a collection
   unless it sets `remote_side=`. `foreign_keys=` and `primaryjoin=` are not
-  read, and `properties=` must be a dict literal. Whether a foreign key
-  points at the target's table is decided by table name, without its schema
-  ([#372](https://github.com/devsuit-berlin/erdify/issues/372); see
-  [`__table_args__`](#__table_args__-is-mostly-not-read)).
+  read, and `properties=` must be a dict literal.
 
 ## Column type aliases
 
