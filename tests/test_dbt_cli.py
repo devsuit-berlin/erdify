@@ -68,6 +68,14 @@ def test_select(capsys: pytest.CaptureFixture[str]) -> None:
     assert "dim_customer" in names and "stg_customers" not in names
 
 
+def test_select_keeps_the_link_to_the_selected_parent(capsys: pytest.CaptureFixture[str]) -> None:
+    args = (DOCS / "manifest.json", "--format", "mermaid", "--dbt-select")
+    assert _run(*args, "path:models/marts/bridge.sql", "path:models/marts/fct_order.sql") == 0
+    out = capsys.readouterr().out
+    assert 'bridge }o--|| fct_order : "order_id"' in out
+    assert "dim_customer" not in out
+
+
 def test_bad_selector_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
     assert _run(DOCS / "manifest.json", "--dbt-select", "mart") == 2
     assert "tag:<tag>" in capsys.readouterr().err

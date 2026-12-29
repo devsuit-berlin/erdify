@@ -423,7 +423,8 @@ for edge in diagram_edges(entities):
   name, and there is no edge without it.
 - A detected link table (`is_link_table`) stays an entity: two edges through
   it (`Post ||--o{ post_tag`, `post_tag }o--|| Tag`), or a star from each
-  parent for three or more keys. `kind` is `link_table`.
+  parent for three or more keys. Excluding `Post` keeps the edge from
+  `post_tag` to `Tag`. `kind` is `link_table`.
 - A declared relationship (`kind` `relationship`) is drawn only between
   entities no foreign-key column or link table connects (a many-to-many one:
   no link table), and the two sides of a bidirectional one are one edge.
