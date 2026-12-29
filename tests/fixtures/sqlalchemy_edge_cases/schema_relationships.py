@@ -48,5 +48,9 @@ replica = Table(
     schema="mart",
 )
 
-Base.registry.map_imperatively(Account, account, properties={"replicas": relationship(Replica)})
-Base.registry.map_imperatively(Replica, replica)
+Base.registry.map_imperatively(
+    Account, account, properties={"replicas": relationship(Replica, back_populates="account")}
+)
+Base.registry.map_imperatively(
+    Replica, replica, properties={"account": relationship(Account, back_populates="replicas")}
+)

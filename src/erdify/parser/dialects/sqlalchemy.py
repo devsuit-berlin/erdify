@@ -168,6 +168,7 @@ class TableDialect(AnnotatedDialect):
         key, so with ``mapped_column("account_id", key="id")`` it references
         ``account_id``.
         """
+        self._table_keys = {_table_key(e) for e in entities.values() if e.source == self.kind}
         self._qualify_foreign_keys(entities)
         self._optional_reverse_references(entities)
         # Only this dialect's tables: SQLModel and SQLAlchemy keep separate
@@ -242,10 +243,8 @@ class TableDialect(AnnotatedDialect):
                     continue
                 own = self._mapped_family(entity, entities)
                 other = self._mapped_family(target_entity, entities)
-                own_tables = _table_targets(own)
-                other_tables = _table_targets(other)
-                if _references_any(other, own_tables, unique=True) and not _references_any(
-                    own, other_tables
+                if self._references_any(other, own, unique=True) and not self._references_any(
+                    own, other
                 ):
                     entity.nullable_relationships.append(attr)
 
@@ -264,25 +263,32 @@ class TableDialect(AnnotatedDialect):
             if owner is not None and owner.source == entity.source
         ]
 
+    def _references_table(self, field: FieldInfo, target: EntityInfo) -> bool:
+        """Prefer an exact table key, including a table without a schema (#372).
 
-def _table_targets(entities: List[EntityInfo]) -> Set[str]:
-    """Match unqualified foreign keys by name, qualified ones by schema and name."""
-    return {name for entity in entities for name in (entity.table_name, _table_key(entity))}
+        A schema may be an expression erdify cannot read. If there is no
+        exact match, fall back to the table name when one schema is missing,
+        but never match two different known schemas.
+        """
+        if not field.foreign_table:
+            return False
+        key = field.foreign_table.rpartition(".")[0]
+        if key in self._table_keys:
+            return key == _table_key(target)
+        schema, _, table = key.rpartition(".")
+        return table == target.table_name and (not schema or not target.schema)
 
-
-def _references_any(owners: List[EntityInfo], tables: Set[str], unique: bool = False) -> bool:
-    """Whether a foreign key of ``owners`` references one of ``tables``.
-
-    With ``unique``, only a unique or primary-key foreign key counts: the
-    other side of a one-to-one.
-    """
-    return any(
-        f.foreign_table
-        and f.foreign_table.rpartition(".")[0] in tables
-        and (not unique or f.is_unique or f.is_primary_key)
-        for owner in owners
-        for f in owner.fields
-    )
+    def _references_any(
+        self, owners: List[EntityInfo], targets: List[EntityInfo], unique: bool = False
+    ) -> bool:
+        """With ``unique``, count only the other end of a one-to-one."""
+        return any(
+            self._references_table(f, target)
+            for owner in owners
+            for f in owner.fields
+            if not unique or f.is_unique or f.is_primary_key
+            for target in targets
+        )
 
 
 class SQLModelDialect(TableDialect):
@@ -732,6 +738,10 @@ class SQLAlchemyDialect(TableDialect):
         """The metadata an entity's table is on: its source, or SQLModel's for a Core table."""
         return "sqlmodel" if self._sqlmodel_core.get(id(entity)) is entity else entity.source
 
+    def _references(self, entity: EntityInfo, target: EntityInfo) -> List[FieldInfo]:
+        """The foreign-key columns of ``entity`` that reference ``target``."""
+        return [f for f in entity.fields if f.is_foreign_key and self._references_table(f, target)]
+
     def _add_properties(
         self, entity: EntityInfo, properties: ast.Dict, entities: Mapping[str, EntityInfo]
     ) -> None:
@@ -759,7 +769,7 @@ class SQLAlchemyDialect(TableDialect):
             if target == entity.name:
                 # Self-referential: one-to-many unless remote_side= names the
                 # referenced side; naming the foreign-key columns keeps it one-to-many.
-                own = _references(entity, entity)
+                own = self._references(entity, entity)
                 remote = options.get("remote_side")
                 names = _column_names(remote) if remote is not None else set()
                 on_foreign_key = bool(names) and names <= {f.name for f in own}
@@ -767,7 +777,7 @@ class SQLAlchemyDialect(TableDialect):
                     own if remote is not None and not on_foreign_key else []
                 )
             elif target_entity is not None:
-                references = _references(entity, target_entity)
+                references = self._references(entity, target_entity)
             else:
                 references = []
             explicit = uselist.value if isinstance(uselist, ast.Constant) else None
@@ -991,16 +1001,6 @@ def _unset(value: ast.expr) -> bool:
     if isinstance(value, ast.Constant):
         return value.value is None
     return isinstance(value, (ast.List, ast.Tuple)) and not value.elts
-
-
-def _references(entity: EntityInfo, target: EntityInfo) -> List[FieldInfo]:
-    """The foreign-key columns of ``entity`` that reference ``target``."""
-    tables = _table_targets([target])
-    return [
-        f
-        for f in entity.fields
-        if f.is_foreign_key and f.foreign_table and f.foreign_table.rpartition(".")[0] in tables
-    ]
 
 
 def _relationship_target(call: ast.Call) -> str | None:
