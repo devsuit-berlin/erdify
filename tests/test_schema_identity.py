@@ -114,7 +114,9 @@ class TestSqlTables:
         assert _fk_targets(entities)["customer"] == ["core.customer.id"]
         assert _edges(entities) == []
 
-    def test_ambiguous_unqualified_reference_draws_no_edge(self, tmp_path: Path) -> None:
+    def test_ambiguous_unqualified_reference_draws_no_edge(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
         entities = _sql(
             tmp_path,
             "CREATE TABLE core.customer (id INT PRIMARY KEY);\n"
@@ -124,6 +126,7 @@ class TestSqlTables:
 
         assert _fk_targets(entities)["sale"] == ["customer.id"]
         assert _edges(entities) == []
+        assert "ambiguous foreign key" not in capsys.readouterr().err.lower()
 
     def test_schema_and_table_fold_like_the_dialect(self, tmp_path: Path) -> None:
         entities = _sql(

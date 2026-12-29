@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from typing import Dict, Iterable, List, Literal, Mapping, Tuple
 
 from .config import EntityInfo, FieldInfo
+from .messages import report
 
 #: What an edge stands for (:attr:`Edge.kind`).
 EdgeKind = Literal["foreign_key", "link_table", "relationship"]
@@ -147,6 +148,17 @@ _ONE = EdgeEnd(optional=False, many=False)
 _Rel = Tuple[EntityInfo, str, str, str]  # (entity, target, kind, attribute)
 
 
+def warn_ambiguous_foreign_keys(entities: Mapping[str, EntityInfo]) -> None:
+    """Report each unresolved namesake once per field, before rendering any formats."""
+    if not any("." in name for name in entities):
+        return
+    builder = _EdgeBuilder(entities)
+    for entity in entities.values():
+        for field in entity.fields:
+            if field.is_foreign_key:
+                builder._fk_target(entity, field, report_ambiguity=True)
+
+
 class _EdgeBuilder:
     """Works out the edges of :func:`diagram_edges` for one set of entities."""
 
@@ -219,7 +231,9 @@ class _EdgeBuilder:
         parent = EdgeEnd(optional=field.is_nullable, many=False)
         return child, parent
 
-    def _fk_target(self, entity: EntityInfo, field: FieldInfo) -> EntityInfo | None:
+    def _fk_target(
+        self, entity: EntityInfo, field: FieldInfo, *, report_ambiguity: bool = False
+    ) -> EntityInfo | None:
         """The entity the foreign-key column ``field`` of ``entity`` references.
 
         ``foreign_table`` is ``table.column`` or ``schema.table.column``. With
@@ -275,12 +289,24 @@ class _EdgeBuilder:
             if len(near) == 1:
                 return near[0]
             others = [e for e in unqualified if e not in namesakes]
-            # Which namesake is meant can't be told: none rather than a guess.
-            return others[0] if others else None
-        if unqualified:
+            if others:
+                return others[0]
+        elif unqualified:
             return unqualified[0]
-        in_schema = [e for e in candidates if e.schema == entity.schema]
-        return in_schema[0] if in_schema else None
+        else:
+            in_schema = [e for e in candidates if e.schema == entity.schema]
+            if in_schema:
+                return in_schema[0]
+            namesakes = candidates
+
+        if report_ambiguity and _namesakes(namesakes) and all(e.source != "sql" for e in namesakes):
+            choices = ", ".join(e.name for e in namesakes)
+            report(
+                f"Warning: ambiguous foreign key {entity.name}.{field.name} "
+                f"references {field.foreign_table!r}, which could mean {choices}. "
+                "No edge is drawn."
+            )
+        return None
 
     def _connected_pairs(self) -> "set[frozenset[str]]":
         """Compute entity-name pairs already connected by a foreign-key column."""

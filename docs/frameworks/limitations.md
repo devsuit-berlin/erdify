@@ -367,6 +367,7 @@ name therefore share one field in the diagram.
 | Non-literal `CompositePrimaryKey(*names)` arguments | No implicit `id` is added, but no column is marked as the primary key |
 | `__table_args__` (composite FKs, composite `UniqueConstraint`, partial or non-unique `Index`) | Not read; single-column `UniqueConstraint` / unique `Index` and `"schema"` are read |
 | A reference to a model name defined in several modules that its file neither defines nor imports (`address: Address` with no `from billing.models import Address`) | Not drawn; a warning on stderr names the candidates. Same-name model classes are otherwise kept apart as `module.Class` ([#367](https://github.com/devsuit-berlin/erdify/issues/367)) |
+| A foreign key by table name that cannot distinguish same-name model classes | No edge. A warning on stderr names the field and candidates ([#438](https://github.com/devsuit-berlin/erdify/issues/438)) |
 | A model class and a same-name class that is not a model (a plain class) in another module | Only the one scanned last is kept; a model hidden this way is reported on stderr |
 | Same-name model classes when one of them extends a namesake (`class Item(Item)`) | Not kept apart: the namesake handling below (`class Item(Item)`) applies, and the others collapse to the class scanned last |
 | Same-name model classes defined under a module-level `if` / `try` | Not kept apart: only top-level definitions are. Without top-level namesakes the class scanned last is kept, with a warning on stderr; next to them it stays a separate entity under its plain name |
