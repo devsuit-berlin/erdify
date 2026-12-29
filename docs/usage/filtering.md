@@ -146,6 +146,9 @@ model references. If your models follow a database-like naming convention, pass
 - a field named **`id`** → **primary key**
 - a field named **`<x>_id`** → **foreign key** targeting table **`<x>`**
 
+Leading underscores of a dataclass field are ignored when the target is derived:
+`_user_id` is a foreign key to `user`, and `_id` is a plain column.
+
 ```bash
 # Plain columns (default)
 erdify ./src/schemas
