@@ -200,6 +200,10 @@ class DataclassDialect(_FieldMergeDialect):
     kind = "dataclass"
     keyless = True
 
+    def accepts_member_name(self, name: str) -> bool:
+        # dataclasses.fields() includes underscore-prefixed names.
+        return True
+
     def detect(self, class_node: ast.ClassDef) -> bool:
         return self._is_dataclass(class_node)
 

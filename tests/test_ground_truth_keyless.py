@@ -98,9 +98,7 @@ def _template_sources() -> list[Snippet]:
 
 
 # erdify output that differs from the library, pending a fix.
-KNOWN_DIFFERENCES = {
-    "dataclass_private_field": "#341: a dataclass field starting with an underscore is not drawn",
-}
+KNOWN_DIFFERENCES: dict[str, str] = {}
 
 # Documented in docs/frameworks/limitations.md; strict xfails, so that the
 # page is updated once one is supported.
