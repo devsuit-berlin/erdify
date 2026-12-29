@@ -226,16 +226,16 @@ class PlantUMLGenerator(_ERGenerator):
         qualified = f"{entity.schema}.{entity.table_name}" if entity.schema else None
         if entity.name == qualified:
             return entity.name
+        if self._namesakes is None:
+            self._namesakes = _namesake_names(self.entities.values())
+        if entity.name in self._namesakes:
+            return entity.name
         if self._table_schemas is None:
             self._table_schemas = {}
             for e in self.entities.values():
                 self._table_schemas.setdefault(e.table_name.lower(), set()).add(e.schema)
         if qualified and len(self._table_schemas[entity.table_name.lower()]) > 1:
             return qualified
-        if self._namesakes is None:
-            self._namesakes = _namesake_names(self.entities.values())
-        if entity.name in self._namesakes:
-            return entity.name
         return entity.table_name
 
     def _generate_entity(self, entity: EntityInfo) -> List[str]:
@@ -481,15 +481,12 @@ def _namesake_names(entities: Iterable[EntityInfo]) -> Set[str]:
     ``shipping.models.Address`` drawing the table ``address`` in the same
     schema would otherwise both be titled ``address``.
     """
-    by_title: Dict[Tuple[str | None, str], List[str]] = {}
+    by_title: Dict[Tuple[str | None, str, str], List[str]] = {}
     for e in entities:
-        by_title.setdefault((e.schema, e.table_name.lower()), []).append(e.name)
-    found: Set[str] = set()
-    for names in by_title.values():
-        dotted = [n for n in names if "." in n]
-        if len(dotted) > 1 and len({n.rpartition(".")[2] for n in dotted}) == 1:
-            found.update(dotted)
-    return found
+        module, _, name = e.name.rpartition(".")
+        if module:
+            by_title.setdefault((e.schema, e.table_name.lower(), name), []).append(e.name)
+    return {name for group in by_title.values() if len(group) > 1 for name in group}
 
 
 def generate_plantuml(

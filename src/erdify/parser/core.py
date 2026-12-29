@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Callable, Dict, List, Mapping, Tuple
 
 from ..config import EntityInfo, EnumInfo, is_structural_link_table, normalize_key_uniqueness
+from ..edges import warn_ambiguous_foreign_keys
 from ..messages import report
 from .aliases import AliasResolver
 from .common import is_enum_class, is_module_file, module_name, original_class_name
@@ -779,6 +780,7 @@ def parse_models_directory(
     if strict and parse_errors:
         raise ModelParseError(parse_errors)
 
+    warn_ambiguous_foreign_keys(entities)
     return entities, enums
 
 

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A foreign key that cannot distinguish same-name models now reports the
+  field and candidate classes on stderr. It still draws no edge
+  ([#438](https://github.com/devsuit-berlin/erdify/issues/438)).
 - Django default table names now respect aliased `AppConfig` imports and
   Python's method resolution order for local config classes
   ([#284](https://github.com/devsuit-berlin/erdify/issues/284)).
@@ -19,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Output changes
 
+- PlantUML uses module-qualified names for same-name classes whose titles
+  still collide after adding the schema. Regenerate affected diagrams once
+  for `--check` to pass ([#438](https://github.com/devsuit-berlin/erdify/issues/438)).
 - Django tables can gain a different app label prefix for aliased or
   multiply inherited configs. Regenerate affected diagrams once for
   `--check` to pass

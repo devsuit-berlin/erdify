@@ -358,7 +358,9 @@ class TestReviewCases:
         kind = next(f for f in entities["Invoice"].fields if f.name == "kind")
         assert kind.default_value == "billing.models.Address.KIND"
 
-    def test_a_same_module_key_wins_among_same_table_models(self, root: Path) -> None:
+    def test_a_same_module_key_wins_among_same_table_models(
+        self, root: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
         _write(
             root,
             {
@@ -375,6 +377,7 @@ class TestReviewCases:
             ("Invoice", "billing.models.Address", "address_id"),
             ("Parcel", "shipping.models.Address", "address_id"),
         ]
+        assert "ambiguous" not in capsys.readouterr().err.lower()
 
     def test_base_classes_defined_in_two_modules(self, tmp_path: Path) -> None:
         _packages(tmp_path, "a", "b")
@@ -864,7 +867,45 @@ class TestReleaseAudit:
         assert 'entity "billing.models.Address" as billing_models_Address {' in plantuml
         assert 'entity "shipping.models.Address" as shipping_models_Address {' in plantuml
 
-    def test_a_key_that_cannot_tell_the_namesakes_apart_draws_no_edge(self, root: Path) -> None:
+    @pytest.mark.parametrize(
+        ("schema", "billing", "shipping"),
+        [
+            ("crm", "billing.models.Address", "shipping.models.Address"),
+            ("sales", "crm.address", "sales.address"),
+        ],
+    )
+    def test_plantuml_titles_after_schema_qualification(
+        self, schema: str, billing: str, shipping: str
+    ) -> None:
+        entities = {
+            name: EntityInfo(name=name, table_name="address", schema=owner)
+            for name, owner in (
+                ("billing.models.Address", "crm"),
+                ("shipping.models.Address", schema),
+                ("PlainAddress", None),
+            )
+        }
+
+        plantuml = generate_plantuml(entities)
+
+        assert f'entity "{billing}" as billing_models_Address {{' in plantuml
+        assert f'entity "{shipping}" as shipping_models_Address {{' in plantuml
+        assert 'entity "address" as PlainAddress {' in plantuml
+
+    def test_two_sets_of_namesakes_share_one_table(self) -> None:
+        names = ("billing.Address", "shipping.Address", "legacy.Location", "archive.Location")
+        entities = {
+            name: EntityInfo(name=name, table_name="address", schema="crm") for name in names
+        }
+
+        plantuml = generate_plantuml(entities)
+
+        for name in names:
+            assert f'entity "{name}" as ' in plantuml
+
+    def test_a_key_that_cannot_tell_the_namesakes_apart_draws_no_edge(
+        self, root: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
         _write(
             root,
             {
@@ -877,10 +918,75 @@ class TestReleaseAudit:
 
         # Order is in neither module: which Address is meant can't be told.
         assert _edges(dict(entities)) == []
+        err = capsys.readouterr().err
+        assert err.lower().count("ambiguous") == 1
+        assert "address_id" in err
+        assert "billing.models.Address" in err
+        assert "shipping.models.Address" in err
+
+    @pytest.mark.parametrize("schema", [None, "crm"])
+    def test_foreign_key_without_a_matching_module_or_schema(
+        self, root: Path, schema: str | None, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        address = (
+            "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n"
+            "class Base(DeclarativeBase): pass\n"
+            "class Address(Base):\n"
+            '    __tablename__ = "address"\n'
+            "    id: Mapped[int] = mapped_column(primary_key=True)\n"
+        )
+        if schema:
+            address += f'    __table_args__ = {{"schema": "{schema}"}}\n'
+        _write(
+            root,
+            {
+                "billing/models.py": address,
+                "shipping/models.py": address,
+                "orders/models.py": (
+                    "from sqlalchemy import ForeignKey\n"
+                    "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n"
+                    "class Base(DeclarativeBase): pass\n"
+                    "class Order(Base):\n"
+                    '    __tablename__ = "orders"\n'
+                    "    id: Mapped[int] = mapped_column(primary_key=True)\n"
+                    '    address_id: Mapped[int] = mapped_column(ForeignKey("address.id"))\n'
+                ),
+            },
+        )
+        entities, _ = parse_models_directory(root)
+        assert _edges(dict(entities)) == []
+        assert "Order.address_id" in capsys.readouterr().err
+
+    def test_same_app_key_needs_no_warning(self, capsys: pytest.CaptureFixture[str]) -> None:
+        from erdify.config import FieldInfo
+        from erdify.edges import warn_ambiguous_foreign_keys
+
+        entities = {
+            f"{app}.models.Address": EntityInfo(
+                name=f"{app}.models.Address", table_name="address", source="django", app=app
+            )
+            for app in ("billing", "shipping")
+        }
+        entities["Order"] = EntityInfo(
+            name="Order",
+            table_name="orders",
+            source="django",
+            app="billing",
+            fields=[
+                FieldInfo("address_id", "int", is_foreign_key=True, foreign_table="address.id")
+            ],
+        )
+
+        warn_ambiguous_foreign_keys(entities)
+        assert _edges(entities) == [("Order", "billing.models.Address", "address_id")]
+        assert "ambiguous" not in capsys.readouterr().err.lower()
 
 
-def test_namesakes_no_module_decides_fall_back_to_a_sql_table_of_the_name() -> None:
+def test_namesakes_no_module_decides_fall_back_to_a_sql_table_of_the_name(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     from erdify.config import FieldInfo
+    from erdify.edges import warn_ambiguous_foreign_keys
 
     def address(name: str, module: str | None, source: str) -> EntityInfo:
         return EntityInfo(name=name, table_name="address", module=module, source=source)
@@ -895,4 +1001,6 @@ def test_namesakes_no_module_decides_fall_back_to_a_sql_table_of_the_name() -> N
         "Order": EntityInfo(name="Order", table_name="order", module="orders.models", fields=[fk]),
     }
 
+    warn_ambiguous_foreign_keys(entities)
     assert _edges(entities) == [("Order", "address", "address_id")]
+    assert not capsys.readouterr().err

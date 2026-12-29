@@ -94,15 +94,15 @@ Entities appear, but the diagram has no lines.
 6. **Same-name classes in several modules?** Two model classes called
    `Address` are separate entities, `billing.models.Address` and
    `shipping.models.Address` (the Mermaid / HTML box names, the JSON `name`,
-   `--exclude`; PlantUML titles a box by its table name, or by `module.Class`
-   when they draw the same table name). A reference to `Address` in a file
+   `--exclude`). PlantUML uses `module.Class` when the table names still
+   collide after schema qualification. A reference to `Address` in a file
    that neither defines nor imports one of them can't be told apart: it is not
    drawn, and erdify names the candidates on stderr. Import the class you
    mean. A foreign key by table name (`address_id`) goes to the one in the
-   referencing model's module, else its Django app; from a third module it
-   draws no edge, without a warning, unless another table of that name (a
-   SQL table) is drawn. A model replaced by a same-name class that is not a
-   model is reported on stderr too.
+   referencing model's module, else its Django app, else another entity
+   drawing the table (a SQL table). If the key still cannot distinguish the
+   models, erdify names the field and candidates on stderr and draws no edge.
+   A model replaced by a same-name class that is not a model is reported on stderr too.
 7. **A Snowflake or other warehouse schema?** Its DDL often declares no
    foreign keys, so there are no lines to draw. If dbt builds it, draw the
    [dbt project](frameworks/dbt.md) instead. A dbt project without lines has

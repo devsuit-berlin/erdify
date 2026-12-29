@@ -191,6 +191,9 @@ OTHER_FILE = "an alias from another file of the test"
 COMPLETED = "a source the test completes with a parameter"
 TEMPLATE = "a str.format template"
 EXPECTED_UNLOADABLE = {
+    "test_namespaces.py::TestReleaseAudit.test_foreign_key_without_a_matching_module_or_schema": (
+        "one file of a multi-file source (#438): both address tables are in other modules"
+    ),
     **{
         f"test_namespaces.py::TestFrameworks.{test}": (
             "one file of a multi-file source (#367): it imports from the other files"

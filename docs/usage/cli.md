@@ -418,7 +418,9 @@ for edge in diagram_edges(entities):
   schemas, none preferred), gives no edge. Of same-name model classes in
   several modules (`module.Class`) drawing the table, it is the one in the
   referencing entity's module, else its Django app, else another entity
-  drawing that table (a SQL table); with none of these, there is no edge.
+  drawing that table (a SQL table). If the key still cannot distinguish the
+  models, erdify reports the field and candidates on stderr during parsing
+  and draws no edge.
   When `FieldInfo.foreign_entity` is set (dbt), the target is the entity of that
   name, and there is no edge without it.
 - A detected link table (`is_link_table`) stays an entity: two edges through
