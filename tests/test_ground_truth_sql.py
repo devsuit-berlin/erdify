@@ -149,7 +149,10 @@ EXPECTED_REJECTED = {
             "copy_of_a_table_without_readable_columns_names_it.ddl",
         )
     },
-    "test_sql_derived_tables.py::test_mysql_adds_the_selected_columns_to_the_column_list.ddl": (
+    "test_sql_derived_tables.py::test_ctas_with_a_column_list.ddl": (
+        "a column list together with AS SELECT, which SQLite doesn't allow"
+    ),
+    "test_sql_derived_tables.py::test_ctas_column_list_renames_selected_columns.ddl": (
         "a column list together with AS SELECT, which SQLite doesn't allow"
     ),
     "test_sql_derived_tables.py::test_ctas_with_an_unsupported_tail_is_reported.ddl": (

@@ -552,8 +552,8 @@ class SqlSchemaParser:
                     ]
         if not found and query is not None:
             found = [(key, name, None, None) for key, name in self._selected(entity, query, exp)]
-        elif query is not None and type(self._dialect).__name__ == "MySQL":
-            # MySQL adds the selected columns the list doesn't define.
+        elif query is not None and type(self._dialect).__name__ in ("MySQL", "SingleStore"):
+            # Other MySQL dialects (Doris, StarRocks) use the list to rename columns.
             listed = {key.lower() for key, _, _, _ in found}
             found += [
                 (key, name, None, None)
@@ -602,13 +602,14 @@ class SqlSchemaParser:
 
         A clone has every constraint of its source, and so has Snowflake's
         ``LIKE``. ``LIKE`` elsewhere never copies foreign keys, and in
-        PostgreSQL it copies keys only with ``INCLUDING INDEXES`` / ``ALL`` and
+        PostgreSQL dialects it copies keys only with ``INCLUDING INDEXES`` / ``ALL`` and
         defaults only with ``INCLUDING DEFAULTS`` / ``ALL``.
         """
-        dialect = type(self._dialect).__name__.lower()
-        if isinstance(clause, exp.Clone) or dialect == "snowflake":
+        from sqlglot.dialects.postgres import Postgres
+
+        if isinstance(clause, exp.Clone) or type(self._dialect).__name__.lower() == "snowflake":
             return True, True, True
-        if dialect not in ("postgres", "redshift"):
+        if not isinstance(self._dialect, Postgres):
             return True, False, True
         options = {
             str(o.args["value"].name).upper(): str(o.this).upper() == "INCLUDING"

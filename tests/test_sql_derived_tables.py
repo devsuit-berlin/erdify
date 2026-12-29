@@ -93,13 +93,12 @@ def test_mysql_like_copies_keys_but_no_foreign_keys(tmp_path: Path) -> None:
     assert not b.fields[2].is_foreign_key
 
 
+@pytest.mark.parametrize("dialect", ["postgres", "redshift", "risingwave", "materialize"])
 @pytest.mark.parametrize(("option", "keys"), [("", False), (" including all", True)])
 def test_postgres_like_copies_keys_only_including_indexes(
-    tmp_path: Path, option: str, keys: bool
+    tmp_path: Path, dialect: str, option: str, keys: bool
 ) -> None:
-    b = _parse(tmp_path, BASE + f"create table b (a int, like keep{option}, z int);", "postgres")[
-        "b"
-    ]
+    b = _parse(tmp_path, BASE + f"create table b (a int, like keep{option}, z int);", dialect)["b"]
     assert _names(b) == ["a", "id", "email", "boss_id", "z"]
     assert b.fields[1].is_primary_key is keys and b.fields[2].is_unique is keys
     assert not b.fields[1].is_nullable  # NOT NULL is always copied
@@ -113,6 +112,8 @@ def test_postgres_like_copies_keys_only_including_indexes(
         ("postgres", " including defaults", "5"),
         ("postgres", " including all", "5"),
         ("postgres", " including all excluding defaults", None),
+        ("risingwave", "", None),
+        ("materialize", "", None),
         ("redshift", "", None),
         ("redshift", " including defaults", "5"),
         ("snowflake", "", "5"),
@@ -223,10 +224,23 @@ def test_copy_of_a_table_without_readable_columns_names_it(
     assert "table 'c' is skipped: no known columns in b" in capsys.readouterr().err
 
 
-def test_mysql_adds_the_selected_columns_to_the_column_list(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("dialect", "expected"),
+    [
+        ("mysql", ["pk", "id", "email"]),
+        ("singlestore", ["pk", "id", "email"]),
+        ("postgres", ["pk", "id"]),
+    ],
+)
+def test_ctas_with_a_column_list(tmp_path: Path, dialect: str, expected: list[str]) -> None:
     ddl = BASE + "create table b (pk int primary key, id int) as select id, email from keep;"
-    assert _names(_parse(tmp_path, ddl, "mysql")["b"]) == ["pk", "id", "email"]
-    assert _names(_parse(tmp_path, ddl, "postgres")["b"]) == ["pk", "id"]
+    assert _names(_parse(tmp_path, ddl, dialect)["b"]) == expected
+
+
+@pytest.mark.parametrize("dialect", ["postgres", "doris", "starrocks"])
+def test_ctas_column_list_renames_selected_columns(tmp_path: Path, dialect: str) -> None:
+    ddl = BASE + "create table b (alias_id) as select id from keep;"
+    assert _names(_parse(tmp_path, ddl, dialect)["b"]) == ["alias_id"]
 
 
 def test_untyped_column_of_a_plain_table(tmp_path: Path) -> None:

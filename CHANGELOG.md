@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `CREATE TABLE … LIKE` now follows PostgreSQL's copy options for sqlglot
+  dialects derived from PostgreSQL, including RisingWave and Materialize.
+  SingleStore now follows MySQL for `CREATE TABLE … AS SELECT` with a column list
+  ([#407](https://github.com/devsuit-berlin/erdify/issues/407)).
+
+### Output changes
+
+- In PostgreSQL dialects, copied columns can lose primary keys, unique keys
+  and defaults that the `LIKE` clause did not request. SingleStore tables can
+  gain selected columns missing from the column list
+  ([#407](https://github.com/devsuit-berlin/erdify/issues/407)).
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed
