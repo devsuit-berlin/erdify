@@ -279,6 +279,7 @@ class SqlSchemaParser:
             ) from e
 
         statements: list[object] = []
+        defined: set[TableId] = set()
         self._parse_errors = []
         self._entities, self._tables, self._id_of, self._made_by = {}, {}, {}, {}
         self._by_table, self._by_lower = {}, {}
@@ -298,7 +299,16 @@ class SqlSchemaParser:
             for chunk in _split_statements(tokens, sqlglot.TokenType.SEMICOLON):
                 try:
                     chunk, indexes = _plain_hybrid_table(chunk, text)
-                    statements.extend(self._parse_statement(chunk, text, dialect, exp))
+                    parsed = self._parse_statement(chunk, text, dialect, exp)
+                    if len(parsed) == 1 and isinstance(parsed[0], exp.Create):
+                        create = parsed[0]
+                        if (create.args.get("kind") or "").upper() == "TABLE":
+                            tid = self._table_id(self._table_node(create, exp))
+                            # Skip both passes and any inline indexes of a hybrid table.
+                            if create.args.get("exists") and tid in defined:
+                                continue
+                            defined.add(tid)
+                    statements.extend(parsed)
                     for index in indexes:
                         statements.extend(dialect.parse(index))
                 except Exception as err:

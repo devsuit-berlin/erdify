@@ -74,3 +74,15 @@ def test_other_statements_ending_in_hybrid_are_read_as_they_are(
     ddl = f"{statement};\ncreate table T (ID NUMBER PRIMARY KEY);"
     assert list(_parse(tmp_path, ddl)) == ["T"]  # strict: a parse error would raise
     assert caplog.text == ""
+
+
+def test_if_not_exists_skips_inline_indexes_only_for_the_existing_table(tmp_path: Path) -> None:
+    ddl = """
+    CREATE HYBRID TABLE A.T (ID NUMBER PRIMARY KEY, X NUMBER, Y NUMBER);
+    CREATE HYBRID TABLE IF NOT EXISTS A.T (ID NUMBER PRIMARY KEY, X NUMBER, INDEX IX (X));
+    CREATE HYBRID TABLE IF NOT EXISTS B.T (ID NUMBER PRIMARY KEY, X NUMBER, INDEX IX (X));
+    CREATE INDEX IY ON A.T (Y);
+    """
+    tables = _parse(tmp_path, ddl)
+    assert [f.name for f in tables["A.T"].fields if f.index] == ["Y"]
+    assert [f.name for f in tables["B.T"].fields if f.index] == ["X"]

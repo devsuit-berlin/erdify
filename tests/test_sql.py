@@ -755,3 +755,18 @@ def test_quoted_enum_type_is_drawn(tmp_path: Path) -> None:
     assert '"order state" {' in generate_mermaid(entities, enums)
     assert 'enum "billing.state" as billing_state' in generate_plantuml(entities, enums)
     assert '"billing.state" {' in generate_mermaid(entities, enums)
+
+
+def test_if_not_exists_keeps_the_first_definition(tmp_path: Path) -> None:
+    entities, _ = _parse_sql(
+        tmp_path,
+        """
+        CREATE TABLE parent (id INTEGER PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS child (pid INTEGER REFERENCES parent(id));
+        CREATE TABLE IF NOT EXISTS CHILD (other INTEGER);
+        """,
+        dialect="sqlite",
+    )
+    (field,) = entities["child"].fields
+    assert field.name == "pid"
+    assert field.foreign_table == "parent.id"
