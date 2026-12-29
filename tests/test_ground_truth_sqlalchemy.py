@@ -364,6 +364,28 @@ def test_edge_case_matches_sqlalchemy(path: Path, tmp_path: Path) -> None:
     _check(path.stem, path.read_text(encoding="utf-8"), tmp_path, strict=True)
 
 
+@pytest.mark.parametrize(
+    ("fixture", "names"),
+    [
+        ("schema_unqualified_relationships.py", ("Parent", "Child")),
+        ("schema_relationships.py", ("Customer", "Account", "Replica")),
+    ],
+)
+def test_relationships_with_unreadable_schema(
+    fixture: str, names: tuple[str, ...], tmp_path: Path
+) -> None:
+    """A computed schema is not read, but literal foreign keys still identify related tables."""
+    source = (EDGE_CASES_DIR / fixture).read_text(encoding="utf-8")
+    source = 'SCHEMA = str("core")\n' + source.replace('"core"', "SCHEMA")
+    expected = sqlalchemy_ref.load(source)
+    assert not expected.checks
+    actual = _erdify(source, tmp_path)
+    for name in names:
+        if expected.tables[name].schema == "core":
+            assert actual.tables[name].schema is None
+        assert actual.tables[name].relationships == expected.tables[name].relationships
+
+
 @pytest.mark.parametrize("snippet", [_param(s.id, s) for s in SNIPPETS])
 def test_snippet_matches_sqlalchemy(snippet: Snippet, tmp_path: Path) -> None:
     _check(snippet.id, snippet.source, tmp_path)
