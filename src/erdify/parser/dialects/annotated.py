@@ -207,9 +207,9 @@ class AnnotatedDialect(Dialect):
         if self.ctx.infer_keys and self.keyless:
             if field_name == "id":
                 is_primary_key = True
-            elif field_name.endswith("_id") and field_name != "_id":
+            elif (name := field_name.lstrip("_")).endswith("_id"):
                 is_foreign_key = True
-                foreign_table = f"{field_name[: -len('_id')]}.id"
+                foreign_table = f"{name[: -len('_id')]}.id"
 
         # Extract default value
         default_value = self._extract_default_value(node)
