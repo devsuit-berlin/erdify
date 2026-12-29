@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   parent when `--exclude` or `--dbt-select` filters out the other one
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
 
+- erdify now warns when SQLAlchemy Core tables in different files share
+  a variable name and only the first table is drawn
+  ([#313](https://github.com/devsuit-berlin/erdify/issues/313)).
+
 ### Output changes
 
 - Diagrams where one parent of a two-key link table is missing (filtered
