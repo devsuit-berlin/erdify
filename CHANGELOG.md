@@ -8,12 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- SQLAlchemy relationship inference now distinguishes same-name tables in
+  different schemas when a foreign key names a schema or inherits one from
+  `MetaData` ([#372](https://github.com/devsuit-berlin/erdify/issues/372)).
 
 - A link table with two foreign keys keeps its relationship to the remaining
   parent when `--exclude` or `--dbt-select` filters out the other one
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
 
 ### Output changes
+- With same-name tables in different schemas, JSON can now show a collection
+  for a `map_imperatively()` relationship or mark a reverse one-to-one as
+  optional. Regenerate affected files once for `--check` to pass
+  ([#372](https://github.com/devsuit-berlin/erdify/issues/372)).
 
 - Diagrams where one parent of a two-key link table is missing (filtered
   out or not scanned) can gain a link-table edge in PlantUML, Mermaid, JSON
