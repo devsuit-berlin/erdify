@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A SQL table is no longer hidden when `--sources` filters out all
+  same-name Python models in different modules
+  ([#384](https://github.com/devsuit-berlin/erdify/issues/384)).
 - SQL columns with a quoted enum type such as `"billing.state"` now use the
   exact enum name before trying `state` ([#336](https://github.com/devsuit-berlin/erdify/issues/336)).
 
@@ -25,6 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Output changes
 
+- Mixed Python and SQL diagrams can regain tables hidden by filtered
+  models. Regenerate affected files once for `--check` to pass
+  ([#384](https://github.com/devsuit-berlin/erdify/issues/384)).
 - Diagrams can now include previously missing enums with dots in their
   names. JSON `used_by` reflects the same match. Regenerate affected files
   once for `--check` to pass ([#336](https://github.com/devsuit-berlin/erdify/issues/336)).

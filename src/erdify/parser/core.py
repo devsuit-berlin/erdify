@@ -764,8 +764,11 @@ def parse_models_directory(
         sql_entities, sql_enums = sql_parser.parse()
         parse_errors.extend(sql_parser._parse_errors)
         # A Python model drawn as module.Class (#367) still wins over a SQL
-        # table of its class name.
-        namespaced = {name.rpartition(".")[2] for name in parser._display.values()}
+        # table of its class name. The display map also includes models
+        # left out by --sources, which must not hide a table (#384).
+        namespaced = {
+            name.rpartition(".")[2] for name in parser._display.values() if name in entities
+        }
         for name, entity in sql_entities.items():
             if name not in namespaced:
                 entities.setdefault(name, entity)
