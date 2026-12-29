@@ -99,12 +99,12 @@ def _app_configs(apps_file: Path) -> Dict[str, ast.ClassDef]:
             for alias in node.names:
                 name = alias.asname or alias.name.partition(".")[0]
                 config_names.discard(name)
-                # Earlier subclasses still inherit from the original class.
-                if (
-                    isinstance(node, ast.ImportFrom)
-                    and not node.level
-                    and node.module in ("django.apps", "django.apps.config")
-                    and alias.name == "AppConfig"
+                if not isinstance(node, ast.ImportFrom) or alias.name != "AppConfig":
+                    continue
+                # Custom bases can keep the name AppConfig. Only follow aliases
+                # when the import is known to come from Django.
+                if name == "AppConfig" or (
+                    not node.level and node.module in ("django.apps", "django.apps.config")
                 ):
                     config_names.add(name)
         elif isinstance(node, ast.ClassDef):

@@ -215,11 +215,20 @@ class TestDjangoDefaultTableNames:
         [
             ("from django.apps import AppConfig as Config", "Config", "store"),
             ("import django.apps as apps", "apps.AppConfig", "store"),
+            ("from core.base import AppConfig", "AppConfig", "store"),
+            ("from .base import AppConfig as AppConfig", "AppConfig", "store"),
+            ("from other import Base as AppConfig", "AppConfig", "shop"),
+            ("from .django.apps import AppConfig as Config", "Config", "shop"),
             ("from other import AppConfig as Config", "Config", "shop"),
         ],
     )
     def test_app_config_alias(self, tmp_path: Path, imports: str, base: str, expected: str):
-        apps_py = f'{imports}\n\nclass ShopConfig({base}):\n    label = "store"\n'
+        apps_py = (
+            f"{imports}\n\nclass ShopConfig({base}):\n"
+            '    name = "shop"\n'
+            '    label = "store"\n'
+            "    default = True\n"
+        )
         self._app(tmp_path, "shop", apps_py)
         assert self._tables(tmp_path) == {"OrderItem": f"{expected}_orderitem"}
 
