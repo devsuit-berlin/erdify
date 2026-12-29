@@ -210,6 +210,71 @@ class TestDjangoDefaultTableNames:
         self._app(tmp_path, "shop", apps_py)
         assert self._tables(tmp_path) == {"OrderItem": "store_orderitem"}
 
+    @pytest.mark.parametrize(
+        ("imports", "base", "expected"),
+        [
+            ("from django.apps import AppConfig as Config", "Config", "store"),
+            ("import django.apps as apps", "apps.AppConfig", "store"),
+            ("from core.base import AppConfig", "AppConfig", "store"),
+            ("from .base import AppConfig as AppConfig", "AppConfig", "store"),
+            ("from other import Base as AppConfig", "AppConfig", "shop"),
+            ("from .django.apps import AppConfig as Config", "Config", "shop"),
+            ("from other import AppConfig as Config", "Config", "shop"),
+        ],
+    )
+    def test_app_config_alias(self, tmp_path: Path, imports: str, base: str, expected: str):
+        apps_py = (
+            f"{imports}\n\nclass ShopConfig({base}):\n"
+            '    name = "shop"\n'
+            '    label = "store"\n'
+            "    default = True\n"
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": f"{expected}_orderitem"}
+
+    @pytest.mark.parametrize(
+        ("label", "expected"), [('"right"', "right"), ("compute_label()", "shop"), ("None", "shop")]
+    )
+    def test_app_config_diamond(self, tmp_path: Path, label: str, expected: str):
+        apps_py = (
+            "from django.apps import AppConfig\n\n"
+            "class Root(AppConfig):\n"
+            '    label = "root"\n'
+            "class Left(Root):\n"
+            "    pass\n"
+            "class Right(Root):\n"
+            f"    label = {label}\n"
+            "class Selected(Left, Right):\n"
+            "    default = True\n"
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": f"{expected}_orderitem"}
+
+    def test_import_after_config_definition(self, tmp_path: Path):
+        apps_py = (
+            "from django.apps import AppConfig\n"
+            "class Base(AppConfig):\n"
+            '    label = "store"\n'
+            "    default = False\n"
+            "class Shop(Base):\n"
+            "    default = True\n"
+            "from pathlib import Path as Base\n"
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": "store_orderitem"}
+
+    @pytest.mark.parametrize(
+        "imports",
+        [
+            "from django.apps import AppConfig as Config\nfrom other import Config",
+            "from django.apps import AppConfig as Config\nclass Config: pass",
+        ],
+    )
+    def test_shadowed_app_config_alias(self, tmp_path: Path, imports: str):
+        apps_py = f'{imports}\n\nclass Unrelated(Config):\n    label = "other"\n'
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": "shop_orderitem"}
+
     def test_app_config_name_without_label(self, tmp_path: Path):
         apps_py = (
             "from django import apps\n\n\n"
