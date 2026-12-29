@@ -73,7 +73,9 @@ app label from source, in Django's order:
 1. `class Meta: app_label = "..."` on the model, also an inherited one (below).
 2. The app's `AppConfig` in `apps.py`: a literal `label`, else the last part of
    a literal `name` (`name = "project.shop"` → `shop`). With several configs,
-   the one marked `default = True`.
+   the one marked `default = True`. erdify recognizes imports such as
+   `from django.apps import AppConfig as Config` and reads inherited settings
+   in Python's method resolution order for configs in the same file.
 3. The name of the app package: the directory holding `models.py`, or the
    parent of a `models/` package (`shop/models/order.py` → `shop`).
 

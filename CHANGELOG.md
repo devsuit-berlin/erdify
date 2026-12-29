@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Django default table names now respect aliased `AppConfig` imports and
+  Python's method resolution order for local config classes
+  ([#284](https://github.com/devsuit-berlin/erdify/issues/284)).
 - SQLAlchemy relationship inference now distinguishes same-name tables in
   different schemas, including a table without a schema. An unqualified
   foreign key uses the default schema of its `MetaData` when present
@@ -16,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Output changes
 
+- Django tables can gain a different app label prefix for aliased or
+  multiply inherited configs. Regenerate affected diagrams once for
+  `--check` to pass
+  ([#284](https://github.com/devsuit-berlin/erdify/issues/284)).
 - With same-name tables in different schemas, JSON can now show a collection
   for a `map_imperatively()` relationship or mark a reverse one-to-one as
   optional. Regenerate affected files once for `--check` to pass
