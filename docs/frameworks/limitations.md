@@ -197,7 +197,8 @@ Not read:
   single-table subclass of it does not add its columns to any table.
 - A table variable that the mapping file imports is found when one scanned
   file defines it; when several do, the class is not mapped. Two Core tables
-  with the same variable name in different files are drawn once.
+  with the same variable name in different files are drawn once. erdify
+  warns with the file names. Rename the variables to draw both tables.
 - The relationships of `map_imperatively()` have no annotation, so their
   cardinality is inferred like SQLAlchemy does: a foreign key from the mapped
   table to the target's table makes a to-one reference, otherwise it is a
@@ -371,7 +372,7 @@ dataclass field with such a name is a real field
 | A package re-export other than a top-level `from .x import Name` / `from .x import *` (one under `try` / `except` / `if`, a renamed one; `if TYPE_CHECKING:` imports don't count, as nothing exports them at runtime) | Not followed: a reference imported through it is not drawn, and is reported on stderr |
 | A Django models file that gets `models` through a project wrapper (`from core.db import models`), with same-name models in several apps | Its `ForeignKey("Model")` strings are not resolved among them: no edge, no warning |
 | Same-name enum classes in different modules | One enum, the class scanned last; a field of either type uses it |
-| Same-name SQLAlchemy Core `Table` variables in different modules | Drawn once, the first one scanned |
+| Same-name SQLAlchemy Core `Table` variables in different modules | Only the first one scanned is drawn, with a warning |
 | A dotted reference longer than the scanned module path (`relationship("app.billing.models.Address")` with the scan inside `app`) | Not resolved among same-name classes: no edge, no warning |
 | Django composite `Meta.unique_together` / `Meta.constraints`, conditional or expression `UniqueConstraint`, `Meta.indexes` | Not read; a single-field, unconditional unique constraint is |
 | Django app label from an `AppConfig` named in `INSTALLED_APPS` (`"shop.apps.Custom"`), or a non-literal `label` | The app's default `AppConfig` or the package name is used |

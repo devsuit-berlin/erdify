@@ -2,6 +2,9 @@
 
 from pathlib import Path
 
+import pytest
+
+from erdify import load_project
 from erdify.config import EntityInfo, FieldInfo
 from erdify.generator import PlantUMLGenerator
 from erdify.parser import parse_models_directory
@@ -274,7 +277,9 @@ class TestMapImperatively:
         assert entities["Order"].relationships == [("Customer", "one", "customer")]
         assert entities["Order"].inverse_relationships == {"customer": "orders"}
 
-    def test_table_variable_defined_in_several_files_is_not_guessed(self, tmp_path: Path) -> None:
+    def test_table_variable_defined_in_several_files_is_not_guessed(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
         for app in ("billing", "crm"):
             (tmp_path / f"{app}.py").write_text(
                 "from sqlalchemy import Column, Integer, MetaData, Table\n\n"
@@ -287,6 +292,19 @@ class TestMapImperatively:
 
         # Which of the two tables `users` names is unknown: no columns are guessed.
         assert "User" not in entities
+        assert entities["users"].table_name == "billing_user"
+        warning = (
+            "Warning: Core table variable 'users' is defined in billing.py and crm.py; "
+            "only the one in billing.py is drawn. Rename one of them."
+        )
+        assert warning in capsys.readouterr().err.splitlines()
+
+        project = load_project(tmp_path, include=["*.py"], quiet=True)
+        assert warning in project.messages
+        assert not capsys.readouterr().err
+
+        parse_models_directory(tmp_path, include_patterns=["*.py"], exclude_patterns=["users"])
+        assert warning not in capsys.readouterr().err
 
     def test_remote_side_naming_the_foreign_key_keeps_a_collection(self, tmp_path: Path) -> None:
         """``remote_side`` on the referenced key is to-one, on the foreign key a collection."""
