@@ -9,11 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A SQL table is no longer hidden when `--sources` filters out all
+  same-name Python models in different modules
+  ([#384](https://github.com/devsuit-berlin/erdify/issues/384)).
+
 - A link table with two foreign keys keeps its relationship to the remaining
   parent when `--exclude` or `--dbt-select` filters out the other one
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
 
 ### Output changes
+
+- Mixed Python and SQL diagrams can regain tables hidden by filtered
+  models. Regenerate affected files once for `--check` to pass
+  ([#384](https://github.com/devsuit-berlin/erdify/issues/384)).
 
 - Diagrams where one parent of a two-key link table is missing (filtered
   out or not scanned) can gain a link-table edge in PlantUML, Mermaid, JSON

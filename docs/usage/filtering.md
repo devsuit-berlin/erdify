@@ -123,6 +123,9 @@ all recognized kinds are drawn (`sqlmodel`, `sqlalchemy`, `django`, `dataclass`,
 `pydantic`). This is the precise alternative to `--exclude` when you want a pure
 DB-table ERD and don't want Pydantic DTOs or `@dataclass` query wrappers to leak in.
 
+When scanning Python and SQL together, a SQL table keeps its place if
+`--sources` filters out all Python models of the same name.
+
 ```bash
 # Only real DB tables — drops Pydantic/dataclass models entirely
 erdify ./src/database --sources sqlmodel sqlalchemy
