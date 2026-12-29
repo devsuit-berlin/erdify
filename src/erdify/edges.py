@@ -96,7 +96,8 @@ def diagram_edges(entities: Mapping[str, EntityInfo]) -> List[Edge]:
     - **Link tables** (:attr:`EntityInfo.is_link_table`): a binary one is
       drawn as a path through the link entity (``A ||--o{ Link``, ``Link
       }o--|| B``), a ternary or larger one as a star from each parent to the
-      link entity. A link-table column unique on its own caps its side at one.
+      link entity. A missing parent removes only its own edge. A link-table
+      column unique on its own caps its side at one.
     - **Declared relationships** (:attr:`EntityInfo.relationships`), only
       between entities no foreign-key column or link table connects (a
       many-to-many one only where no link table does): both
@@ -326,33 +327,19 @@ class _EdgeBuilder:
         if len(fk_fields) < 2:
             return []
 
-        entities_to_link: List[Tuple[EntityInfo, str]] = []
-        for fk_field in fk_fields:
-            if fk_field.foreign_table:
-                target = self._fk_target(link_entity, fk_field)
-                if target is not None:
-                    entities_to_link.append((target, fk_field.name))
-
-        # Arity is decided by the number of FK columns, not by how many targets
-        # resolved: a ternary table with one unresolved FK must still be drawn
-        # as a (partial) star, never mistaken for a binary M:N (#118).
-        unique = {f.name for f in fk_fields if f.is_unique}
-
-        def link_end(fk_name: str) -> EdgeEnd:
-            return EdgeEnd(optional=True, many=fk_name not in unique)
-
-        def edge(start: str, start_end: EdgeEnd, end: str, end_end: EdgeEnd, label: str) -> Edge:
-            return Edge(start, end, start_end, end_end, label, "link_table")
-
+        # Use the original FK count and positions so a missing parent never
+        # reverses a path edge (#414) or turns a star into a path (#118).
+        link = link_entity.name
         edges: List[Edge] = []
-        if len(fk_fields) == 2:
-            if len(entities_to_link) == 2:
-                (entity1, fk1), (entity2, fk2) = entities_to_link
-                edges.append(edge(entity1.name, _ONE, link_entity.name, link_end(fk1), fk1))
-                edges.append(edge(link_entity.name, link_end(fk2), entity2.name, _ONE, fk2))
-        else:  # three or more FK columns -> star of edges from each parent
-            for parent, fk_name in entities_to_link:
-                edges.append(edge(parent.name, _ONE, link_entity.name, link_end(fk_name), fk_name))
+        for index, field in enumerate(fk_fields):
+            parent = self._fk_target(link_entity, field)
+            if parent is None:
+                continue
+            link_end = EdgeEnd(optional=True, many=not field.is_unique)
+            if len(fk_fields) == 2 and index == 1:
+                edges.append(Edge(link, parent.name, link_end, _ONE, field.name, "link_table"))
+            else:
+                edges.append(Edge(parent.name, link, _ONE, link_end, field.name, "link_table"))
         return edges
 
     @staticmethod
