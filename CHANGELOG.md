@@ -12,21 +12,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A SQL table is no longer hidden when `--sources` filters out all
   same-name Python models in different modules
   ([#384](https://github.com/devsuit-berlin/erdify/issues/384)).
+- SQL columns with a quoted enum type such as `"billing.state"` now use the
+  exact enum name before trying `state` ([#336](https://github.com/devsuit-berlin/erdify/issues/336)).
 
 - A link table with two foreign keys keeps its relationship to the remaining
   parent when `--exclude` or `--dbt-select` filters out the other one
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
+- Dataclasses now include fields and relationships whose names start with
+  an underscore, such as `_balance`. Pydantic private attributes stay hidden
+  ([#341](https://github.com/devsuit-berlin/erdify/issues/341)).
+
+- erdify now warns when SQLAlchemy Core tables in different files share
+  a variable name and only the first table is drawn
+  ([#313](https://github.com/devsuit-berlin/erdify/issues/313)).
 
 ### Output changes
 
 - Mixed Python and SQL diagrams can regain tables hidden by filtered
   models. Regenerate affected files once for `--check` to pass
   ([#384](https://github.com/devsuit-berlin/erdify/issues/384)).
+- Diagrams can now include previously missing enums with dots in their
+  names. JSON `used_by` reflects the same match. Regenerate affected files
+  once for `--check` to pass ([#336](https://github.com/devsuit-berlin/erdify/issues/336)).
 
 - Diagrams where one parent of a two-key link table is missing (filtered
   out or not scanned) can gain a link-table edge in PlantUML, Mermaid, JSON
   and HTML. Regenerate affected files once for `--check` to pass
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
+- Dataclass diagrams can gain columns or relationships for underscore-prefixed
+  fields. Regenerate affected files once for `--check` to pass
+  ([#341](https://github.com/devsuit-berlin/erdify/issues/341)).
 
 ## [1.11.0] - 2026-12-16
 

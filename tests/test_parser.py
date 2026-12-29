@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from erdify.edges import diagram_edges
 from erdify.parser import MODEL_SOURCES, parse_models_directory, scan_report
 
 
@@ -115,6 +116,44 @@ class TestInferKeys:
         assert item_fields["id"].is_primary_key is True
         assert item_fields["warehouse_id"].is_foreign_key is True
         assert item_fields["warehouse_id"].foreign_table == "warehouse.id"
+
+    @pytest.mark.parametrize("name", ["_id", "__id"])
+    def test_infer_keys_requires_a_name_before_id(self, tmp_path: Path, name: str):
+        """Underscores alone do not name a target table."""
+        (tmp_path / "models.py").write_text(
+            f"""from dataclasses import dataclass
+
+@dataclass
+class Record:
+    {name}: str
+"""
+        )
+        entities, _ = parse_models_directory(tmp_path, infer_keys=True)
+        fields = {f.name: f for f in entities["Record"].fields}
+        assert not fields[name].is_foreign_key
+        assert fields[name].foreign_table is None
+
+    def test_infer_keys_preserves_column_name_on_edge(self, tmp_path: Path):
+        """Only the inferred table name drops leading underscores."""
+        (tmp_path / "models.py").write_text(
+            """from dataclasses import dataclass
+
+@dataclass
+class User:
+    id: int
+
+@dataclass
+class Order:
+    id: int
+    _user_id: int
+"""
+        )
+        entities, _ = parse_models_directory(tmp_path, infer_keys=True)
+        fields = {f.name: f for f in entities["Order"].fields}
+        assert fields["_user_id"].is_foreign_key
+        assert fields["_user_id"].foreign_table == "user.id"
+        (edge,) = diagram_edges(entities)
+        assert (edge.from_entity, edge.to_entity, edge.label) == ("Order", "User", "_user_id")
 
     def test_infer_keys_does_not_touch_sqlmodel(self, sample_models_dir: Path):
         """Inference is scoped to keyless sources; SQLModel keys are unchanged."""
