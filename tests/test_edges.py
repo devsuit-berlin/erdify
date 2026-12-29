@@ -155,6 +155,18 @@ post_tag = Table(
         entities, _ = parse_models_directory(m2m_secondary_table_dir, exclude_patterns=excluded)
         assert diagram_edges(entities) == expected
 
+    def test_binary_link_table_with_one_parent_not_scanned(
+        self, tmp_path: Path, m2m_secondary_table_dir: Path
+    ) -> None:
+        # Only post_tag and Post are in the scanned models.py, with no exclusions.
+        source = (m2m_secondary_table_dir / "models.py").read_text(encoding="utf-8")
+        entities = _parse(tmp_path, source.partition("class Tag(")[0])
+
+        assert set(entities) == {"Post", "post_tag"}
+        assert diagram_edges(entities) == [
+            Edge("Post", "post_tag", ONE, MANY, "post_id", "link_table")
+        ]
+
     def test_ternary_link_table_is_a_star(self) -> None:
         def table(name: str) -> EntityInfo:
             return EntityInfo(name, name, [FieldInfo("id", "int", is_primary_key=True)])

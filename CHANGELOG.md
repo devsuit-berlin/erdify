@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Output changes
 
-- Filtered diagrams can gain a link-table edge in PlantUML, Mermaid, JSON
+- Diagrams where one parent of a two-key link table is missing (filtered
+  out or not scanned) can gain a link-table edge in PlantUML, Mermaid, JSON
   and HTML. Regenerate affected files once for `--check` to pass
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
 
