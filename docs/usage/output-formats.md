@@ -234,7 +234,7 @@ Edge:
 | `from_end` | edge end | How many `from_entity` rows relate to one `to_entity` row. |
 | `to_end` | edge end | How many `to_entity` rows relate to one `from_entity` row. |
 | `label` | string | The foreign-key column or relationship attribute the edge is labelled with. |
-| `kind` | string | `foreign_key` (a foreign-key column), `link_table` (a column of a detected link table: the table stays an entity, with a path of two edges or, for three or more keys, a star) or `relationship` (a declared relationship between entities no foreign-key column or link table connects, a many-to-many one where no link table does; both sides of a bidirectional one are one edge). New values may be added in a minor release. |
+| `kind` | string | `foreign_key` (a foreign-key column), `link_table` (a column of a detected link table: the table stays an entity, with a path of two edges when both parents are present, a single edge when one is missing, or a star for three or more keys) or `relationship` (a declared relationship between entities no foreign-key column or link table connects, a many-to-many one where no link table does; both sides of a bidirectional one are one edge). New values may be added in a minor release. |
 
 Edge end:
 

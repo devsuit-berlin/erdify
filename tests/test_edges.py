@@ -141,6 +141,32 @@ post_tag = Table(
             ("post_tag", "}o--||", "Tag", "tag_id", "link_table"),
         ]
 
+    @pytest.mark.parametrize(
+        ("excluded", "expected"),
+        [
+            (["Tag"], [Edge("Post", "post_tag", ONE, MANY, "post_id", "link_table")]),
+            (["Post"], [Edge("post_tag", "Tag", MANY, ONE, "tag_id", "link_table")]),
+            (["Post", "Tag"], []),
+        ],
+    )
+    def test_binary_link_table_keeps_each_visible_parent(
+        self, m2m_secondary_table_dir: Path, excluded: list[str], expected: list[Edge]
+    ) -> None:
+        entities, _ = parse_models_directory(m2m_secondary_table_dir, exclude_patterns=excluded)
+        assert diagram_edges(entities) == expected
+
+    def test_binary_link_table_with_one_parent_not_scanned(
+        self, tmp_path: Path, m2m_secondary_table_dir: Path
+    ) -> None:
+        # Only post_tag and Post are in the scanned models.py, with no exclusions.
+        source = (m2m_secondary_table_dir / "models.py").read_text(encoding="utf-8")
+        entities = _parse(tmp_path, source.partition("class Tag(")[0])
+
+        assert set(entities) == {"Post", "post_tag"}
+        assert diagram_edges(entities) == [
+            Edge("Post", "post_tag", ONE, MANY, "post_id", "link_table")
+        ]
+
     def test_ternary_link_table_is_a_star(self) -> None:
         def table(name: str) -> EntityInfo:
             return EntityInfo(name, name, [FieldInfo("id", "int", is_primary_key=True)])
@@ -158,11 +184,15 @@ post_tag = Table(
         )
         entities = {e.name: e for e in (table("user"), table("role"), table("site"), link)}
 
-        assert _summary(diagram_edges(entities)) == [
+        edges = diagram_edges(entities)
+        assert _summary(edges) == [
             ("user", "||--o{", "grant", "user_id", "link_table"),
             ("role", "||--o{", "grant", "role_id", "link_table"),
             ("site", "||--o{", "grant", "site_id", "link_table"),
         ]
+
+        del entities["user"]
+        assert diagram_edges(entities) == edges[1:]
 
 
 PYDANTIC = """
