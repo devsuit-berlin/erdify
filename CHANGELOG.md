@@ -9,11 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Django default table names now respect aliased `AppConfig` imports and
+  Python's method resolution order for local config classes
+  ([#284](https://github.com/devsuit-berlin/erdify/issues/284)).
+
 - A link table with two foreign keys keeps its relationship to the remaining
   parent when `--exclude` or `--dbt-select` filters out the other one
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
 
 ### Output changes
+
+- Django tables can gain a different app label prefix for aliased or
+  multiply inherited configs. Regenerate affected diagrams once for
+  `--check` to pass
+  ([#284](https://github.com/devsuit-berlin/erdify/issues/284)).
 
 - Diagrams where one parent of a two-key link table is missing (filtered
   out or not scanned) can gain a link-table edge in PlantUML, Mermaid, JSON

@@ -30,8 +30,9 @@ import ast
 from pathlib import Path
 from typing import Dict, List
 
-# A class attribute whose last assignment is not a literal: its value is unknown.
-_UNKNOWN = object()
+from ..inheritance import ClassIndex
+
+_MISSING = object()
 
 
 def app_package(model_file: Path) -> Path:
@@ -67,7 +68,7 @@ def _package_chain(start: Path) -> List[Path]:
 
 def app_label(package: Path) -> str:
     """The app label of the Django app in ``package``."""
-    configs = _app_configs(package / "apps.py")
+    configs = ClassIndex(_app_configs(package / "apps.py"))
     config = _default_config(configs)
     if config is not None:
         label = _attr(config, "label", configs)
@@ -90,62 +91,58 @@ def _app_configs(apps_file: Path) -> Dict[str, ast.ClassDef]:
         # ValueError: a null byte on Python 3.11 (3.12+ raises SyntaxError);
         # UnicodeDecodeError is a ValueError too.
         return {}
-    classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+    # Resolve bases at the class definition: a later import can rebind an alias.
+    config_names = {"AppConfig"}
     configs: Dict[str, ast.ClassDef] = {}
-    changed = True
-    while changed:  # fixed point over local subclassing, in any order
-        changed = False
-        for name, node in classes.items():
-            if name not in configs and any(
-                _base_name(base) == "AppConfig" or _base_name(base) in configs
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                name = alias.asname or alias.name.partition(".")[0]
+                config_names.discard(name)
+                # Earlier subclasses still inherit from the original class.
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and not node.level
+                    and node.module in ("django.apps", "django.apps.config")
+                    and alias.name == "AppConfig"
+                ):
+                    config_names.add(name)
+        elif isinstance(node, ast.ClassDef):
+            is_config = any(
+                (isinstance(base, ast.Name) and base.id in config_names)
+                or (isinstance(base, ast.Attribute) and base.attr == "AppConfig")
                 for base in node.bases
-            ):
-                configs[name] = node
-                changed = True
+            )
+            if is_config:
+                configs[node.name] = node
+                config_names.add(node.name)
+            else:
+                configs.pop(node.name, None)
+                config_names.discard(node.name)
     return configs
 
 
-def _default_config(configs: Dict[str, ast.ClassDef]) -> ast.ClassDef | None:
+def _default_config(configs: ClassIndex) -> ast.ClassDef | None:
     """The config Django picks as the app's default, if it can be told from source."""
-    candidates = [c for c in configs.values() if _attr(c, "default", configs) is not False]
+    candidates = [c for c in configs.all.values() if _attr(c, "default", configs) is not False]
     if len(candidates) == 1:
         return candidates[0]
     marked = [c for c in candidates if _attr(c, "default", configs) is True]
     return marked[0] if len(marked) == 1 else None
 
 
-def _base_name(base: ast.expr) -> str:
-    if isinstance(base, ast.Attribute):
-        return base.attr
-    return base.id if isinstance(base, ast.Name) else ""
-
-
-def _attr(
-    node: ast.ClassDef, attr: str, configs: Dict[str, ast.ClassDef], depth: int = 0
-) -> object | None:
-    """A class attribute's literal value, looked up through same-file bases.
-
-    The last assignment in a class body wins (as in Python). A non-literal last
-    assignment makes the value unknown (None), rather than falling back to an
-    earlier literal or a base class.
-    """
-    value = _own_attr(node, attr)
-    if value is _UNKNOWN:
-        return None
-    if value is not None or depth > len(configs):
-        return value
-    for base in node.bases:
-        parent = configs.get(_base_name(base))
-        if parent is not None:
-            inherited = _attr(parent, attr, configs, depth + 1)
-            if inherited is not None:
-                return inherited
+def _attr(node: ast.ClassDef, attr: str, configs: ClassIndex) -> object | None:
+    """Use the first binding in Python's MRO, even if its value is unknown."""
+    for name in configs.mro(node.name) or [node.name]:
+        value = _own_attr(configs.all[name], attr)
+        if value is not _MISSING:
+            return value
     return None
 
 
 def _own_attr(node: ast.ClassDef, attr: str) -> object | None:
-    """The last value assigned to ``attr`` in the class body; ``_UNKNOWN`` if not literal."""
-    value: object | None = None
+    """The last value assigned to ``attr`` in the class body; ``None`` if not literal."""
+    value: object = _MISSING
     for statement in node.body:
         if isinstance(statement, ast.Assign):
             targets = statement.targets
@@ -155,5 +152,5 @@ def _own_attr(node: ast.ClassDef, attr: str) -> object | None:
             continue
         if any(isinstance(t, ast.Name) and t.id == attr for t in targets):
             assigned = statement.value
-            value = assigned.value if isinstance(assigned, ast.Constant) else _UNKNOWN
+            value = assigned.value if isinstance(assigned, ast.Constant) else None
     return value
