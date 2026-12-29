@@ -20,9 +20,10 @@ def enum_users(
 ) -> Dict[str, List[str]]:
     """The enums erdify draws, each with the entities that have a field of it.
 
-    A field uses an enum when the last dotted part of its type
-    (:attr:`FieldInfo.type_str`, e.g. ``Status`` or ``models.Status``) is a
-    key of ``enums``. An enum no field uses is not drawn and is left out.
+    A field's type (:attr:`FieldInfo.type_str`) is matched against the keys
+    of ``enums`` first as a whole (a quoted SQL name can contain a dot),
+    then by its last dotted part (e.g. ``models.Status`` matches ``Status``).
+    An enum no field uses is not drawn and is left out.
 
     Args:
         entities: Parsed entities, keyed as :func:`parse_models_directory`
@@ -43,7 +44,9 @@ def enum_users(
     users: Dict[str, List[str]] = {}
     for entity in entities.values():
         for field in entity.fields:
-            key = field.type_str.split(".")[-1]
+            key = field.type_str
+            if key not in enums:
+                key = key.rsplit(".", 1)[-1]
             if key in enums:
                 names = users.setdefault(key, [])
                 if entity.name not in names:
