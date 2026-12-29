@@ -39,6 +39,17 @@ ENUMS = {
 
 
 class TestEnumUsers:
+    def test_exact_enum_name_takes_precedence_over_suffix(self) -> None:
+        entities = {"Invoice": _entity("Invoice", "billing.state")}
+        enums = {name: EnumInfo(name, ["open", "paid"]) for name in ("billing.state", "state")}
+
+        assert enum_users(entities, enums) == {"billing.state": ["Invoice"]}
+        document = json.loads(generate_json(entities, enums))
+        assert {e["name"]: e["used_by"] for e in document["enums"]} == {
+            "billing.state": ["Invoice"],
+            "state": [],
+        }
+
     def test_used_enums_with_their_entities(self) -> None:
         entities = {
             "Order": _entity("Order", "int", "Status", "Status"),
