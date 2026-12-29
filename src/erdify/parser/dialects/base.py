@@ -165,6 +165,10 @@ class Dialect:
         """
         raise NotImplementedError
 
+    def accepts_member_name(self, name: str) -> bool:
+        """Whether an annotation with this name can declare or shadow a field."""
+        return not name.startswith("_")
+
     def declared_names(self, class_node: ast.ClassDef) -> List[str]:
         """Attribute names a class body declares, shadowing inherited ones.
 
@@ -176,7 +180,7 @@ class Dialect:
             node.target.id
             for node in self.member_nodes(class_node)
             if isinstance(node.target, ast.Name)
-            and not node.target.id.startswith("_")
+            and self.accepts_member_name(node.target.id)
             # The dataclass KW_ONLY sentinel declares nothing (not even in
             # __dataclass_fields__), so it hides no inherited field.
             and not is_kw_only(node.annotation)

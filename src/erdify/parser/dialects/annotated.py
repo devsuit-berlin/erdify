@@ -49,7 +49,7 @@ class AnnotatedDialect(Dialect):
                 # Skip special attributes, class variables and InitVar parameters
                 # (the name still shadows an inherited field: declared_names).
                 if (
-                    field_name.startswith("_")
+                    not self.accepts_member_name(field_name)
                     or is_non_field(node.annotation)
                     or is_kw_only(node.annotation)
                 ):
@@ -207,7 +207,7 @@ class AnnotatedDialect(Dialect):
         if self.ctx.infer_keys and self.keyless:
             if field_name == "id":
                 is_primary_key = True
-            elif field_name.endswith("_id"):
+            elif field_name.endswith("_id") and field_name != "_id":
                 is_foreign_key = True
                 foreign_table = f"{field_name[: -len('_id')]}.id"
 

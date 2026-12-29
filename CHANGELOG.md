@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A link table with two foreign keys keeps its relationship to the remaining
   parent when `--exclude` or `--dbt-select` filters out the other one
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
+- Dataclasses now include fields and relationships whose names start with
+  an underscore, such as `_balance`. Pydantic private attributes stay hidden
+  ([#341](https://github.com/devsuit-berlin/erdify/issues/341)).
 
 ### Output changes
 
@@ -19,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   out or not scanned) can gain a link-table edge in PlantUML, Mermaid, JSON
   and HTML. Regenerate affected files once for `--check` to pass
   ([#414](https://github.com/devsuit-berlin/erdify/issues/414)).
+- Dataclass diagrams can gain columns or relationships for underscore-prefixed
+  fields. Regenerate affected files once for `--check` to pass
+  ([#341](https://github.com/devsuit-berlin/erdify/issues/341)).
 
 ## [1.11.0] - 2026-12-16
 

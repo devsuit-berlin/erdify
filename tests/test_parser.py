@@ -116,6 +116,21 @@ class TestInferKeys:
         assert item_fields["warehouse_id"].is_foreign_key is True
         assert item_fields["warehouse_id"].foreign_table == "warehouse.id"
 
+    def test_infer_keys_requires_a_name_before_id(self, tmp_path: Path):
+        """A dataclass field named _id has no target table to infer."""
+        (tmp_path / "models.py").write_text(
+            """from dataclasses import dataclass
+
+@dataclass
+class Record:
+    _id: str
+"""
+        )
+        entities, _ = parse_models_directory(tmp_path, infer_keys=True)
+        fields = {f.name: f for f in entities["Record"].fields}
+        assert not fields["_id"].is_foreign_key
+        assert fields["_id"].foreign_table is None
+
     def test_infer_keys_does_not_touch_sqlmodel(self, sample_models_dir: Path):
         """Inference is scoped to keyless sources; SQLModel keys are unchanged."""
         entities, _ = parse_models_directory(sample_models_dir, infer_keys=True)

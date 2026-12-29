@@ -349,10 +349,11 @@ it deprecated in 2.11, announcing that it becomes a field in Pydantic 3, as in
 a dataclass.
 Annotate a class variable with `ClassVar` to leave it out.
 
-A member whose name starts with an underscore (`_balance: int`) is never
-drawn. That is right for Pydantic, where it is a private attribute, but a
-dataclass field with such a name is a real field
-([#341](https://github.com/devsuit-berlin/erdify/issues/341)).
+A leading underscore (`_balance: int`) marks a private attribute in Pydantic,
+but a dataclass draws it like any other field. For double leading underscores
+(`__balance`), erdify uses the spelling in the source, without Python's name
+mangling. A subclass and its base declaring the same double-underscore
+name therefore share one field in the diagram.
 
 ## Deferred / Not supported
 
