@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.2] - 2026-12-29
+
 ### Fixed
 
 - A foreign key that cannot distinguish same-name models now reports the
@@ -1764,7 +1766,8 @@ open-source maintenance.
 
 - Initial release: generate PlantUML ERD diagrams from SQLModel models via AST.
 
-[Unreleased]: https://github.com/devsuit-berlin/erdify/compare/v1.11.1...HEAD
+[Unreleased]: https://github.com/devsuit-berlin/erdify/compare/v1.11.2...HEAD
+[1.11.2]: https://github.com/devsuit-berlin/erdify/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/devsuit-berlin/erdify/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/devsuit-berlin/erdify/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/devsuit-berlin/erdify/compare/v1.9.1...v1.10.0
