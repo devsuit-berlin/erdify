@@ -637,6 +637,32 @@ def test_unreadable_create_table_is_reported(tmp_path: Path, capsys) -> None:  #
     assert "Unsupported" in capsys.readouterr().err
 
 
+def test_collated_unique_key_parts_are_not_extra_columns(tmp_path: Path) -> None:
+    entities, _ = _parse_sql(
+        tmp_path,
+        """
+        CREATE TABLE customer (id INTEGER PRIMARY KEY);
+        CREATE TABLE orders (
+            customer_id INTEGER NOT NULL REFERENCES customer(id),
+            code TEXT NOT NULL,
+            UNIQUE (customer_id, code COLLATE NOCASE)
+        );
+        CREATE TABLE profile (
+            customer_id INTEGER NOT NULL REFERENCES customer(id),
+            CONSTRAINT uq_customer UNIQUE (customer_id COLLATE BINARY)
+        );
+        """,
+        dialect="sqlite",
+    )
+    assert [f.name for f in entities["orders"].fields] == ["customer_id", "code"]
+    assert not any(f.is_unique for f in entities["orders"].fields)
+    assert [f.name for f in entities["profile"].fields] == ["customer_id"]
+    assert _cols(entities, "profile")["customer_id"].is_unique
+    diagram = generate_mermaid(entities)
+    assert "orders }o--|| customer" in diagram
+    assert "profile |o--|| customer" in diagram
+
+
 def test_collated_and_opclass_index_columns_are_columns(tmp_path: Path) -> None:
     entities, _ = _parse_sql(
         tmp_path,

@@ -171,7 +171,9 @@ parent end follows FK nullability — so it renders `|o--||` when the column is
 `NOT NULL`, and `|o--o|` when it is nullable. Both
 column-level `col ... UNIQUE` and single-column table-level `UNIQUE (col)`
 (anonymous or named `CONSTRAINT ... UNIQUE (col)`) and a single-column
-`CREATE UNIQUE INDEX` are recognized; composite `UNIQUE (a, b)` is not. A unique column is also
+`CREATE UNIQUE INDEX` are recognized; composite `UNIQUE (a, b)` is not. This also holds for SQLite
+keys with a collation: `UNIQUE (a COLLATE NOCASE)` makes `a` unique, but
+`UNIQUE (a, b COLLATE NOCASE)` makes neither column unique on its own. A unique column is also
 flagged with a `UK` marker (not a table's only primary-key column, which the
 key already makes unique; a member of a composite primary key, yes) in the entity block ([#97](https://github.com/devsuit-berlin/erdify/issues/97)).
 A foreign key that is also the table's only primary-key column (a shared

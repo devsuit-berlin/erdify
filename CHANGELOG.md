@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- SQLite: a column with `COLLATE` in a table-level `UNIQUE` constraint no
+  longer appears twice. A composite key no longer turns a foreign key into
+  a one-to-one relationship, and a single collated key now counts as unique
+  ([#451](https://github.com/devsuit-berlin/erdify/issues/451)).
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

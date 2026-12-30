@@ -548,7 +548,10 @@ class SqlSchemaParser:
                     copy(part)
                 else:
                     found += [
-                        (self._key(c.this), c.name, c, None) for c in part.find_all(exp.ColumnDef)
+                        (self._key(c.this), c.name, c, None)
+                        for c in part.find_all(exp.ColumnDef)
+                        # A collated UNIQUE key part is a ColumnDef too, not a new field.
+                        if c.find_ancestor(exp.UniqueColumnConstraint) is None
                     ]
         if not found and query is not None:
             found = [(key, name, None, None) for key, name in self._selected(entity, query, exp)]
@@ -752,7 +755,7 @@ class SqlSchemaParser:
 
         sqlglot represents a table-level ``UNIQUE(col)`` as an
         ``exp.UniqueColumnConstraint`` wrapping a nested ``exp.Schema`` whose
-        ``.expressions`` are the column Identifiers. This covers both the
+        ``.expressions`` are the key parts. This covers both the
         anonymous form (``UNIQUE (col)``, parent is the table's Schema) and the
         named form (``CONSTRAINT name UNIQUE (col)``, parent is exp.Constraint):
         the constraint's own NAME identifier lives on the parent Constraint
@@ -762,14 +765,15 @@ class SqlSchemaParser:
         """
         cols: list[Any] = []
         for uc in schema.find_all(exp.UniqueColumnConstraint):  # type: ignore[attr-defined]
-            inner = uc.this
-            idents = [
-                i
-                for i in getattr(inner, "expressions", [])
-                if isinstance(i, exp.Identifier)  # type: ignore[attr-defined]
-            ]
-            if len(idents) == 1:
-                cols.append(idents[0])
+            parts = getattr(uc.this, "expressions", [])
+            if len(parts) != 1:
+                continue
+            part = parts[0]
+            if isinstance(part, exp.ColumnDef):  # type: ignore[attr-defined]
+                # SQLite UNIQUE (col COLLATE NOCASE) wraps the identifier.
+                part = part.this
+            if isinstance(part, exp.Identifier):  # type: ignore[attr-defined]
+                cols.append(part)
         return cols
 
     def _key(self, node: Any) -> str:
