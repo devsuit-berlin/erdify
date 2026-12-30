@@ -203,8 +203,10 @@ Not read:
   cardinality is inferred like SQLAlchemy does: a foreign key from the mapped
   table to the target's table makes a to-one reference, otherwise it is a
   collection (`uselist=False`: to-one); a self-referential one is a collection
-  unless it sets `remote_side=`. `foreign_keys=` and `primaryjoin=` are not
-  read, and `properties=` must be a dict literal.
+  unless `remote_side=` points to the referenced side. Naming the foreign key
+  by its column key (e.g. `node.c.parent` for `Column("parent_id", ..., key="parent")`)
+  keeps the collection. `foreign_keys=` and `primaryjoin=` are not read, and
+  `properties=` must be a dict literal.
 
 ## Column type aliases
 

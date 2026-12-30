@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- SQLAlchemy imperative self-references now recognise a foreign key named by its
+  column key in `remote_side`. The diagram shows a collection instead of an
+  optional to-one relationship
+  ([#314](https://github.com/devsuit-berlin/erdify/issues/314)).
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed
