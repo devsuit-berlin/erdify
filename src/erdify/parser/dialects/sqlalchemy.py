@@ -772,6 +772,9 @@ class SQLAlchemyDialect(TableDialect):
                 own = self._references(entity, entity)
                 remote = options.get("remote_side")
                 names = _column_names(remote) if remote is not None else set()
+                # remote_side uses column keys, but fields carry database names.
+                table = self._mapped_tables[entity.name].table
+                names = {renamed_back(table, name) for name in names}
                 on_foreign_key = bool(names) and names <= {f.name for f in own}
                 references: List[FieldInfo] = (
                     own if remote is not None and not on_foreign_key else []
