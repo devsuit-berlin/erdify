@@ -402,6 +402,17 @@ class TestMapImperatively:
         assert [f.name for f in entities["Customer"].fields] == ["id", "email"]
         assert entities["Order"].table_name == "purchase_order"
 
+    def test_imperative_remote_side_uses_column_keys(self) -> None:
+        entities, _ = parse_models_directory(CATALOG / "imperative_remote_key.py")
+
+        node = entities["Node"]
+        assert node.relationships == [
+            ("Node", "one", "ancestor"),
+            ("Node", "many", "children"),
+            ("Node", "many", "kids"),
+        ]
+        assert node.nullable_relationships == ["ancestor"]
+
     def test_relationship_directions_are_inferred(self) -> None:
         entities, _ = parse_models_directory(CATALOG / "map_imperatively_relationships.py")
 
