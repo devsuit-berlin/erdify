@@ -74,7 +74,7 @@ Changelog = "https://github.com/devsuit-berlin/erdify/blob/main/CHANGELOG.md"
 Issues = "https://github.com/devsuit-berlin/erdify/issues"
 
 [build-system]
-requires = ["uv_build>=0.11.19,<0.14.0"]
+requires = ["uv_build>=0.11.19,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.ruff]
