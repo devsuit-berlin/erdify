@@ -483,6 +483,10 @@ class SqlSchemaParser:
         for entity in self._skipped:
             tid = self._id_of.pop(id(entity), None)
             if tid is not None:
+                # Skipped tables miss _name_tables, but their warnings and
+                # exclusion patterns still need the qualified name.
+                if entity.schema:
+                    entity.name = f"{entity.schema}.{entity.table_name}"
                 del self._tables[tid]
                 self._by_table[tid[1]].remove(tid)
                 self._by_lower[tid[1].lower()].remove(tid)

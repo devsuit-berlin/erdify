@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Warnings for skipped SQL tables now include the schema when present.
+  `--exclude mart.b` suppresses the warning for a skipped `mart.b` without
+  affecting `core.b` (#407).
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

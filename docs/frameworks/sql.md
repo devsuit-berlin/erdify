@@ -179,6 +179,10 @@ primary key, e.g. `id INTEGER PRIMARY KEY REFERENCES users(id)`) is unique by
 definition and is drawn 1:1 as well; one that is part of a composite primary
 key stays N:1, unless it is unique on its own.
 
+When erdify skips a table because it has no known columns, the warning
+includes the schema if given. For example, `--exclude mart.b` silences
+the warning for `mart.b` alone, while `--exclude b` matches any schema.
+
 A statement that fails to parse is reported on stderr and skipped; the rest of
 its file is still read (with [`--strict`](../usage/cli.md#files-that-cannot-be-parsed-strict),
 erdify exits `1` instead).
