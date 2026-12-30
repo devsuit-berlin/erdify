@@ -261,6 +261,21 @@ def test_table_without_known_columns_is_skipped_with_a_warning(
     assert "Warning: table 'b' is skipped" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("exclude", [[], ["mart.b"], ["mart.*"], ["core.b"], ["b"]])
+def test_skipped_table_warning_uses_schema(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], exclude: list[str]
+) -> None:
+    ddl = "create table core.b (id int); create table mart.b clone ghost;"
+    entities = _parse(tmp_path, ddl, exclude=exclude)
+    # The skipped table must not change the surviving table's display name.
+    assert list(entities) == ([] if exclude == ["b"] else ["b"])
+    warning = capsys.readouterr().err
+    if exclude in ([], ["core.b"]):
+        assert "Warning: table 'mart.b' is skipped" in warning
+    else:
+        assert warning == ""
+
+
 def test_excluded_tables_do_not_warn(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     ddl = BASE + "create table b as select * from keep;\ncreate table c clone ghost;"
     assert list(_parse(tmp_path, ddl, exclude=["b", "c"])) == ["keep"]

@@ -139,6 +139,7 @@ EXPECTED_REJECTED = {
             "table_without_known_columns_is_skipped_with_a_warning[2]",
             "table_without_known_columns_is_skipped_with_a_warning[3]",
             "table_without_known_columns_is_skipped_with_a_warning[4]",
+            "skipped_table_warning_uses_schema.ddl",
             "excluded_tables_do_not_warn.ddl",
             "copy_of_a_partly_resolved_copy.ddl",
             "copy_of_a_table_replaced_later_keeps_its_foreign_keys.ddl",
