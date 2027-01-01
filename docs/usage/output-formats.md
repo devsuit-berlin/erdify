@@ -213,7 +213,7 @@ Field:
 | `foreign_table` | string or null | Referenced `table.column` when `foreign_key` is `true`; `schema.table.column` when the source names the schema (SQLAlchemy `ForeignKey("core.customer.id")`), when SQLAlchemy resolves an unqualified target in its `MetaData(schema=...)`, or, for SQL DDL, when the table erdify resolves the reference to is in a schema (an unresolved reference keeps the schema it names). For dbt, the referenced table's schema and real name (`alias`). |
 | `index` | boolean | Column is indexed. |
 | `unique` | boolean | Column is unique on its own. Always `false` on a table's only primary-key column, which the key makes unique; `true` on a member of a composite primary key that is unique by itself. |
-| `default` | string or null | Default value as source text, if any. |
+| `default` | string or null | Default value as source text, if any. Pydantic’s required marker (`= ...`, `Field(...)` or `Field(default=...)`) gives `null`. |
 
 Relationship:
 
