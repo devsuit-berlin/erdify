@@ -397,6 +397,13 @@ class TestKeys:
         entity = self._parse(tmp_path, _node("t"), _combination("t", "a", "b"))
         assert _columns(entity) == [("a", ""), ("b", "")]
 
+    @pytest.mark.parametrize("value", ["{{ var('k') }}", {"other": True}, 42])
+    def test_non_list_combination_is_ignored(self, tmp_path: Path, value: Any) -> None:
+        test = _test("t", "dbt_utils.unique_combination_of_columns", combination_of_columns=value)
+        entity = self._parse(tmp_path, _node("t"), test, _combination("t", "a", "b"))
+        assert _columns(entity) == [("a", ""), ("b", "")]
+        assert _keys(entity) == ["a", "b"]
+
     def test_expression_is_not_a_column(self, tmp_path: Path) -> None:
         tests = [
             _test("t", "unique", "lower(email)"),

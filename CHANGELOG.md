@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- dbt: ignore `combination_of_columns` unless it is a list. A Jinja string
+  such as `{{ var('k') }}` no longer draws a column for each letter
+  ([#415](https://github.com/devsuit-berlin/erdify/issues/415)).
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed
