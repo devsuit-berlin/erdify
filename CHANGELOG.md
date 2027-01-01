@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- Django diagrams now include fields and relationships declared with a type
+  annotation and a value, including those inherited from an abstract base.
+  An annotated override now replaces the inherited field instead of removing it.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

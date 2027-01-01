@@ -661,16 +661,24 @@ class DjangoDialect(Dialect):
         ]
 
     @staticmethod
-    def _django_removed_names(class_node: ast.ClassDef) -> List[str]:
+    def _django_assignments(class_node: ast.ClassDef) -> Iterable[Tuple[str, ast.expr]]:
+        """Single-name assignments with a value. A bare annotation binds nothing."""
+        for node in class_node.body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1:
+                target = node.targets[0]
+            elif isinstance(node, ast.AnnAssign):
+                target = node.target
+            else:
+                continue
+            if isinstance(target, ast.Name) and node.value is not None:
+                yield target.id, node.value
+
+    def _django_removed_names(self, class_node: ast.ClassDef) -> List[str]:
         """Names a Django class body sets to ``None`` to remove an inherited field."""
         return [
-            node.targets[0].id
-            for node in class_node.body
-            if isinstance(node, ast.Assign)
-            and len(node.targets) == 1
-            and isinstance(node.targets[0], ast.Name)
-            and isinstance(node.value, ast.Constant)
-            and node.value.value is None
+            name
+            for name, value in self._django_assignments(class_node)
+            if isinstance(value, ast.Constant) and value.value is None
         ]
 
     def _extract_django_fields(
@@ -678,8 +686,8 @@ class DjangoDialect(Dialect):
     ) -> Tuple[Dict[str, FieldInfo], Dict[str, _Rel]]:
         """Extract fields and relationships from a Django model.
 
-        Django fields are plain assignments (``name = models.CharField(...)``),
-        not annotated. ``ForeignKey`` / ``OneToOneField`` become ``<name>_id``
+        Read the field constructor on the right of a plain or annotated
+        assignment. ``ForeignKey`` / ``OneToOneField`` become ``<name>_id``
         foreign-key columns, ``ManyToManyField`` becomes a relationship, and
         every other ``*Field`` is a column. ``"self"`` names ``concrete``, the
         model being built, as in Django, where a relation to ``"self"`` in an
@@ -714,17 +722,12 @@ class DjangoDialect(Dialect):
     def _django_field_calls(self, class_node: ast.ClassDef) -> List[Tuple[str, str, ast.Call]]:
         """``(attribute, field class name, call)`` for each model field in a Django class body."""
         calls: List[Tuple[str, str, ast.Call]] = []
-        for node in class_node.body:
-            if not isinstance(node, ast.Assign) or len(node.targets) != 1:
+        for name, value in self._django_assignments(class_node):
+            if name.startswith("_") or not isinstance(value, ast.Call):
                 continue
-            target = node.targets[0]
-            if not isinstance(target, ast.Name) or target.id.startswith("_"):
-                continue
-            if not isinstance(node.value, ast.Call):
-                continue
-            field_type = self._django_field_type(node.value)
+            field_type = self._django_field_type(value)
             if field_type is not None:
-                calls.append((target.id, field_type, node.value))
+                calls.append((name, field_type, value))
         return calls
 
     @staticmethod

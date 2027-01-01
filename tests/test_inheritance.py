@@ -396,6 +396,31 @@ class Item(Base):
             line.strip().startswith("Item ") and "Tag :" in line for line in out.splitlines()
         )
 
+    def test_annotated_field_override(self, tmp_path: Path):
+        """Only an annotation with a value replaces an abstract base's field."""
+        src = """
+from django.db import models
+
+
+class Base(models.Model):
+    code = models.IntegerField()
+    label: models.TextField = models.TextField(null=True)
+    obsolete = models.IntegerField()
+
+    class Meta:
+        abstract = True
+
+
+class Item(Base):
+    code: models.IntegerField = models.IntegerField(unique=True)
+    label: models.TextField
+    obsolete: None = None
+"""
+        fields = {f.name: f for f in _parse(tmp_path, src)["Item"].fields}
+        assert set(fields) == {"id", "code", "label"}
+        assert fields["code"].is_unique
+        assert fields["label"].is_nullable
+
 
 class TestDeepDiamonds:
     def test_stacked_diamonds_parse_quickly(self, tmp_path: Path):

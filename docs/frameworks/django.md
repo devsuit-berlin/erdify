@@ -11,6 +11,10 @@ A `models.Model` subclass becomes an entity; abstract bases
 db_table = "..."` overrides the table name (also one inherited from an abstract
 base, see [Table names](#table-names)).
 
+erdify reads the field constructor in both `code = models.IntegerField()`
+and `code: models.IntegerField = models.IntegerField()`. A bare annotation
+such as `code: int` leaves an inherited field in place.
+
 ```python
 from django.db import models
 
