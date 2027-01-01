@@ -125,6 +125,37 @@ class TestDjangoManyToMany:
         output = PlantUMLGenerator(entities, enums).generate()
         assert 'Post }o--o{ Tag : "tags"' in output
 
+    def test_positional_through_and_explicit_none(self, tmp_path: Path):
+        (tmp_path / "models.py").write_text(
+            """from django.db import models
+
+
+class Person(models.Model):
+    pass
+
+
+class Tag(models.Model):
+    pass
+
+
+class Team(models.Model):
+    members = models.ManyToManyField(Person, None, None, None, None, "Membership")
+    tags = models.ManyToManyField(Tag, through=None)
+
+
+class Membership(models.Model):
+    team = models.ForeignKey(Team, on_delete=models.CASCADE)
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+""",
+            encoding="utf-8",
+        )
+        entities, enums = parse_models_directory(tmp_path)
+        edges = _edges(PlantUMLGenerator(entities, enums).generate())
+        assert frozenset(("Team", "Person")) not in edges
+        assert frozenset(("Team", "Tag")) in edges
+        assert frozenset(("Membership", "Team")) in edges
+        assert frozenset(("Membership", "Person")) in edges
+
     def test_through_model_is_a_regular_entity(self, django_models_dir: Path):
         entities, enums = parse_models_directory(django_models_dir)
         output = PlantUMLGenerator(entities, enums).generate()
