@@ -175,7 +175,9 @@ are drawn too:
   column is nullable unless it is a primary key or says `nullable=False`, and a
   `ForeignKey`-only column has the referenced column's type. Single-column
   `PrimaryKeyConstraint`, `ForeignKeyConstraint`, `UniqueConstraint` and
-  unique `Index` arguments count; column types are shown as their Python type
+  unique `Index` arguments count. A single-column `ForeignKeyConstraint` accepts
+  its two lists or tuples positionally or by keyword (`columns=`, `refcolumns=`).
+  Column types are shown as their Python type
   (`Integer` → `int`, `Enum(Status)` → `Status`).
 - **A class with `__table__ = Table(...)`** (inline, or a module-level table
   variable) is drawn under the class name with that table's name and columns,
