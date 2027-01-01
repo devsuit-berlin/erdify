@@ -305,7 +305,9 @@ class DbtParser:
             metadata = test["test_metadata"]
             kind = (metadata.get("namespace") or "dbt", metadata["name"])
             kwargs = metadata.get("kwargs", {})
-            combination = kwargs.get("combination_of_columns") or []
+            combination = kwargs.get("combination_of_columns")
+            if not isinstance(combination, list):
+                combination = []
             # A test shows that its columns exist, whatever else it says.
             for column in [test.get("column_name") or kwargs.get("column_name"), *combination]:
                 self._field(uid, column or "")

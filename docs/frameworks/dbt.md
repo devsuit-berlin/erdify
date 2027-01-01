@@ -99,7 +99,9 @@ group.
 - **Primary key:** a `primary_key` constraint. Without one, the column tested as
   both `unique` and `not_null`; without such a column, the columns of a
   `dbt_utils.unique_combination_of_columns` test. If several qualify, erdify
-  picks none: the project doesn't say which one is meant.
+  picks none: the project doesn't say which one is meant. erdify reads
+  `combination_of_columns` only as a list, so an unrendered Jinja string
+  contributes no columns or key.
 - **Unique:** a `unique` test or constraint on one column.
 - **Nullable:** every column without a `not_null` test or constraint that is not
   in the primary key.
