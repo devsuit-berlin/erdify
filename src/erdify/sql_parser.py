@@ -636,7 +636,7 @@ class SqlSchemaParser:
             self._notes.append((entity, f"lacks the columns without a readable name: {what}"))
         return list(names.items())
 
-    def _add_enum(self, create: "object", exp: "object") -> None:
+    def _add_enum(self, create: "object", exp: Any) -> None:
         """Register a ``CREATE TYPE ... AS ENUM`` with its string literal values."""
         # stmt.this is an exp.Table node whose .name is the type name
         name_node = create.this  # type: ignore[attr-defined]
@@ -645,9 +645,12 @@ class SqlSchemaParser:
         expr = create.args.get("expression")  # type: ignore[attr-defined]
         if expr is not None:
             for lit in expr.expressions:
-                if isinstance(lit, exp.Literal) and lit.is_string:  # type: ignore[attr-defined]
+                if isinstance(lit, exp.Literal) and lit.is_string:
                     values.append(lit.this)
-        if name and values:
+        # PostgreSQL permits zero labels. A composite CREATE TYPE also has
+        # no string literals, but its expression is a schema, not an enum.
+        is_enum = isinstance(expr, exp.DataType) and expr.this == exp.DataType.Type.ENUM
+        if name and (values or is_enum):
             self._enums[name] = EnumInfo(name=name, values=values)
             self._enum_keys[self._key(name_node)] = name
 

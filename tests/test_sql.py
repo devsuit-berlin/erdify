@@ -739,6 +739,19 @@ def test_schema_qualified_column_type_keeps_its_schema(tmp_path: Path) -> None:
     assert types == ["public.order state", "MySchema.order state"]
 
 
+def test_empty_enum_is_drawn() -> None:
+    ddl = FIX.parent / "sql_edge_cases" / "empty_enum.sql"
+    entities, enums = SqlSchemaParser([ddl], dialect="postgres").parse()
+    assert enums["mood"].values == []
+    assert "enum mood " in generate_plantuml(entities, enums)
+    assert "mood {" in generate_mermaid(entities, enums)
+
+
+def test_composite_type_is_not_an_empty_enum(tmp_path: Path) -> None:
+    _, enums = _parse_sql(tmp_path, "CREATE TYPE point2d AS (x INT, y INT);", dialect="postgres")
+    assert not enums
+
+
 def test_quoted_enum_type_is_drawn(tmp_path: Path) -> None:
     """The enum a quoted column type names is drawn in PlantUML and Mermaid (#328)."""
     entities, enums = _parse_sql(
