@@ -38,6 +38,47 @@ create or replace TABLE MART.CUSTOMER (
 
 
 class TestSqlTables:
+    def test_dotted_column_in_inline_reference(self, tmp_path: Path) -> None:
+        entities = _sql(
+            tmp_path,
+            """
+            CREATE TABLE parent ("item.id" INTEGER PRIMARY KEY);
+            CREATE TABLE child (ref INTEGER REFERENCES parent("item.id"));
+            """,
+        )
+        assert _fk_targets(entities)["child"] == ["parent.item.id"]
+        assert _edges(entities) == [("child", "parent", "ref")]
+
+    def test_dotted_column_in_schema_reference(self, tmp_path: Path) -> None:
+        entities = _sql(
+            tmp_path,
+            """
+            CREATE TABLE core.parent ("item.id" INTEGER PRIMARY KEY);
+            CREATE TABLE mart.parent ("item.id" INTEGER PRIMARY KEY);
+            CREATE TABLE child (
+                ref INTEGER, FOREIGN KEY (ref) REFERENCES mart.parent("item.id")
+            );
+            """,
+        )
+        assert _edges(entities) == [("child", "mart.parent", "ref")]
+        remaining, _ = parse_models_directory(
+            tmp_path / "schema.sql", exclude_patterns=["mart.parent"]
+        )
+        assert "core.parent" in remaining
+        assert not diagram_edges(remaining)
+
+    def test_dotted_column_in_cloned_reference(self, tmp_path: Path) -> None:
+        entities = _sql(
+            tmp_path,
+            """
+            CREATE TABLE parent ("item.id" INTEGER PRIMARY KEY);
+            CREATE TABLE child (ref INTEGER REFERENCES parent("item.id"));
+            CREATE TABLE other_child CLONE child;
+            """,
+            "snowflake",
+        )
+        assert ("other_child", "parent", "ref") in _edges(entities)
+
     def test_same_name_tables_in_two_schemas_are_two_entities(self, tmp_path: Path) -> None:
         entities = _sql(tmp_path, ISSUE_REPRO, "snowflake")
 

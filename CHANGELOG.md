@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- SQL diagrams now draw foreign keys that reference a quoted column
+  containing a dot, such as `REFERENCES parent("item.id")`.
+  Regenerate affected diagrams before running `--check` again.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed
