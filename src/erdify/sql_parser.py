@@ -313,6 +313,8 @@ class SqlSchemaParser:
             elif isinstance(stmt, exp.Create) and (stmt.args.get("kind") or "").upper() == "TYPE":
                 self._add_enum(stmt, exp)
         self._resolve_pending(exp)
+        # Resolve schema collisions before foreign keys record an entity name.
+        self._name_tables()
 
         # Second pass: resolve foreign keys (handles forward references + ALTER TABLE)
         # and mark indexed columns.
@@ -857,6 +859,9 @@ class SqlSchemaParser:
                 if f.name == name and not f.is_foreign_key:
                     f.is_foreign_key = True
                     f.foreign_table = f"{ref_table}.{rc}"
+                    # A dot in a quoted column makes the last dot ambiguous.
+                    if target is not None and "." in rc:
+                        f.foreign_entity = target.name
 
     def _table_foreign_keys(self, create: "object", exp: "object") -> None:
         """Apply inline ``REFERENCES`` and table-level ``FOREIGN KEY`` clauses.
@@ -889,6 +894,7 @@ class SqlSchemaParser:
                     f.is_unique = f.is_unique or original.is_unique
                 if with_foreign_keys and original.is_foreign_key and not f.is_foreign_key:
                     f.is_foreign_key, f.foreign_table = True, original.foreign_table
+                    f.foreign_entity = original.foreign_entity
 
     def _alter_foreign_keys(self, alter: "object", exp: "object") -> None:
         """Apply ``ALTER TABLE ... ADD FOREIGN KEY`` clauses."""
@@ -957,7 +963,7 @@ class SqlSchemaParser:
 
     def _finalize(self) -> None:
         """Name enum-typed columns' types as their enum, detect link tables,
-        name the tables (:meth:`_name_tables`), then apply ``exclude_patterns``."""
+        then apply ``exclude_patterns``."""
         # Type names fold like table names: `mood` is the enum `Mood` (#328).
         for field, prefix, key in self._typed_fields:
             enum_name = self._enum_keys.get(key)
@@ -966,7 +972,6 @@ class SqlSchemaParser:
         for entity in self._tables.values():
             normalize_key_uniqueness(entity.fields)
             entity.is_link_table = is_structural_link_table(entity.fields)
-        self._name_tables()
         self._apply_excludes()
 
     def _name_tables(self) -> None:

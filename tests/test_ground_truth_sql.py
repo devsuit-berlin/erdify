@@ -121,6 +121,9 @@ NO_ALTER_CONSTRAINT = "SQLite has no ALTER TABLE ... ADD CONSTRAINT"
 SCHEMAS = "same-name tables in several schemas (#353); SQLite has no schemas"
 NO_COPY = "SQLite has no CLONE / LIKE / PARTITION OF tables (#354)"
 EXPECTED_REJECTED = {
+    "test_schema_identity.py::TestSqlTables.test_dotted_column_in_cloned_reference.entities": (
+        NO_COPY
+    ),
     "test_messages.py::_sql.sql": "deliberate warnings: a duplicate table, a syntax error",
     "test_messages.py::TestSqlglotLog.SQL": "a deliberately unsupported ALTER TABLE",
     **{
@@ -180,6 +183,7 @@ EXPECTED_REJECTED = {
     **{
         f"test_schema_identity.py::TestSqlTables.test_{name}.entities": SCHEMAS
         for name in (
+            "dotted_column_in_schema_reference",
             "a_name_in_one_schema_only_stays_short",
             "a_schema_finds_the_only_table_of_that_name",
             "names_collide_as_the_dialect_folds_them",
