@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- Pydantic diagrams no longer draw an annotated `model_config` as a field.
+  Regenerate affected diagrams before running `--check` again.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

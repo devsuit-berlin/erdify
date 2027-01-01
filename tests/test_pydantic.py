@@ -16,6 +16,26 @@ class TestPydanticParsing:
         assert "Invoice" in entities
         assert "Identifiable" in entities  # direct BaseModel subclass
 
+    def test_model_config_is_only_reserved_in_pydantic(self, tmp_path: Path):
+        (tmp_path / "models.py").write_text(
+            """
+from dataclasses import dataclass
+from pydantic import BaseModel, ConfigDict
+
+class Order(BaseModel):
+    model_config: ConfigDict = ConfigDict(frozen=True)
+    id: int
+
+@dataclass
+class Settings:
+    model_config: str
+""",
+            encoding="utf-8",
+        )
+        entities, _ = parse_models_directory(tmp_path)
+        assert [f.name for f in entities["Order"].fields] == ["id"]
+        assert [f.name for f in entities["Settings"].fields] == ["model_config"]
+
     def test_entities_have_pydantic_source(self, pydantic_models_dir: Path):
         """Parsed Pydantic models are tagged with source 'pydantic'."""
         entities, _ = parse_models_directory(pydantic_models_dir)

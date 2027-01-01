@@ -237,6 +237,10 @@ class PydanticDialect(_FieldMergeDialect):
     keyless = True
     mixin_fields = True
 
+    def accepts_member_name(self, name: str) -> bool:
+        # Pydantic 2 reserves model_config even when it has a type annotation.
+        return name != "model_config" and super().accepts_member_name(name)
+
     def detect(self, class_node: ast.ClassDef) -> bool:
         return self._inherits_basemodel(class_node)
 
