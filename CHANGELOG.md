@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- SQL indexes now set the JSON `index` flag even when the column name
+  is in extra parentheses. For example,
+  `CREATE UNIQUE INDEX ux ON card ((customer_id))` now marks `customer_id`
+  as unique and draws its foreign key as one-to-one.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

@@ -84,7 +84,8 @@ sql_dialect = "postgres"
 
 > **NOTE:** Functional/expression indexes (e.g. `CREATE INDEX ... ON t(lower(col))`) are not mapped
 > to a column — only plain-column indexes set the JSON `index` flag. Expression indexes are silently
-> ignored.
+> ignored. Extra parentheses around a column are fine: `ON t ((col))`
+> has the same effect as `ON t (col)`.
 
 ## Snowflake
 
