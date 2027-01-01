@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- Django: a positional `to_field` on `OneToOneField` or `ForeignKey` now
+  references the named column and uses its type instead of the target's
+  primary key. This also corrects the type of keys that reference that relation.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

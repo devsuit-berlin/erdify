@@ -762,7 +762,7 @@ class DjangoDialect(Dialect):
         # ForeignKey(primary_key=True) makes `<name>_id` the table's primary key,
         # so Django adds no implicit `id` (#224). A PK is never NULL; is_unique
         # stays as declared and is cleared later on a sole primary key (#331).
-        to_field = self._django_to_field(call)
+        to_field = self._django_to_field(call, one_to_one=one_to_one)
         # A to_field column of a multi-table parent lives in the parent's table.
         if to_field is not None:
             target = self._column_owner(target, to_field, ()) or target
@@ -900,15 +900,22 @@ class DjangoDialect(Dialect):
         return names
 
     @staticmethod
-    def _django_to_field(call: ast.Call) -> str | None:
-        """The literal ``to_field=`` of a Django relationship field, if any."""
+    def _django_to_field(call: ast.Call, *, one_to_one: bool) -> str | None:
+        """Read a literal to_field passed by keyword or position."""
         for kw in call.keywords:
-            if (
-                kw.arg == "to_field"
-                and isinstance(kw.value, ast.Constant)
-                and isinstance(kw.value.value, str)
+            if kw.arg == "to_field":
+                value = kw.value
+                break
+        else:
+            # ForeignKey takes related_name third and to_field seventh.
+            index = 2 if one_to_one else 6
+            if len(call.args) <= index or any(
+                isinstance(arg, ast.Starred) for arg in call.args[:index]
             ):
-                return kw.value.value
+                return None
+            value = call.args[index]
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            return value.value
         return None
 
     def _django_target_column(
@@ -998,7 +1005,9 @@ class DjangoDialect(Dialect):
             if ref is None:
                 return f"{attr}_id", default[1]
             _, ref_type = self._django_target_column(
-                ref, self._django_to_field(call), stack + ((target, to_field),)
+                ref,
+                self._django_to_field(call, one_to_one=field_type == "OneToOneField"),
+                stack + ((target, to_field),),
             )
             return f"{attr}_id", ref_type
         return attr, self._parse_django_column(attr, field_type, call).type_str

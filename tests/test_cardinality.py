@@ -812,6 +812,32 @@ class C(models.Model):
 """
         assert _field(_parse(tmp_path, src), "C", "a_id").foreign_table == "app_a.b_id"
 
+    def test_positional_to_field(self, tmp_path: Path):
+        src = """
+from django.db import models
+
+
+class Product(models.Model):
+    sku = models.CharField(max_length=20, unique=True)
+
+
+class Manual(models.Model):
+    product = models.OneToOneField(Product, models.CASCADE, "sku", primary_key=True)
+
+
+class Revision(models.Model):
+    manual = models.ForeignKey(Manual, models.CASCADE)
+    product = models.ForeignKey(Product, models.CASCADE, "revisions", None, None, False, "sku")
+    original = models.ForeignKey(Product, models.CASCADE, "originals")
+"""
+        entities = _parse(tmp_path, src)
+        for model in ("Manual", "Revision"):
+            product = _field(entities, model, "product_id")
+            assert product.foreign_table == "app_product.sku"
+            assert product.type_str == "str"
+        assert _field(entities, "Revision", "manual_id").type_str == "str"
+        assert _field(entities, "Revision", "original_id").foreign_table == "app_product.id"
+
     def test_to_field_naming_a_foreign_key(self, tmp_path: Path):
         src = """
 from django.db import models

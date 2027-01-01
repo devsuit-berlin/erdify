@@ -46,10 +46,12 @@ primary key) makes `<name>_id` the table's primary key (no implicit `id` is
 added) and is drawn 1:1 as well.
 
 The column references the target's primary key, including one inherited from
-an abstract base, or the `to_field=` column, and takes that column's type
-(`foreign_table` in [JSON output](../usage/output-formats.md#json)). A target
-outside the parsed files is assumed to reference its implicit `id` (or the
-`to_field=` column), typed as Django's default auto field.
+an abstract base, or the column named by `to_field`, and takes that column's type
+(`foreign_table` in [JSON output](../usage/output-formats.md#json)). The literal
+`to_field` can be passed by keyword or as the third argument to `OneToOneField`
+or the seventh to `ForeignKey`. A target outside the parsed files is assumed to
+reference its implicit `id` (or the `to_field` column), typed as
+Django's default auto field.
 
 A `pk = models.CompositePrimaryKey("order", "product")` (Django 5.2) makes
 the named fields (field names or attnames such as `order_id`) the table's
