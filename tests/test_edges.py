@@ -57,6 +57,31 @@ class Base(DeclarativeBase):
 
 
 class TestForeignKeys:
+    @pytest.mark.parametrize(
+        ("schemas", "target"),
+        [
+            (["Core", "CORE"], None),
+            (["CORE", "Core"], None),
+            (["Core", "core"], "core.customer"),
+            (["Core", "sales"], "Core.customer"),
+        ],
+    )
+    def test_cross_source_schema_match_must_be_unique(
+        self, schemas: list[str], target: str | None
+    ) -> None:
+        reference = FieldInfo(
+            "customer_id", "int", is_foreign_key=True, foreign_table="core.customer.id"
+        )
+        order = EntityInfo("Order", "orders", [reference], source="sqlalchemy")
+        entities = {order.name: order}
+        for schema in schemas:
+            name = f"{schema}.customer"
+            key = FieldInfo("id", "int", is_primary_key=True)
+            entities[name] = EntityInfo(name, "customer", [key], source="sql", schema=schema)
+
+        edges = diagram_edges(entities)
+        assert [edge.to_entity for edge in edges] == ([] if target is None else [target])
+
     def test_nullable_and_unique_columns(self, tmp_path: Path) -> None:
         entities = _parse(
             tmp_path,
