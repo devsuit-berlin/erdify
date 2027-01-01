@@ -16,6 +16,22 @@ from erdify.parser import parse_models_directory
 from erdify.config import EntityInfo, FieldInfo
 
 
+@pytest.mark.parametrize(
+    "generate, prefix", [(generate_plantuml, "= "), (generate_mermaid, "default ")]
+)
+def test_dotted_defaults(generate, prefix):
+    fields = [
+        FieldInfo("price", "float", default_value="12.75"),
+        FieldInfo("version", "str", default_value="'v1.2'"),
+        FieldInfo("status", "Status", default_value="Status.PENDING"),
+    ]
+    output = generate({"Item": EntityInfo("Item", "items", fields)})
+
+    assert prefix + "12.75" in output
+    assert prefix + "'v1.2'" in output
+    assert prefix + "PENDING" in output
+
+
 class TestPlantUMLGenerator:
     """Tests for PlantUMLGenerator class."""
 

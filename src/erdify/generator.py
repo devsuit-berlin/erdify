@@ -17,6 +17,12 @@ MERMAID_CDN = "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"
 JSON_SCHEMA_VERSION = 1
 
 
+def _display_default(value: str) -> str:
+    """Shorten enum references like Status.PENDING, keeping dotted literals intact."""
+    owner, _, member = value.partition(".")
+    return member if owner.isidentifier() and member.isidentifier() else value
+
+
 class _ERGenerator:
     """Shared ERD rendering: entity/enum bookkeeping and relationship lines.
 
@@ -280,9 +286,7 @@ class PlantUMLGenerator(_ERGenerator):
 
         default = ""
         if field.default_value is not None:
-            default_val = field.default_value
-            if "." in default_val:
-                default_val = default_val.split(".")[-1]
+            default_val = _display_default(field.default_value)
             default = f" = {self._text(default_val)}"
 
         # A sole primary key is unique by being the key; a composite member
@@ -449,9 +453,7 @@ class MermaidGenerator(_ERGenerator):
         if field.is_nullable:
             comment_parts.append("nullable")
         if field.default_value is not None:
-            default_val = field.default_value
-            if "." in default_val:
-                default_val = default_val.split(".")[-1]
+            default_val = _display_default(field.default_value)
             comment_parts.append(f"default {default_val}")
 
         parts = [type_token, name]
