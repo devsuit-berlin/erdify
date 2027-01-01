@@ -1,6 +1,6 @@
 """Class members of a Pydantic model that are not fields."""
 
-from typing import ClassVar
+from typing import Annotated, ClassVar
 
 from pydantic import BaseModel, ConfigDict, PrivateAttr, computed_field
 
@@ -9,10 +9,11 @@ class Order(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     registry: ClassVar[dict[str, int]] = {}
+    version: 'Annotated[ClassVar[int], "version"]' = 1
     _cache: dict[str, int] = PrivateAttr(default_factory=dict)
     _secret: int = 0
 
-    id: int
+    id: Annotated[int, "ClassVar"]
     amount: float
 
     @computed_field

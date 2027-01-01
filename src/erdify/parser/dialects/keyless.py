@@ -67,7 +67,8 @@ class _FieldMergeDialect(AnnotatedDialect):
             non_fields = {
                 member.target.id
                 for member in self.member_nodes(node)
-                if isinstance(member.target, ast.Name) and is_non_field(member.annotation)
+                if isinstance(member.target, ast.Name)
+                and is_non_field(member.annotation, pydantic=self.kind == "pydantic")
             }
             self._body_cache[name] = (
                 set(self.declared_names(node)),

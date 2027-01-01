@@ -50,7 +50,7 @@ class AnnotatedDialect(Dialect):
                 # (the name still shadows an inherited field: declared_names).
                 if (
                     not self.accepts_member_name(field_name)
-                    or is_non_field(node.annotation)
+                    or is_non_field(node.annotation, pydantic=self.kind == "pydantic")
                     or is_kw_only(node.annotation)
                 ):
                     continue

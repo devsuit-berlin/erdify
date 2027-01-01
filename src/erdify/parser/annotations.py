@@ -67,14 +67,29 @@ def expr_name(node: ast.expr) -> str | None:
     return None
 
 
-def is_non_field(node: ast.expr) -> bool:
+def is_non_field(node: ast.expr, *, pydantic: bool = False) -> bool:
     """``ClassVar`` / ``InitVar``, bare, subscripted, qualified or quoted.
 
     Neither makes a field: dataclasses leave them out of ``fields()``,
     Pydantic and SQLModel skip a ``ClassVar`` (and reject an ``InitVar``),
     and SQLAlchemy maps no column for them.
     """
-    return _annotation_name(node) in NON_FIELDS
+    if _annotation_name(node) in NON_FIELDS:
+        return True
+    return pydantic and _annotated_class_var(node)
+
+
+def _annotated_class_var(node: ast.expr) -> bool:
+    """Pydantic also recognises ClassVar inside Annotated, unlike dataclasses."""
+    if isinstance(node, ast.Constant):
+        parsed = parse_quoted(node)
+        return parsed is not None and _annotated_class_var(parsed)
+    if not isinstance(node, ast.Subscript):
+        return False
+    name, args = subscript_parts(node)
+    if name != "Annotated" or not args:
+        return False
+    return _annotation_name(args[0]) == "ClassVar" or _annotated_class_var(args[0])
 
 
 def is_kw_only(node: ast.expr) -> bool:
