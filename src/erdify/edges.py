@@ -238,9 +238,9 @@ class _EdgeBuilder:
 
         ``foreign_table`` is ``table.column`` or ``schema.table.column``. With
         a schema, the table of that name in that schema is meant (#353). When
-        that schema has none, a table of that name from another source (a
-        Python model a SQL ``REFERENCES`` names) whose schema differs only in
-        case (``CORE`` / ``core``), else one without a schema; never one of
+        that schema has none, the only table of that name from another source
+        whose schema differs only in case (``CORE`` / ``core``). Several such
+        matches give no edge; with none, use one without a schema. Never one of
         the same source, which resolved its own names already: an excluded,
         unscanned or ambiguous target draws no edge. Without a
         schema, the only table of that name; of several, the (first) one
@@ -264,17 +264,15 @@ class _EdgeBuilder:
             schema, _, table = target.rpartition(".")
             schema = schema.rpartition(".")[2]  # a database part is not compared
             same_table = self._by_table.get(table, [])
-            found = (
-                [e for e in same_table if e.schema == schema]
-                # Another source only: a name the parser could not resolve itself.
-                or [
-                    e
-                    for e in same_table
-                    if e.source != entity.source and e.schema and e.schema.lower() == schema.lower()
-                ]
-                or [e for e in same_table if e.schema is None and e.source != entity.source]
-            )
-            return found[0] if found else None
+            for candidate in same_table:
+                if candidate.schema == schema:
+                    return candidate
+            # Another source only: a name the parser could not resolve itself.
+            others = [e for e in same_table if e.source != entity.source]
+            folded = [e for e in others if e.schema and e.schema.lower() == schema.lower()]
+            if folded:
+                return folded[0] if len(folded) == 1 else None
+            return next((e for e in others if e.schema is None), None)
         if len(candidates) <= 1:
             return candidates[0] if candidates else None
         # Several without a schema (a Python model and a SQL table drawing the

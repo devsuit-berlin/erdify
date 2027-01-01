@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- A foreign key across sources no longer points to whichever table was read
+  first when several schemas match only by case. For example, a Python
+  reference to `core.customer` draws no edge when SQL declares both
+  `"Core".customer` and `"CORE".customer`
+  ([#374](https://github.com/devsuit-berlin/erdify/issues/374)).
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed
