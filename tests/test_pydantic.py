@@ -94,6 +94,26 @@ class TestPydanticFields:
         entities, _ = parse_models_directory(tmp_path)
         assert [f.name for f in entities["Order"].fields] == ["id"]
 
+    def test_annotated_class_var_hides_an_inherited_field(self, tmp_path: Path):
+        (tmp_path / "models.py").write_text(
+            """import typing
+
+from pydantic import BaseModel
+
+
+class Order(BaseModel):
+    id: int
+    status: str
+
+
+class Paid(Order):
+    status: typing.Annotated[typing.ClassVar[str], "constant"] = "paid"
+""",
+            encoding="utf-8",
+        )
+        entities, _ = parse_models_directory(tmp_path)
+        assert [f.name for f in entities["Paid"].fields] == ["id"]
+
     def test_plain_mixin_annotation_is_a_field(self, tmp_path: Path):
         """Unlike a dataclass, a Pydantic model turns a plain mixin's annotations into fields."""
         (tmp_path / "models.py").write_text(

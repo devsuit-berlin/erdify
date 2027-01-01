@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- Pydantic diagrams no longer show a `ClassVar` wrapped in `Annotated`
+  as a field. It also hides an inherited field of the same name.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

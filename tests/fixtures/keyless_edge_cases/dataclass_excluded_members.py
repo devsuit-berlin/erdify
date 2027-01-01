@@ -1,7 +1,7 @@
 """Class members of a dataclass that are not fields, and fields that are easy to miss."""
 
 from dataclasses import KW_ONLY, InitVar, dataclass, field
-from typing import ClassVar, Final
+from typing import Annotated, ClassVar, Final
 
 
 @dataclass
@@ -15,6 +15,8 @@ class Order:
     total: float = field(init=False, default=0.0)
     secret: str = field(repr=False, default="")
     version: Final[int] = 1
+    # Dataclasses check only the outer annotation for ClassVar.
+    revision: Annotated[ClassVar[int], "revision"] = 1
 
     def __post_init__(self, seed: int) -> None:
         self.total = self.amount * seed

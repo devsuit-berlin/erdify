@@ -208,7 +208,9 @@ class Order(models.Model):
     `KW_ONLY` sentinel (which hides no inherited field). In a dataclass, a
     `ClassVar` / `InitVar` redeclaring a field hides it in every subclass; in
     Pydantic, the annotation found first along the MRO decides whether a name
-    is a class variable. In SQLAlchemy, a mapped parent's column also
+    is a class variable. Pydantic recognises `Annotated[ClassVar[int], "version"]`
+    as a class variable, while a dataclass treats it as a field.
+    In SQLAlchemy, a mapped parent's column also
     wins over an annotation-only mixin attribute (`x: Mapped[str]`, no value)
     of its subclass, as in SQLAlchemy.
 
