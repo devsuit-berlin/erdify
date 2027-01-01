@@ -75,7 +75,8 @@ app label from source, in Django's order:
    a literal `name` (`name = "project.shop"` → `shop`). With several configs,
    the one marked `default = True`. erdify recognizes imports such as
    `from django.apps import AppConfig as Config` and reads inherited settings
-   in Python's method resolution order for configs in the same file.
+   in Python's method resolution order, including settings from plain mixins
+   in the same file. Only `AppConfig` subclasses can be the default config.
 3. The name of the app package: the directory holding `models.py`, or the
    parent of a `models/` package (`shop/models/order.py` → `shop`).
 
