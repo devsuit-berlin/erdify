@@ -950,8 +950,8 @@ class SqlSchemaParser:
 
     @staticmethod
     def _index_part(part: Any, exp: "object") -> Any:
-        """An index part without its ordering, collation or operator class."""
-        while isinstance(part, (exp.Ordered, exp.Collate, exp.Opclass)):  # type: ignore[attr-defined]
+        """An index part without parentheses, ordering, collation or operator class."""
+        while isinstance(part, (exp.Ordered, exp.Collate, exp.Opclass, exp.Paren)):  # type: ignore[attr-defined]
             part = part.this
         return part
 

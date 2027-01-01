@@ -589,6 +589,26 @@ def test_unique_index_on_one_column_makes_it_unique(tmp_path: Path) -> None:
     assert "card |o--|| customer" in generate_mermaid(entities)
 
 
+def test_parenthesized_index_keeps_foreign_key_unique(tmp_path: Path) -> None:
+    entities, _ = _parse_sql(
+        tmp_path,
+        """
+        CREATE TABLE customer (id INTEGER PRIMARY KEY);
+        CREATE TABLE card (
+            id INTEGER PRIMARY KEY,
+            customer_id INTEGER NOT NULL REFERENCES customer(id),
+            code TEXT
+        );
+        CREATE UNIQUE INDEX ux_customer ON card ((customer_id));
+        CREATE UNIQUE INDEX ux_code ON card ((lower(code)));
+        """,
+    )
+    cols = _cols(entities, "card")
+    assert cols["customer_id"].index and cols["customer_id"].is_unique
+    assert not cols["code"].index and not cols["code"].is_unique
+    assert "card |o--|| customer" in generate_mermaid(entities)
+
+
 def test_expression_index_sets_no_index_flag(tmp_path: Path) -> None:
     """docs/frameworks/sql.md: only plain-column indexes set the JSON index flag."""
     entities, _ = _parse_sql(
