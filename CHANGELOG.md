@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- SQL DDL: a column that uses a PostgreSQL enum declared with no labels
+  (`CREATE TYPE mood AS ENUM ()`) now draws the empty enum. Regenerate
+  affected diagrams once for `--check` to pass.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

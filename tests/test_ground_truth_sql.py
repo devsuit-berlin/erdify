@@ -62,6 +62,7 @@ DIALECTS = {
     "docs/frameworks/sql.md": "postgres",
     "postgres_dialect": "postgres",
     "quoted_enum_type": "postgres",
+    "empty_enum": "postgres",
     "sqlite_table_options": "sqlite",
     "generated_column": "sqlite",
     "test_sql.py::test_create_type_enum": "postgres",

@@ -110,7 +110,8 @@ def test_the_diagrams_draw_exactly_these_enums(source: Any) -> None:
     if source.path.suffix == ".sql" or any(source.path.glob("*.sql")):
         pytest.importorskip("sqlglot")
     entities, enums = _drawn_enums(source)
-    expected = [enums[key].name for key in enum_users(entities, enums)]
+    used = [enums[key] for key in enum_users(entities, enums)]
+    expected = [enum.name for enum in used]
 
     plantuml = generate_plantuml(entities, enums)
     drawn = re.findall(r'^enum (?:"([^"]+)" as \S+|(\S+)) <<', plantuml, flags=re.M)
@@ -118,10 +119,18 @@ def test_the_diagrams_draw_exactly_these_enums(source: Any) -> None:
 
     mermaid = generate_mermaid(entities, enums)
     blocks = re.findall(r'^    "?(.+?)"? \{\n        enum ', mermaid, flags=re.M)
-    assert blocks == [_mermaid_text(name) for name in expected]
+    assert blocks == [_mermaid_text(enum.name) for enum in used if enum.values]
+
+    # Empty enums have no "enum" attribute. Only count empty blocks added
+    # by drawing the enums, not empty entities already in the diagram.
+    without_enums = generate_mermaid(entities, enums, include_enums=False)
+    empty = re.compile(r'^    "?(.+?)"? \{\n    \}$', flags=re.M)
+    assert empty.findall(mermaid) == empty.findall(without_enums) + [
+        _mermaid_text(enum.name) for enum in used if not enum.values
+    ]
 
     assert "enum " not in generate_plantuml(entities, enums, include_enums=False)
-    assert "        enum " not in generate_mermaid(entities, enums, include_enums=False)
+    assert "        enum " not in without_enums
 
 
 @pytest.mark.parametrize("source", SOURCES, ids=[s.id for s in SOURCES])

@@ -49,6 +49,8 @@ constructs. Notable case:
 - **`CREATE TYPE ... AS ENUM`** is a PostgreSQL extension. It is only recognised
   when you pass `--sql-dialect postgres`. Under the generic dialect those statements
   are skipped and no enum entities are emitted.
+  PostgreSQL allows an enum with no labels. A column of a type declared with
+  `CREATE TYPE mood AS ENUM ()` still draws the enum, with no members.
   A column of an enum type is matched to it by name, folded like PostgreSQL
   folds identifiers: a quoted name (`"order state"`) is read without its quotes
   and keeps its case, an unquoted one is case-insensitive. The schema is not

@@ -50,6 +50,7 @@ SQL_DIALECTS = {
     "fixtures/sql_snowflake": "snowflake",
     "postgres_dialect": "postgres",
     "quoted_enum_type": "postgres",
+    "empty_enum": "postgres",
     "sqlite_table_options": "sqlite",
     "generated_column": "sqlite",
 }
