@@ -250,6 +250,68 @@ class TestDjangoDefaultTableNames:
         self._app(tmp_path, "shop", apps_py)
         assert self._tables(tmp_path) == {"OrderItem": f"{expected}_orderitem"}
 
+    def test_app_config_label_from_plain_mixin(self, tmp_path: Path):
+        apps_py = (
+            "from django.apps import AppConfig\n"
+            "class Labels:\n"
+            '    label = "sales"\n'
+            "class ShopConfig(Labels, AppConfig):\n"
+            '    name = "shop"\n'
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": "sales_orderitem"}
+
+    def test_only_configs_can_be_default_candidates(self, tmp_path: Path):
+        apps_py = (
+            "from django.apps import AppConfig\n"
+            "class Preferred:\n"
+            "    default = True\n"
+            "class Other(AppConfig):\n"
+            '    name = "shop"\n'
+            "class ShopConfig(Preferred, AppConfig):\n"
+            '    name = "shop"\n'
+            '    label = "retail"\n'
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": "retail_orderitem"}
+
+    def test_plain_mixin_is_not_an_app_config(self, tmp_path: Path):
+        apps_py = (
+            "from django.apps import AppConfig\n"
+            "class Labels:\n"
+            "    default = True\n"
+            '    label = "shop"\n'
+            "class ShopConfig(AppConfig):\n"
+            '    name = "shop"\n'
+            '    label = "store"\n'
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": "store_orderitem"}
+
+    def test_import_hides_plain_class_before_config(self, tmp_path: Path):
+        apps_py = (
+            "class Alias:\n"
+            '    label = "wrong"\n'
+            "from django.apps import AppConfig as Alias\n"
+            "class ShopConfig(Alias):\n"
+            '    name = "shop"\n'
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": "shop_orderitem"}
+
+    def test_redefined_mixin_after_config(self, tmp_path: Path):
+        apps_py = (
+            "from django.apps import AppConfig\n"
+            "class Labels:\n"
+            '    label = "sales"\n'
+            "class ShopConfig(Labels, AppConfig):\n"
+            '    name = "shop"\n'
+            "class Labels:\n"
+            '    label = "wrong"\n'
+        )
+        self._app(tmp_path, "shop", apps_py)
+        assert self._tables(tmp_path) == {"OrderItem": "sales_orderitem"}
+
     def test_import_after_config_definition(self, tmp_path: Path):
         apps_py = (
             "from django.apps import AppConfig\n"

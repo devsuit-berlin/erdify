@@ -8,7 +8,7 @@ from what the source shows:
 2. The ``AppConfig`` in the app's ``apps.py``, chosen like
    ``AppConfig.create``: configs with ``default = False`` are dropped, then the
    only one left, else the one with ``default = True``. Its ``label``, else the
-   last component of its ``name``; attributes are looked up through config
+   last component of its ``name``; attributes are looked up through base
    classes defined in the same file, and the last assignment wins.
 3. The name of the app package.
 
@@ -68,37 +68,40 @@ def _package_chain(start: Path) -> List[Path]:
 
 def app_label(package: Path) -> str:
     """The app label of the Django app in ``package``."""
-    configs = ClassIndex(_app_configs(package / "apps.py"))
-    config = _default_config(configs)
+    classes, candidates = _app_configs(package / "apps.py")
+    config = _default_config(classes, candidates)
     if config is not None:
-        label = _attr(config, "label", configs)
+        label = _attr(config, "label", classes)
         if isinstance(label, str) and label:
             return label
-        name = _attr(config, "name", configs)
+        name = _attr(config, "name", classes)
         if isinstance(name, str) and name:
             return name.rpartition(".")[2]
     return package.name
 
 
-def _app_configs(apps_file: Path) -> Dict[str, ast.ClassDef]:
-    """The ``AppConfig`` subclasses defined in ``apps_file``, by name.
+def _app_configs(apps_file: Path) -> tuple[ClassIndex, list[ast.ClassDef]]:
+    """All local classes for MRO lookup and only the configs for selection.
 
-    Subclasses of another config in the same file count too.
+    A plain mixin can supply settings without being an app config itself.
     """
     try:
         tree = ast.parse(apps_file.read_text(encoding="utf-8"))
     except (OSError, SyntaxError, ValueError, RecursionError):
         # ValueError: a null byte on Python 3.11 (3.12+ raises SyntaxError);
         # UnicodeDecodeError is a ValueError too.
-        return {}
+        return ClassIndex({}), []
     # Resolve bases at the class definition: a later import can rebind an alias.
     config_names = {"AppConfig"}
+    local: Dict[str, str] = {}
+    classes: Dict[str, ast.ClassDef] = {}
     configs: Dict[str, ast.ClassDef] = {}
     for node in tree.body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
                 name = alias.asname or alias.name.partition(".")[0]
                 config_names.discard(name)
+                local.pop(name, None)
                 if not isinstance(node, ast.ImportFrom) or alias.name != "AppConfig":
                     continue
                 # Custom bases can keep the name AppConfig. Only follow aliases
@@ -113,28 +116,39 @@ def _app_configs(apps_file: Path) -> Dict[str, ast.ClassDef]:
                 or (isinstance(base, ast.Attribute) and base.attr == "AppConfig")
                 for base in node.bases
             )
+            # Bind local bases now. A later import or class with the same name
+            # must not change an existing config's MRO. These nodes are private
+            # to this lookup, so give each definition its own ClassIndex key.
+            name = node.name
+            node.bases = [
+                ast.Name(id=local[base.id], ctx=ast.Load())
+                for base in node.bases
+                if isinstance(base, ast.Name) and base.id in local
+            ]
+            node.name = local[name] = f"{name}:{node.lineno}"
+            classes[node.name] = node
             if is_config:
-                configs[node.name] = node
-                config_names.add(node.name)
+                configs[name] = node
+                config_names.add(name)
             else:
-                configs.pop(node.name, None)
-                config_names.discard(node.name)
-    return configs
+                configs.pop(name, None)
+                config_names.discard(name)
+    return ClassIndex(classes), list(configs.values())
 
 
-def _default_config(configs: ClassIndex) -> ast.ClassDef | None:
+def _default_config(classes: ClassIndex, configs: list[ast.ClassDef]) -> ast.ClassDef | None:
     """The config Django picks as the app's default, if it can be told from source."""
-    candidates = [c for c in configs.all.values() if _attr(c, "default", configs) is not False]
+    candidates = [c for c in configs if _attr(c, "default", classes) is not False]
     if len(candidates) == 1:
         return candidates[0]
-    marked = [c for c in candidates if _attr(c, "default", configs) is True]
+    marked = [c for c in candidates if _attr(c, "default", classes) is True]
     return marked[0] if len(marked) == 1 else None
 
 
-def _attr(node: ast.ClassDef, attr: str, configs: ClassIndex) -> object | None:
+def _attr(node: ast.ClassDef, attr: str, classes: ClassIndex) -> object | None:
     """Use the first binding in Python's MRO, even if its value is unknown."""
-    for name in configs.mro(node.name) or [node.name]:
-        value = _own_attr(configs.all[name], attr)
+    for name in classes.mro(node.name) or [node.name]:
+        value = _own_attr(classes.all[name], attr)
         if value is not _MISSING:
             return value
     return None
