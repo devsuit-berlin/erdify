@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- Django: `ManyToManyField` no longer draws an extra direct edge when the
+  intermediary model is passed as the sixth positional argument. An explicit
+  `through=None` now draws the same direct edge as omitting `through`.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

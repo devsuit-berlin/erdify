@@ -1119,7 +1119,14 @@ class DjangoDialect(Dialect):
         target = self._resolve_django_relationship_target(call, current_class)
         if target is None:
             return None
-        if any(keyword.arg == "through" for keyword in call.keywords):
+        through = next((kw.value for kw in call.keywords if kw.arg == "through"), None)
+        # Django takes through sixth. Unpacked arguments obscure its position.
+        if through is None and len(call.args) >= 6:
+            if not any(isinstance(arg, ast.Starred) for arg in call.args[:6]):
+                through = call.args[5]
+        if through is not None and not (
+            isinstance(through, ast.Constant) and through.value is None
+        ):
             return None
         # A contrib target stays qualified ("auth.Group"): contrib models aren't
         # drawn, and a project model sharing the class name must not get the edge.

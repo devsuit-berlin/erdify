@@ -202,7 +202,9 @@ matches it). When two apps have a model of the same name, the app label of
 `"Model"` means the referencing model's own app; the two models are drawn as `module.Class`
 ([#367](https://github.com/devsuit-berlin/erdify/issues/367)). A `ManyToManyField(through=LinkModel)` is drawn
 through the link model's own foreign keys (no spurious direct edge), exactly like
-SQLAlchemy `secondary=`.
+SQLAlchemy `secondary=`. This also applies when the link model is the sixth
+positional argument. Omitting `through` or passing `None` leaves Django to create
+the intermediary automatically, so erdify draws a direct many-to-many edge.
 
 By default Django field types are mapped to readable Python types
 (`CharField` → `str`, `IntegerField`/`AutoField` → `int`, `DateTimeField` →
