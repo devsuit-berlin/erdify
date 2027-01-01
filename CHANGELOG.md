@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- PlantUML and Mermaid diagrams now keep decimal points and periods in
+  default values such as `12.75` and `'v1.2'`. Enum defaults such as
+  `Status.PENDING` still display as `PENDING`.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed
