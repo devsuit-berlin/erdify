@@ -1,7 +1,9 @@
 """Tests for parsing Pydantic (BaseModel) models."""
 
+import json
 from pathlib import Path
 
+from erdify.generator import generate_json
 from erdify.parser import parse_models_directory
 
 
@@ -104,3 +106,38 @@ class TestPydanticFields:
         )
         entities, _ = parse_models_directory(tmp_path)
         assert {f.name for f in entities["Invoice"].fields} == {"created_by", "id"}
+
+    def test_ellipsis_defaults_in_json(self, tmp_path: Path):
+        (tmp_path / "models.py").write_text(
+            """from dataclasses import dataclass
+
+from pydantic import BaseModel, Field
+
+
+class Item(BaseModel):
+    code: str = ...
+    amount: int = Field(...)
+    note: str | None = Field(default=...)
+    label: str = "Ellipsis"
+    price: int = Field(0)
+
+
+@dataclass
+class Record:
+    marker: object = ...
+""",
+            encoding="utf-8",
+        )
+        entities, _ = parse_models_directory(tmp_path)
+        defaults = {
+            entity["name"]: {field["name"]: field["default"] for field in entity["fields"]}
+            for entity in json.loads(generate_json(entities))["entities"]
+        }
+        assert defaults["Item"] == {
+            "code": None,
+            "amount": None,
+            "note": None,
+            "label": "'Ellipsis'",
+            "price": "0",
+        }
+        assert defaults["Record"]["marker"] == "Ellipsis"

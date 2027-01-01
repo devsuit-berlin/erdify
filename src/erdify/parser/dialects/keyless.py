@@ -253,6 +253,12 @@ class PydanticDialect(_FieldMergeDialect):
             "See https://github.com/devsuit-berlin/erdify/issues/171"
         )
 
+    def _extract_default_value(self, node: ast.AnnAssign) -> str | None:
+        """Pydantic uses ``...`` to mark a required field, not as its default."""
+        default = super()._extract_default_value(node)
+        # Literal strings retain their quotes, so "Ellipsis" remains a default.
+        return None if default == repr(Ellipsis) else default
+
     def _inherits_basemodel(
         self, class_node: ast.ClassDef, visited: set[str] | None = None
     ) -> bool:

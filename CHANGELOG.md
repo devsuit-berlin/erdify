@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- Pydantic: required fields declared with `= ...`, `Field(...)` or
+  `Field(default=...)` no longer show a default of `Ellipsis`. Their JSON
+  `default` is now `null`. Dataclass defaults and string literals are unchanged.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed
