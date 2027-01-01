@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Output changes
+
+- SQLAlchemy Core: single-column `ForeignKeyConstraint` declarations using
+  `columns=` or `refcolumns=` now draw the same edges as positional arguments
+  and count toward link-table detection. A composite constraint with a mix of
+  literals and expressions no longer produces a spurious single-column edge.
+
 ## [1.11.2] - 2026-12-29
 
 ### Fixed

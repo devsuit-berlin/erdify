@@ -822,8 +822,8 @@ class SQLAlchemyDialect(TableDialect):
             # ForeignKeyConstraint(["col"], ["t.name"], link_to_name=True): the
             # local column is named through its key, the target by its name.
             if is_call_to(arg, "ForeignKeyConstraint") and isinstance(arg, ast.Call):
-                local = _strings_of(arg.args[0]) if arg.args else []
-                field = columns.get(renamed_back(call, local[0])) if len(local) == 1 else None
+                fk = _single_column_fk(arg)
+                field = columns.get(renamed_back(call, fk[0])) if fk else None
                 if field is not None and any(
                     kw.arg == "link_to_name"
                     and isinstance(kw.value, ast.Constant)
@@ -1323,11 +1323,11 @@ def core_table_fields(call: ast.Call) -> List[FieldInfo]:
             for name in _strings(arg.args):
                 if name in by_name:
                     by_name[name].is_primary_key = True
-        elif is_call_to(arg, "ForeignKeyConstraint") and len(arg.args) >= 2:
-            columns, targets = _strings_of(arg.args[0]), _strings_of(arg.args[1])
-            if len(columns) == 1 and len(targets) == 1 and columns[0] in by_name:
-                by_name[columns[0]].is_foreign_key = True
-                by_name[columns[0]].foreign_table = targets[0]
+        elif is_call_to(arg, "ForeignKeyConstraint"):
+            fk = _single_column_fk(arg)
+            if fk and fk[0] in by_name:
+                by_name[fk[0]].is_foreign_key = True
+                by_name[fk[0]].foreign_table = fk[1]
     unique, _ = single_column_uniques(call.args)
     for key in unique:
         if key in by_name:
@@ -1499,9 +1499,21 @@ def _strings(args: Iterable[ast.expr]) -> List[str]:
     return [a.value for a in args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
 
 
-def _strings_of(value: ast.expr) -> List[str]:
-    """The strings of a list / tuple literal (``["a", "b"]``)."""
-    return _strings(value.elts) if isinstance(value, (ast.List, ast.Tuple)) else []
+def _single_column_fk(call: ast.Call) -> Tuple[str, str] | None:
+    """Read a Core ForeignKeyConstraint's single local key and target."""
+    options = {kw.arg: kw.value for kw in call.keywords}
+
+    def single(index: int, name: str) -> str | None:
+        value = call.args[index] if len(call.args) > index else options.get(name)
+        # Check the arity before extracting strings so a nonliteral member
+        # cannot turn a composite constraint into a single-column one.
+        if isinstance(value, (ast.List, ast.Tuple)) and len(value.elts) == 1:
+            return _literal_str(value.elts[0])
+        return None
+
+    local = single(0, "columns")
+    target = single(1, "refcolumns")
+    return (local, target) if local is not None and target is not None else None
 
 
 def _links_to_name(node: ast.AST) -> bool:

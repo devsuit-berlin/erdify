@@ -1,5 +1,6 @@
 """SQLAlchemy Core tables and classes mapped to them (#297, #305, #306)."""
 
+import ast
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ from erdify import load_project
 from erdify.config import EntityInfo, FieldInfo
 from erdify.generator import PlantUMLGenerator
 from erdify.parser import parse_models_directory
+from erdify.parser.dialects.sqlalchemy import core_table_fields
 
 CATALOG = Path(__file__).parent / "fixtures" / "sqlalchemy_edge_cases"
 
@@ -80,6 +82,48 @@ class TestCoreTables:
         assert entities["account_role"].is_link_table
         assert not entities["audit_log"].is_link_table
         assert entities["country"].table_name == "country"
+
+    def test_keyword_fk_constraints_form_a_link_table(self, tmp_path: Path) -> None:
+        entities = _parse(
+            tmp_path,
+            """
+from sqlalchemy import Column, ForeignKeyConstraint, Integer, MetaData, Table
+
+metadata = MetaData()
+account = Table("account", metadata, Column("id", Integer, primary_key=True))
+role = Table("role", metadata, Column("id", Integer, primary_key=True))
+membership = Table(
+    "membership",
+    metadata,
+    Column("account_id", Integer, primary_key=True),
+    Column("role_id", Integer, primary_key=True),
+    ForeignKeyConstraint(columns=["account_id"], refcolumns=["account.id"]),
+    ForeignKeyConstraint(("role_id",), refcolumns=("role.id",)),
+)
+""",
+        )
+        membership = entities["membership"]
+        assert membership.is_link_table
+        assert _columns(membership)["account_id"].foreign_table == "account.id"
+        assert _columns(membership)["role_id"].foreign_table == "role.id"
+
+    @pytest.mark.parametrize(
+        "args",
+        [
+            '["year", league], ["season.year", target]',
+            'columns=["year", league], refcolumns=["season.year", target]',
+        ],
+    )
+    def test_mixed_composite_keyword_fk_is_not_a_single_edge(self, args: str) -> None:
+        table = ast.parse(
+            f'Table("game", metadata, Column("year", Integer), Column("league", String), '
+            f"ForeignKeyConstraint({args}))",
+            mode="eval",
+        ).body
+        assert isinstance(table, ast.Call)
+        fields = core_table_fields(table)
+        assert len(fields) == 2
+        assert all(not field.is_foreign_key and field.foreign_table is None for field in fields)
 
     def test_foreign_keys_to_a_core_table_draw_an_edge(self) -> None:
         entities, enums = parse_models_directory(CATALOG / "core_tables.py")
