@@ -347,6 +347,10 @@ it deprecated in 2.11, announcing that it becomes a field in Pydantic 3, as in
 a dataclass.
 Annotate a class variable with `ClassVar` to leave it out.
 
+Pydantic 2 reserves `model_config` for configuration, even when annotated
+as in `model_config: ConfigDict = ConfigDict(frozen=True)`. A dataclass
+can still declare a field with that name.
+
 A leading underscore (`_balance: int`) marks a private attribute in Pydantic,
 but a dataclass draws it like any other field. For double leading underscores
 (`__balance`), erdify uses the spelling in the source, without Python's name
